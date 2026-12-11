@@ -1805,7 +1805,12 @@ if (typeof document !== 'undefined') (() => {
       render();
     }
   });
-  window.TXTURCart = {quantity(before) {
+  window.TXTURCart = {
+    ...(study && {introductionContext: () => ({
+      customer: customer && {name:customer.name,email:customer.email},
+      rep: localStaff && {name:localStaff.name,email:localStaff.email},
+    })}),
+    quantity(before) {
     const {label,input} = cartQuantityField(1);
     before.before(label);
     return input;

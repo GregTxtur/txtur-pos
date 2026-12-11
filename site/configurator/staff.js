@@ -120,6 +120,7 @@
         });
       }
     }
+    window.TXTURIntroduction?.(categories, catalog.slice());
     const staffOnlyResponse = await fetch('/configurator/staff-only-products.json');
     if (!staffOnlyResponse.ok) throw Error('Could not load the full register catalog. Refresh to try again.');
     const {products: staffOnly, armLinks} = await staffOnlyResponse.json();
