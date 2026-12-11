@@ -202,11 +202,11 @@
   }
   const tabletopMaterial = product.tabletopMaterial || (product.tableSizes && product.title.startsWith('LVL ')
     ? 'German Beech LVL' : '');
+  const lvlTable = tabletopMaterial === 'German Beech LVL';
   if (tabletopMaterial) {
     const material = document.createElement('p');
     material.className = 'txtur-table-material';
-    material.textContent = 'Tabletop · ' + tabletopMaterial +
-      (!staffMode && tabletopMaterial === 'German Beech LVL' ? ' · Osmo Clear' : '');
+    material.textContent = 'Tabletop · ' + tabletopMaterial;
     controls.before(material);
   }
   if (tableFamily) {
@@ -242,7 +242,15 @@
   if (product.tableSizes) {
     const tabletopControl = staffMode ? toggle : add;
     tabletopControl('top','Tabletop',product.tableSizes.map(({name}) => [name,name]));
-    add('finish','Finish',[['clear','Osmo Clear'],['white','Osmo White']]);
+  }
+  if (lvlTable) {
+    toggle('finish','Finish',[['clear','Osmo Clear'],['white','Osmo White']]);
+    for (const [index,label] of Array.from(controlGroup.lastElementChild.querySelectorAll('.txtur-segment label')).entries()) {
+      const swatch=tableSwatch(tabletopMaterial,index===0?'Osmo Clear':'Osmo White');
+      swatch.alt='';
+      swatch.className='txtur-osmo-swatch';
+      label.insertBefore(swatch,label.lastChild);
+    }
   }
   if (product.chaiseDeep || (start.deepSku && Number.isFinite(start.deepPrice)))
     toggle('depth','Seat Depth',[['standard','Standard'],['deep','Deep']]);
@@ -668,7 +676,7 @@
   });
 
   function tableSwatch(material, varnish) {
-    const filename = varnish ? woodFinishFile(material,varnish) : {'German Beech LVL':'Osmo Clear LVL.JPG', 'German Beech':'Clear Coat Beech.JPG',
+    const filename = material === 'German Beech LVL' ? (varnish==='Osmo White'?'Osmo White LVL.JPG':'Osmo Clear LVL.JPG') : varnish ? woodFinishFile(material,varnish) : {'German Beech LVL':'Osmo Clear LVL.JPG', 'German Beech':'Clear Coat Beech.JPG',
       'White Oak':'Clear Coat White Oak.JPG', 'Walnut':'Clear Coat Walnut.JPG',
       'Matte Black Steel':'matte-black-steel.jpg'}[material];
     if (!filename) return null;
@@ -863,7 +871,7 @@
     updateArtwork(chaiseReference?.sku || variant?.sku ||
       ((product.variants?.length ?? 0) <= 1 ? start.sku || 'fixed-route' : null), variant, selections);
     panel.dataset.factorySku = premium ? '' : (deep ? variant?.deepSku || '' : variant?.sku || '');
-    if (product.tableVariants) updateTableIllustrations(variant, selections.tableVarnish);
+    if (product.tableVariants) updateTableIllustrations(variant, lvlTable ? (selections.finish==='white'?'Osmo White':'Osmo Clear') : selections.tableVarnish);
     else if (variant) updateLayout(variant,deep);
     const selectedTableSize = product.tableSizes?.find(option => option.name === selections.top)
       ?? product.tableSizes?.[0];
@@ -931,7 +939,7 @@
         (product.tableVariants || product.tableSizes) && displayBuild?.dimensions?.height &&
           {name:'Finished height', selected:`${displayBuild.dimensions.height}″`},
         printRow('Leg style', 'tableLeg'),
-        printRow('Tabletop varnish', 'tableVarnish', tabletopMaterial === 'German Beech LVL' && 'Osmo Clear'),
+        printRow('Tabletop varnish', 'tableVarnish'),
         printRow('Leg shape', 'legShape', product.legs?.shapes[0]),
         printRow('Wood species', fields.legWood ? 'legWood' : 'wood',
           variant?.wood && variant.wood !== 'N/A' && variant.wood),

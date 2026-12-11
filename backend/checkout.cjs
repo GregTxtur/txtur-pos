@@ -33,13 +33,20 @@ function draftInput(configPath, cart, delivery) {
     const quantity = line.quantity ?? 1;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) throw Error('Enter a quantity from 1 to 999.');
     const pricedLine = (title, amount, attributes) => draftLine(title,amount,line.amount,attributes,quantity);
+    if (line.consoleBuild) {
+      if (!staffDraft) throw Error('Build a console through the sales register.');
+      const {consoleQuote}=require(resolve(configPath,'console-model.mjs'));
+      const prices=JSON.parse(readFileSync(join(configPath,'console-prices.json')));
+      const built=consoleQuote(prices,line.consoleBuild);
+      return pricedLine(built.title,built.amount,built.details);
+    }
     if (staffDraft && !line.product && !line.sectional && typeof line.title === 'string' && line.title.trim()) {
       return pricedLine(line.title.trim().slice(0, 200), line.amount, []);
     }
     if (line.sectional) {
       const {sectionalQuote} = require(resolve(configPath, 'sectional-order.mjs'));
       const build = line.sectional;
-      const {title, amount, details, components} = sectionalQuote(getSectionalCatalog(), build);
+      const {title, amount, details, components} = sectionalQuote(getSectionalCatalog(), build, catalog, quote);
       const swatch = build.cover === 'burch' ? burchSwatch(build.swatchFile) :
         build.cover === 'carroll' ? carrollSwatch(build.swatchFile) :
         JSON.parse(readFileSync(join(configPath,build.cover === 'leather' ? 'leathers.json' : 'swatches.json')))
@@ -53,6 +60,11 @@ function draftInput(configPath, cart, delivery) {
     if (!product || !line.selections || typeof line.selections !== 'object') throw Error('Unknown configuration.');
     if (product.shopHidden) throw Error('This product is currently unavailable. Remove it from your cart.');
     const options = line.selections;
+    const lvlTable = product.tabletopMaterial === 'German Beech LVL' ||
+      (product.tableSizes && product.title.startsWith('LVL '));
+    if (lvlTable && options.finish != null && !['clear','white'].includes(options.finish)) {
+      throw Error('Choose Osmo Clear or Osmo White for German Beech LVL.');
+    }
     const custom = options.customUpholstery;
     let customRate;
     if (custom != null) {
@@ -110,7 +122,7 @@ function draftInput(configPath, cart, delivery) {
       ['Belt color', options.belt],
       ['Leg shape', options.legShape || product.legs?.shapes[0]],
       ['Wood species', finishSpecies === 'Oak' ? 'White Oak' : finishSpecies !== 'N/A' && finishSpecies],
-      ['Finish', options.finish || legFinish],
+      ['Finish', lvlTable ? options.finish==='white'?'Osmo White':'Osmo Clear' : options.finish || legFinish],
       ['Tabletop', product.tableVariants ? variant.size : options.top],
       ['Tabletop material', product.tabletopMaterial],
       ['Leg style', product.tableVariants && ({steel:'Matte Black Steel',wood:`Wood · ${product.tableLegWood}`}[variant.leg]

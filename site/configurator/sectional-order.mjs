@@ -1,3 +1,4 @@
+import {assembleLinear,linearCatalogPrice} from './linear-sofa.mjs';
 import {assemble} from './sectional-engine.mjs';
 import {assembleBlock,blockRunUnits,blockRunKey} from './sectional-block.mjs';
 import {materialPrice} from './sectional-materials.mjs';
@@ -5,18 +6,19 @@ import {materialPrice} from './sectional-materials.mjs';
 const woods=['German Beech','White Oak','Walnut'];
 const finishes=['Clear Coat','3AM Black','Lager','Log Cabin','Matte Black','Nightcap','Sandalwood','Stout'];
 
-export function sectionalQuote(catalog, build) {
+export function sectionalQuote(catalog, build, matrix, quote) {
   const {system, family, layout, assembly, cover, insert, wood, finish, leg}=build;
   const block=system==='block';
+  const straight=layout?.shape==='straight';
   if ((!block && system!=='sofa') || (!block && !['Sleek','Sway','Shelter','Roll'].includes(family)) ||
-      !layout || !['L','U'].includes(layout.shape) || typeof layout.mirrored!=='boolean' ||
-      (layout.shape==='U' && layout.mirrored) || typeof layout.mixWidths!=='boolean' ||
+      !layout || !['L','U','straight'].includes(layout.shape) || typeof layout.mirrored!=='boolean' ||
+      (layout.shape!=='L' && layout.mirrored) || typeof layout.mixWidths!=='boolean' ||
       !['fabric','burch','leather','carroll'].includes(cover) || !['foam','spring'].includes(insert) ||
       !woods.includes(wood) || !finishes.includes(finish) || (wood==='Walnut' && finish!=='Clear Coat') ||
       !(block?['Block Leg']:['5¼″ Round Taper','5¼″ Square Taper']).includes(leg)) {
     throw Error('Choose a valid sectional layout and finish.');
   }
-  if (block) {
+  if (block && !straight) {
     if (!assembly || assembly.shape!==layout.shape) throw Error('Choose a Block layout.');
     const indices=layout.shape==='U'?[0,1,2]:[0,1];
     const widths=indices.map(index=>{
@@ -31,14 +33,17 @@ export function sectionalQuote(catalog, build) {
       throw Error('Choose a Block layout with both end arms.');
     }
   }
-  const result=block?assembleBlock(catalog,layout,assembly):assemble(catalog,{...layout,family});
-  const amount=materialPrice(catalog,result,system,build);
+  const result=straight ? assembleLinear(catalog,{...layout,block,family})
+    : block?assembleBlock(catalog,{...layout,enforceRunLimit:true},assembly):assemble(catalog,{...layout,family,enforceRunLimit:true});
+  const catalogAmount=straight ? linearCatalogPrice(matrix,quote,build,result) : null;
+  const amount=catalogAmount ?? materialPrice(catalog,result,system,build);
   if (!Number.isFinite(amount) || amount<=0) throw Error('This configuration needs a price review.');
   const widths=[result.width,result.rightDepth,...(result.leftDepth?[result.leftDepth]:[])];
   const size=widths.map(width=>width+'″').join(' × ');
   const details=[
-    ['Layout',layout.shape==='U'?'Three backs':layout.mirrored?'Two backs · Left':'Two backs · Right'],
-    ['Run lengths',size],
+    ['Layout',straight?'Straight sofa':layout.shape==='U'?'Three backs':layout.mirrored?'Two backs · Left':'Two backs · Right'],
+    [straight?'Overall dimensions':'Run lengths',size],
+    ...(straight ? [['Chaise',layout.linear.chaise==='L'?'Left':layout.linear.chaise==='R'?'Right':'None']] : []),
     ['Body depth',`${block?40:layout.depth}″`],
     ['Seat feel',insert==='spring'?'Spring Core':'High-Tech Foam'],
     ['Upholstery',cover==='carroll'?'Carroll Leather':cover==='leather'?'Moore & Giles Leather':cover==='burch'?'Burch Fabric':'Crypton Home Performance Fabric'],
@@ -49,5 +54,5 @@ export function sectionalQuote(catalog, build) {
     const name=source[componentCode].name;
     return [name,run?run.replace(/^./,c=>c.toUpperCase())+' run':'',factorySku?'SKU '+factorySku:''].filter(Boolean).join(' · ');
   });
-  return {amount,title:`${block?'Block':family} Sectional · ${size}`,details,components};
+  return {amount,title:`${block?'Block':family} ${straight?'Straight Sofa':'Sectional'} · ${size}`,details,components,catalogPriced:catalogAmount!==null};
 }

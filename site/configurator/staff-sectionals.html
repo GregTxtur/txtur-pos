@@ -9,13 +9,13 @@
 <link rel="stylesheet" href="/configurator/cart.css">
 <link rel="stylesheet" href="/configurator/staff.css?v=review-photo-ratio">
 <script src="/configurator/pricing.js" defer></script>
-<script src="/configurator/quote-visuals.js" defer></script>
-<script src="/configurator/cart.js?v=tag-catalog-choices" defer></script>
+<script src="/configurator/quote-visuals.js?v=custom-drawings" defer></script>
+<script src="/configurator/cart.js?v=custom-drawings" defer></script>
 <script src="/configurator/swatch-picker.js" defer></script>
 
 <link rel="stylesheet" href="/configurator/product-layout.css">
-<link rel="stylesheet" href="/configurator/sectional.css">
-<script type="module" src="/configurator/sectional.mjs"></script>
+<link rel="stylesheet" href="/configurator/sectional.css?v=toggle-alignment">
+<script type="module" src="/configurator/sectional.mjs?v=custom-drawings"></script>
 </head>
 <body data-staff-hosted data-staff-register data-staff-study data-preview-only>
 <header class="header-row staff-header"><a href="/configurator/staff-study.html">TXTUR <span>Sales Register</span></a></header>
@@ -25,8 +25,8 @@
     <div data-customer-tile></div>
     <a href="/configurator/staff-study.html">Browse products</a>
     <a href="/configurator/staff-study.html?sofaSystem=1" data-sofa-system>Sofa System</a>
-    <button type="button" disabled>Build a sofa</button>
     <a href="/configurator/staff-sectionals.html">Build a sectional</a>
+    <a href="/configurator/staff-console.html">Build a console</a>
     <button type="button" data-staff-custom>Add custom item</button>
     <button type="button" data-staff-review>Review sale</button>
   </nav>
@@ -78,12 +78,13 @@
       <fieldset>
         <legend>Layout</legend>
         <div class="sectional-pills">
-          <label><input type="radio" name="shape" value="L" checked><span>Two backs</span></label>
-          <label><input type="radio" name="shape" value="U"><span>Three backs</span></label>
+          <label><input type="radio" name="shape" value="straight"><span>Straight</span></label>
+          <label><input type="radio" name="shape" value="L" checked><span>Two Backs</span></label>
+          <label><input type="radio" name="shape" value="U"><span>Three Backs</span></label>
         </div>
       </fieldset>
       <div class="sectional-choice-grid">
-        <fieldset data-sofa-only>
+        <fieldset data-sofa-only data-sectionals-only>
           <legend>Corner</legend>
           <div class="sectional-pills">
             <label><input type="radio" name="corner" value="tight" aria-label="Tight corner" checked><span>Tight</span></label>
@@ -104,7 +105,7 @@
             <label><input type="radio" name="bay" value="29"><span>29″</span></label>
           </div>
         </fieldset>
-        <fieldset data-orientation>
+        <fieldset data-orientation data-sectionals-only>
           <legend>Orientation</legend>
           <div class="sectional-pills">
             <label><input type="radio" name="mirror" value="yes"><span>Left</span></label>
@@ -136,11 +137,12 @@
         </div>
         <p class="sectional-note" data-fit-hint>Stay within every measurement.</p>
       </fieldset>
-      <fieldset class="sectional-chaise-options" data-sofa-only>
+      <fieldset class="sectional-chaise-options" data-sofa-only data-sectionals-only>
         <legend>Chaise options</legend>
         <div class="sectional-fields" data-chaise-options></div>
       </fieldset>
-      <details class="sectional-fine-tune">
+      <div data-straight-controls hidden></div>
+      <details class="sectional-fine-tune" data-sectionals-only>
         <summary>Fine-tune your layout</summary>
         <div class="sectional-fine-tune-body">
           <details class="sectional-help">

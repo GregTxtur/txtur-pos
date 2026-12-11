@@ -57,9 +57,9 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
         gross:pricing.gross/100,merchandiseDiscount:pricing.merchandiseDiscount/100,deliveryDiscount:pricing.deliveryDiscount/100,
         customer:customer?.name || customer?.email,fulfillment,sellingLocation,
         deliveryFee:Number.isFinite(deliveryFee) ? pricing.deliveryNet/100 : deliveryFee,address,
-        lines:lines.map(({title,amount,quantity,photo,diagram,thumbnails,sectional,details},index)=>({
+        lines:lines.map(({title,amount,quantity,photo,diagram,thumbnails,sectional,consoleBuild,customDrawing,details},index)=>({
           total:pricing.lineNets[index]/100,
-          title,amount,quantity,photo,diagram,thumbnails,sectional,details:(details || []).filter(([key])=>key !== 'Item note'),
+          title,amount,quantity,photo,diagram,thumbnails,sectional,consoleBuild,customDrawing,details:(details || []).filter(([key])=>key !== 'Item note'),
         })),
         canPay:ready, outOfState,
       }};

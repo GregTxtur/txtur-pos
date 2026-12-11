@@ -700,3 +700,12 @@
   background:#3d4643;
 }
 .txtur-custom-upholstery form > .txtur-add-cart:hover { background:#24392f; }
+
+.txtur-osmo-swatch {
+  display: block;
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  object-fit: cover;
+  border-radius: .3rem;
+  margin: 0 auto .25rem;
+}

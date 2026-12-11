@@ -1,3 +1,50 @@
+window.TXTURDrawingSnapshot = function (svg) {
+  if(!svg) return undefined;
+  const copy=svg.cloneNode(true);
+  const paint=document.createElementNS('http://www.w3.org/2000/svg','style');
+  paint.textContent=`
+    .unit{fill:#e7efe9;stroke:#3d4643;stroke-width:1.25;vector-effect:non-scaling-stroke}
+    .corner{fill:#d6ded7}.arm{fill:#b5cdc2}
+    .seam,.dimension-line{fill:none;stroke:#53615b;stroke-width:1;vector-effect:non-scaling-stroke}
+    .seam{opacity:.65}.arc-center-seam{opacity:.9}
+    .dimension-text{fill:#3d4643;font:650 var(--dimension-font) system-ui,sans-serif}
+    .dimension-secondary{fill:#53615b;font-size:calc(var(--dimension-font)*.75);font-weight:500}
+  `;
+  copy.prepend(paint);
+  // Use the geometry's viewBox to keep the same proportions in print and PNG.
+  const {width,height}=svg.viewBox.baseVal;
+  copy.setAttribute('width',String(width));
+  copy.setAttribute('height',String(height));
+  return new XMLSerializer().serializeToString(copy);
+};
+
+function txturDrawingSource(line) {
+  const svg=line.customDrawing;
+  return typeof svg==='string'&&svg.startsWith('<svg')&&svg.length<=40000
+    ? 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg) : null;
+}
+
+window.TXTURDownloadDrawing = async function (line,index) {
+  const source=txturDrawingSource(line);
+  if(!source) throw Error('No drawing is saved for this item.');
+  const image=new Image();
+  image.src=source;
+  await image.decode();
+  const canvas=document.createElement('canvas');
+  const scale=1600/Math.max(image.naturalWidth,image.naturalHeight);
+  canvas.width=Math.round(image.naturalWidth*scale);
+  canvas.height=Math.round(image.naturalHeight*scale);
+  const context=canvas.getContext('2d');
+  context.fillStyle='#fff';
+  context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  const link=document.createElement('a');
+  link.href=canvas.toDataURL('image/png');
+  const kind=line.consoleBuild?'bridge-console':'sectional-or-sofa';
+  link.download=`TXTUR-${kind}-drawing-${index+1}.png`;
+  link.click();
+};
+
 const txturQuoteLibraries = new Map();
 function txturQuoteSwatch(folder, name) {
   if (!txturQuoteLibraries.has(folder)) {
@@ -40,7 +87,14 @@ window.TXTURQuoteVisuals = function (line) {
     visuals.append(figure);
     return figure;
   }
-  addImage(line.photo,'Reference image','staff-quote-photo');
+  const customSource=txturDrawingSource(line);
+  if(customSource) {
+    const image=new Image();
+    image.alt='Configured product drawing';
+    image.src=customSource;
+    addIcon(image,'Configured drawing').className='staff-quote-photo';
+    image.removeAttribute('aria-hidden');
+  } else addImage(line.photo,'Reference image','staff-quote-photo');
   const details = new Map(line.details || []);
   for (const [label, key, finishes] of [
     ['Kickplate','kickplate',['Silver','Brass']],

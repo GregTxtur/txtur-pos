@@ -1,3 +1,4 @@
+import {assertRunLimit} from './linear-sofa.mjs';
 import {blockComponents} from './block-pos/catalog.mjs';
 import {blockGeometry} from './block-pos/engine.mjs';
 
@@ -54,6 +55,7 @@ export function fitBlockSectional(catalog, options, limits, direction) {
       const assembly={shape:options.shape,a:left.ids,b:right.ids,...(u?{c:center.ids}:{})};
       let model;
       try { model=blockGeometry({assembly}); } catch { continue; }
+      if(options.enforceRunLimit && [model.width,u?model.runs.c:model.depth,u?model.runs.a:0].some(n=>n>256)) continue;
       if(!accepts(model.width,limits.width)||(!u&&!accepts(model.depth,limits.right))) continue;
       best={error,model};
     }
@@ -99,6 +101,7 @@ export function assembleBlock(catalog,options,assembly) {
 
 function blockResult(catalog,options,model) {
   const u=options.shape==='U';
+  if(options.enforceRunLimit) assertRunLimit(catalog,{block:true},[model.width,u?model.runs.c:model.depth,u?model.runs.a:0]);
   const shapes=model.nodes.map(p=>{
     const end=p.id.at(-1);
     const mirrored=options.mirrored&&options.shape==='L'&&['L','R'].includes(end);

@@ -1,3 +1,4 @@
+import {assembleLinear,runLimit,straightSplits} from './linear-sofa.mjs';
 import {assemble,fitSectional} from './sectional-engine.mjs';
 import {assembleBlock,blockRunKey,blockRunUnits,editBlockRun,fitBlockSectional} from './sectional-block.mjs';
 import {sectionalQuote} from './sectional-order.mjs';
@@ -34,17 +35,31 @@ const staffItemNote = window.TXTURCart?.staffNote(addSectional);
 const cartQuantity = window.TXTURCart?.quantity(addSectional);
 addSectional.addEventListener('click', () => {
   if (cartLine && cartQuantity?.reportValidity()) {
-    window.TXTURCart.add({...cartLine,quantity:cartQuantity.valueAsNumber},staffItemNote);
+    window.TXTURCart.add({...cartLine,quantity:cartQuantity.valueAsNumber,customDrawing:window.TXTURDrawingSnapshot?.(preview.querySelector('svg'))},staffItemNote);
   }
 });
-let catalog;
+let catalog, pricingMatrix;
+const straightState={sofa:{count:3,chaise:'',extension:28},block:{count:2,bay:40,chaise:'',extension:28}};
+const straightControls=app.querySelector('[data-straight-controls]');
+const straightEnabled=Boolean(straightControls);
+if(straightEnabled && new URLSearchParams(location.search).get('layout')==='straight') {
+  field('shape').value='straight';
+  field('bay').value='29';
+  field('width').value='95';
+}
+
 
 function options() {
   const shape = field('shape').value;
   const block=field('system').value==='block';
   const depth = block?40:Number(field('depth').value);
   const mixWidths = field('mix').checked;
-  return {shape,depth,block,family:field('family').value,mixWidths,mirrored:mirror(),corner:block?'tight':field('corner').value,
+  if(shape==='straight') {
+    const state=straightState[block?'block':'sofa'];
+    return {shape,block,depth,family:field('family').value,mixWidths:false,mirrored:false,
+      linear:{...state,bay:block ? state.chaise ? 32 : state.bay : Number(field('bay').value)}};
+  }
+  return {shape,depth,block,enforceRunLimit:straightEnabled,family:field('family').value,mixWidths,mirrored:mirror(),corner:block?'tight':field('corner').value,
     runs:runs.slice(0,shape==='L'?2:3).map((run,i)=>({...run,
       bay:block?blockBays[i]:mixWidths?run.bay:Number(field('bay').value),
       chaise:block||shape==='U'&&i===0?0:run.chaise}))};
@@ -52,9 +67,11 @@ function options() {
 
 const mirror = () => field('shape').value==='L'&&field('mirror').value==='yes';
 function runLabels(shape,flipped) {
+  if(shape==='straight') return ['Finished width'];
   return shape==='U' ? ['Center run','Right run','Left run'] : ['Back run',flipped?'Left run':'Right run'];
 }
 function visualRunOrder(shape,flipped) {
+  if(shape==='straight') return [0];
   return shape==='U' ? [2,0,1] : flipped?[1,0]:[0,1];
 }
 function element(tag,text,attributes={}) {
@@ -111,13 +128,25 @@ function refreshControls(focus) {
   const u=opt.shape==='U';
   const labels=runLabels(opt.shape,opt.mirrored);
   const order=visualRunOrder(opt.shape,opt.mirrored);
-  app.querySelector('[data-orientation]').hidden=u;
+  const straight=opt.shape==='straight';
+  app.querySelector('[data-orientation]').hidden=u||straight;
+  if(straightEnabled) {
+    for(const node of app.querySelectorAll('[data-sectionals-only]')) {
+      node.hidden=straight || (opt.block&&node.hasAttribute('data-sofa-only')) || (u&&node.hasAttribute('data-orientation'));
+    }
+    straightControls.hidden=!straight;
+    app.querySelector('h1').textContent=straight?'Straight Sofa Configurator':'Sectional Configurator';
+    app.querySelector('[data-block-only]').textContent=straight ? 'Block uses its eight-inch arms and a 40″ body depth.'
+      : 'Block uses its standard arm, 40″ body depth, and 40″ tight corners.';
+  }
+  field('mix').closest('label').hidden=straight;
   fitFields.classList.toggle('sectional-three-fields',u);
   refreshMeasurementInputs(labels,order);
   controls.replaceChildren();
   chaiseOptions.replaceChildren();
   runWidths.replaceChildren();
   runWidths.hidden=!opt.mixWidths;
+  if(straight) { refreshStraightControls(opt); return; }
   for (const i of order) {
     const run=opt.runs[i];
     if (opt.mixWidths) {
@@ -178,10 +207,10 @@ function refreshControls(focus) {
     for (const [index,count] of run.seats.entries()) {
       const unit=element('div',null,{class:'sectional-unit'});
       const drop=select(`Seating unit ${index+1}`,[1,2,3].map(n=>[n,`${run.bay*n}″ · ${n===1?'Single seat':n+' fused seats'}`]),count,value=>{
-        runs[i].seats[index]=value;render();
+        editSofaRun(i, seats=>{seats[index]=value;});
       });
       const remove=button('Remove',()=>{
-        runs[i].seats.splice(index,1);refreshControls([i,Math.min(index,runs[i].seats.length)]);render();
+        editSofaRun(i,seats=>seats.splice(index,1),index);
       });
       remove.setAttribute('aria-label',`Remove ${labels[i].toLowerCase()} seating unit ${index+1}`);
       unit.append(drop,remove);
@@ -189,13 +218,116 @@ function refreshControls(focus) {
       if (focus?.[0]===i&&focus[1]===index) queueMicrotask(()=>drop.querySelector('select').focus());
     }
     const add=button('Add seating to this run',()=>{
-      runs[i].seats.push(1);refreshControls([i,runs[i].seats.length-1]);render();
+      editSofaRun(i,seats=>seats.push(1),runs[i].seats.length);
     });
     add.disabled=run.seats.length>=12;
     section.append(add);
     controls.append(section);
     if(focus?.[0]===i&&focus[1]===run.seats.length) queueMicrotask(()=>add.focus());
   }
+}
+
+function editSofaRun(index, change, focus) {
+  const previous=runs[index].seats;
+  const seats=[...previous];
+  change(seats);
+  runs[index].seats=seats;
+  try {
+    const opt=options();
+    const result=assemble(catalog,opt);
+    refreshControls(focus===undefined?undefined:[index,Math.min(focus,seats.length)]);
+    show(result,opt);
+  } catch(error) {
+    runs[index].seats=previous;
+    refreshControls();
+    status.textContent=error.message;
+  }
+}
+
+function refreshStraightControls(opt) {
+  const state=straightState[opt.block?'block':'sofa'];
+  function change(values) {
+    const previous={...state};
+    if (!Object.hasOwn(values,'split')) delete state.split;
+    Object.assign(state,values);
+    try {
+      assembleLinear(catalog,options());
+      refreshControls();
+      render();
+    } catch (error) {
+      delete state.split;
+      Object.assign(state,previous);
+      refreshControls();
+      status.textContent=error.message;
+    }
+  }
+  const title=element('h3','Straight run');
+  const controls=[];
+  if(opt.block) controls.push(select('Block seat width',[[32,'32″'],[40,'40″']],opt.linear.bay,
+    bay=>change({bay,chaise:bay===40?'':state.chaise})));
+  const chaiseControls=element('div',null,{class:'sectional-chaise-options sectional-fields'});
+  function chaisePills(title,name,choices,selected,update) {
+    const group=element('fieldset');
+    group.append(element('legend',title));
+    const pills=element('div',null,{class:'sectional-pills'});
+    for(const [value,label] of choices) {
+      const option=element('label');
+      const radio=element('input',null,{type:'radio',name,value});
+      radio.checked=value===selected;
+      radio.addEventListener('change',()=>{
+        update(value);
+        straightControls.querySelector(`input[name="${name}"][value="${value}"]`)?.focus();
+      });
+      option.append(radio,element('span',label));
+      pills.append(option);
+    }
+    group.append(pills);
+    chaiseControls.append(group);
+  }
+  chaisePills('Chaise','straight-chaise',[['','None'],['L','Left'],['R','Right']],state.chaise,
+    chaise=>change({chaise}));
+  if(state.chaise&&!opt.block) chaisePills('Chaise extension','straight-extension',
+    [['24','24″'],['28','28″']],String(state.extension),extension=>change({extension:Number(extension)}));
+  controls.push(chaiseControls);
+  const actions=element('div');
+  const less=button('Remove seat',()=>change({count:state.count-1}));
+  less.disabled=state.count<=2;
+  const more=button('Add seating to this run',()=>change({count:state.count+1}));
+  const limit=catalog ? runLimit(catalog,opt) : opt.block?256:opt.family==='Roll'?246:240;
+  let atLimit=state.count>=(opt.block?7:8);
+  if(!atLimit&&catalog) {
+    try { assembleLinear(catalog,{...opt,linear:{...opt.linear,split:undefined,count:state.count+1}}); }
+    catch { atLimit=true; }
+  }
+  more.disabled=atLimit;
+  actions.append(more,' ',less);
+  const hint=element('p',atLimit?'Limit reached. Request a custom quote for a larger build.'
+    : `Maximum finished width ${limit}″.`,{class:'sectional-note'});
+  const previous=straightControls.querySelector('details');
+  const fineTune=element('details',null,{class:'sectional-fine-tune'});
+  fineTune.open=previous?.open || false;
+  fineTune.append(element('summary','Fine-tune your layout'));
+  const body=element('div',null,{class:'sectional-fine-tune-body'});
+  const units=element('section',null,{class:'sectional-run','data-straight-units':''});
+  body.append(units,actions,hint);
+  const splits=straightSplits(opt);
+  if(splits.length>1) {
+    const alternates=element('details',null,{'data-straight-alternates':''});
+    alternates.open=previous?.querySelector('[data-straight-alternates]')?.open || false;
+    alternates.append(element('summary','Alternate module splits'));
+    for(const [index,split] of splits.entries()) {
+      const value=index===0?undefined:split.join('+');
+      const choice=button(split.join(' + ')+(index===0?' · Recommended':''),()=>change({split:value}));
+      choice.setAttribute('aria-pressed',String(state.split===value));
+      choice.disabled=state.split===value;
+      const row=element('div',null,{class:'sectional-unit'});
+      row.append(choice);
+      alternates.append(row);
+    }
+    body.append(alternates);
+  }
+  fineTune.append(body);
+  straightControls.replaceChildren(title,...controls,fineTune);
 }
 
 function draw(result,opt) {
@@ -217,8 +349,13 @@ function draw(result,opt) {
     const boundary=`<rect class="unit ${p.type}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${p.type==='arm'?1:2}"/>`;
     const seams=[];
     const armWidth=p.arm ? (p.armWidth??(p.axis==='back'?w:h)-p.bay*(p.count||1)) : 0;
-    const nearArm=p.axis==='back'&&opt.shape==='L'?armWidth:0;
-    const armMarkup=armWidth>0 ? (p.axis==='back'
+    const straight=opt.shape==='straight';
+    const nearArm=p.axis==='back'&&(opt.shape==='L'||straight&&['L','B'].includes(p.arm))?armWidth:0;
+    const farArm=straight ? (['R','B'].includes(p.arm)?armWidth:0) : armWidth-nearArm;
+    const armMarkup=straight ? [
+      nearArm ? `<rect class="unit arm" x="${x}" y="${y}" width="${nearArm}" height="${h}" rx="1"/>`:'',
+      farArm ? `<rect class="unit arm" x="${x+w-farArm}" y="${y}" width="${farArm}" height="${h}" rx="1"/>`:'',
+    ].join('') : armWidth>0 ? (p.axis==='back'
       ? `<rect class="unit arm" x="${nearArm?x:x+w-armWidth}" y="${y}" width="${armWidth}" height="${h}" rx="1"/>`
       : `<rect class="unit arm" x="${x}" y="${y+h-armWidth}" width="${w}" height="${armWidth}" rx="1"/>`) : '';
     if (p.type==='seat') {
@@ -232,7 +369,7 @@ function draw(result,opt) {
     if (p.count) {
       for(let i=1;i<p.count;i++) {
         const horizontal=p.axis==='back';
-        const a=horizontal?x+nearArm+(w-armWidth)*i/p.count:x+2;
+        const a=horizontal?x+nearArm+(w-nearArm-farArm)*i/p.count:x+2;
         const b=horizontal?y+2:y+(h-armWidth)*i/p.count;
         seams.push(`M${a} ${b} ${horizontal?'V'+(y+h-2):'H'+(x+w-2)}`);
       }
@@ -281,7 +418,7 @@ function draw(result,opt) {
       guides.push(horizontal(x,x+opt.depth,rightDepth+gap,`${opt.depth}″`));
     }
   }
-  preview.innerHTML=`<svg viewBox="${-outside} ${-outside} ${width+2*outside} ${totalDepth+2*outside}" role="img" aria-label="Proportional sectional plan with back lengths and depth" style="--dimension-font:${font}px"><g transform="${transform}">${parts}</g><g>${guides.join('')}</g></svg>`;
+  preview.innerHTML=`<svg viewBox="${-outside} ${-outside} ${width+2*outside} ${totalDepth+2*outside}" role="img" aria-label="${opt.shape==='straight'?'Proportional straight sofa plan with width and depth':'Proportional sectional plan with back lengths and depth'}" style="--dimension-font:${font}px"><g transform="${transform}">${parts}</g><g>${guides.join('')}</g></svg>`;
 }
 function updateMaterialPrice() {
   cartLine=undefined;
@@ -302,17 +439,26 @@ function updateMaterialPrice() {
   try {
     const swatch=swatchChoices.get(cover);
     const pricedCover=swatch?.library || cover;
-    price.textContent=money.format(materialPrice(catalog,result,opt.block?'block':'sofa',{cover:pricedCover,insert,wood}));
-    if (!reviewing && swatch && window.TXTURCart) {
+    const straight=opt.shape==='straight';
+    if (!straight) price.textContent=money.format(materialPrice(catalog,result,opt.block?'block':'sofa',{cover:pricedCover,insert,wood}));
+    if (straight || !reviewing && swatch && window.TXTURCart) {
       const sectional={
         system:opt.block?'block':'sofa', family:style, layout:opt,
-        ...(opt.block && {assembly:blockAssembly}), cover:pricedCover, insert, wood,
+        ...(opt.block && !straight && {assembly:blockAssembly}), cover:pricedCover, insert, wood,
         finish:wood==='Walnut'?'Clear Coat':field('finish').value,
-        leg:opt.block?'Block Leg':field('leg').value, swatchFile:swatch.file,
+        leg:opt.block?'Block Leg':field('leg').value, swatchFile:swatch?.file,
       };
-      const {title,amount,details}=sectionalQuote(catalog,sectional);
-      cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional};
-      addSectional.disabled=false;
+      const {title,amount,details,catalogPriced}=sectionalQuote(catalog,sectional,pricingMatrix,window.TXTURPricing.quote);
+      if(straight) {
+        price.textContent=money.format(amount);
+        app.querySelector('[data-price-label]').textContent=catalogPriced?'Catalog price':'Estimated module price';
+        app.querySelector('[data-estimate-note]').textContent=catalogPriced?'This configuration matches the catalog build.'
+          :'Price is based on the modules in this layout.';
+      }
+      if (!reviewing && swatch && window.TXTURCart) {
+        cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional};
+        addSectional.disabled=false;
+      }
     }
     materialNote.textContent=[
       !reviewing && !swatch ? 'Choose an upholstery swatch to add this sectional.' : '',
@@ -429,6 +575,15 @@ for(const control of form.querySelectorAll('[name="cover"],[name="insert"],[name
 
 function show(result,opt,message='') {
   current={result,opt};
+  const straightUnits=straightControls?.querySelector('[data-straight-units]');
+  if(opt.shape==='straight'&&straightUnits) {
+    straightUnits.replaceChildren(element('h3',`${opt.linear.count} seats`),...result.shapes.map((module,index)=>{
+      const row=element('div',null,{class:'sectional-unit'});
+      const name=module.type==='chaise'?'Chaise':module.count===1?'Single seat':`${module.count} fused seats`;
+      row.append(element('span',`Unit ${index+1} · ${name}`),element('span',`${module.w}″`));
+      return row;
+    }));
+  }
   next.disabled=false;
   status.removeAttribute('aria-invalid');
   status.textContent=message;
@@ -459,6 +614,20 @@ function showError(error) {
 const startingLayout='Starting layout with two seats on each side of a tight corner.';
 function render(starting=false) {
   if (!catalog) return;
+  if (field('shape').value==='straight') {
+    const opt=options();
+    const state=straightState[opt.block?'block':'sofa'];
+    try {
+      let result;
+      while(!result) {
+        try { result=assembleLinear(catalog,options()); }
+        catch(error) { if(state.count<=2||!/exceeds/.test(error.message))throw error;delete state.split;state.count--; }
+      }
+      refreshControls();
+      show(result,options());
+    } catch(error) { showError(error); }
+    return;
+  }
   if (field('system').value==='block') {
     const opt=options();
     if (!blockAssembly||blockAssembly.shape!==opt.shape) { findFit(starting); return; }
@@ -473,6 +642,31 @@ function findFit(starting=false) {
     const limits=Object.fromEntries(['width','right','left'].map(key=>[key,field(key).valueAsNumber]));
     const direction=field('fitDirection').value;
     const opt=options();
+    const cap=runLimit(catalog,opt);
+    if(straightEnabled && visualRunOrder(opt.shape,opt.mirrored).some(i=>limits[runFields[i]]>cap)) {
+      const message=`A finished run is limited to ${cap}″. Request a custom quote for a larger build.`;
+      if(current) { status.textContent=message; return; }
+      throw Error(message);
+    }
+    if(opt.shape==='straight') {
+      const choices=[];
+      for(let count=2;count<=(opt.block?7:8);count++) {
+        const candidate={...opt,linear:{...opt.linear,split:count===opt.linear.count?opt.linear.split:undefined,count}};
+        try {
+          const result=assembleLinear(catalog,candidate);
+          if(direction==='over'?result.width>=limits.width:result.width<=limits.width) choices.push({candidate,result,count});
+        } catch(error) { if(!/exceeds/.test(error.message)) throw error; }
+      }
+      choices.sort((a,b)=>Math.abs(a.result.width-limits.width)-Math.abs(b.result.width-limits.width));
+      const fit=choices[0];
+      if(!fit) throw Error('No straight sofa fits that target with the selected modules.');
+      const state=straightState[opt.block?'block':'sofa'];
+      if(state.count!==fit.count) delete state.split;
+      state.count=fit.count;
+      refreshControls();
+      show(fit.result,fit.candidate,fit.result.width===limits.width?'Exact fit.':'Closest available straight sofa.');
+      return;
+    }
     const fit=opt.block?fitBlockSectional(catalog,opt,limits,direction):fitSectional(catalog,opt,limits,direction);
     if(opt.block) blockAssembly=fit.assembly;
     if(!opt.block) for(const [i,run] of fit.options.runs.entries()) runs[i].seats=run.seats;
@@ -495,7 +689,7 @@ function changeSystem(system) {
   activeSystem=system;
   const saved=layoutsBySystem.get(system);
   const inches=system==='block'?'128':'90';
-  const layout=saved||{shape:'L',mirror:'no',width:inches,right:inches,left:inches,fitDirection:'under'};
+  const layout=saved||{shape:field('shape').value==='straight'?'straight':'L',mirror:'no',width:inches,right:inches,left:inches,fitDirection:'under'};
   for (const key of systemFields) field(key).value=layout[key];
   field('mix').checked=mixedBySystem[system];
   refreshFitHint();
@@ -518,5 +712,10 @@ try {
   const response=await fetch('/configurator/sectional-components.json');
   if(!response.ok) throw Error('Component prices could not load. Refresh the preview and try again.');
   catalog=await response.json();
+  if(straightEnabled) {
+    const pricing=await fetch('/configurator/matrix.json');
+    if(!pricing.ok) throw Error('Catalog prices could not load.');
+    pricingMatrix=await pricing.json();
+  }
   render(true);
 } catch(error) { showError(error); }

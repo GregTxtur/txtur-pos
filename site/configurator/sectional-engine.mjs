@@ -1,3 +1,4 @@
+import {assertRunLimit} from './linear-sofa.mjs';
 const cornerId = (depth, style) => style === 'arc' ? 'SS-ARC-71'
   : depth === 40 ? '80440D' : 'SS-CORNER-36';
 const seatId = (bay,count,arm) => arm ? `SS-SEAT-${bay}-${count}-${arm}`
@@ -93,6 +94,7 @@ export function assemble(catalog, options) {
   const rightDepth = c+span(right);
   const leftDepth = u ? c+span(left) : undefined;
   const totalDepth = Math.max(rightDepth,leftDepth||0,...shapes.map(p=>p.y+p.h));
+  if (options.enforceRunLimit) assertRunLimit(catalog,options,[width,u?rightDepth:totalDepth,leftDepth]);
   const units = new Map();
   for (const {id,name,price,factorySku,arm} of shapes) {
     const item = units.get(id) || {id,name,price,factorySku,arm:arm||null,quantity:0};
@@ -165,7 +167,7 @@ export function fitSectional(catalog, options, limits, direction='under') {
       const fit = {...options,runs:u?[back.run,right.run,left.run]:[back.run,right.run]};
       let result;
       try { result=assemble(catalog,fit); } catch(error) {
-        if (!/overlap|footprint/.test(error.message)) throw error;
+        if (!/overlap|footprint|exceeds/.test(error.message)) throw error;
         continue;
       }
       const measurements=[result.width,u?result.rightDepth:result.totalDepth,...(u?[result.leftDepth]:[])];
@@ -175,6 +177,6 @@ export function fitSectional(catalog, options, limits, direction='under') {
       if (error===0) return best;
     }
   }
-  if (!best) throw Error('The selected chaises cannot fit the available footprint. Try moving one or widening the back.');
+  if (!best) throw Error('No supported layout fits those measurements. Try another target or request a custom quote.');
   return best;
 }

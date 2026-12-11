@@ -1726,7 +1726,9 @@ if (typeof document !== 'undefined') (() => {
               '?subject=' + encodeURIComponent('Your TXTUR furniture quote') +
               '&body=' + encodeURIComponent(`Please find your itemized TXTUR quote attached. Review it here: ${review.href}\n\nOnly continue to Shopify payment when you’re ready to pay.`);
             emailDraft.hidden = false;
-            shareStatus.textContent = 'Print or save the customer copy as a PDF, then attach it to the email draft. This preview link works on this Mac.';
+            shareStatus.textContent = 'Save the customer copy as a PDF and attach it to the draft.'+
+              (lines.some(line=>line.customDrawing)?' Download and attach each configured drawing as well.':'')+
+              (location.hostname==='127.0.0.1'?' This preview link works on this Mac.':'');
           } catch (error) { shareStatus.textContent = error.message; }
           finally { prepare.disabled = false; }
         });
@@ -1739,6 +1741,17 @@ if (typeof document !== 'undefined') (() => {
         });
         attachHelp.textContent = 'Save & prepare email to create the customer review link.';
         actions.append(print,prepare,customerCopy,emailDraft);
+        for(const [index,line] of lines.entries()) {
+          if(!line.customDrawing) continue;
+          const download=document.createElement('button');
+          download.type='button';
+          download.textContent='Download drawing · '+line.title;
+          download.addEventListener('click',async()=>{
+            try { await window.TXTURDownloadDrawing(line,index); }
+            catch (error) { shareStatus.textContent=error.message; }
+          });
+          actions.append(download);
+        }
         footer.append(emailField,actions,attachHelp,shareStatus);
         invoice.classList.add('txtur-print-quote');
         invoice.replaceChildren(heading,information,items,totals,footer);

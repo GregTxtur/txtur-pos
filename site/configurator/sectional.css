@@ -48,16 +48,27 @@ body:has(.sectional) {
   position:relative;display:flex;isolation:isolate;border:1px solid var(--sectional-rule);
   border-radius:999px;padding:.22rem;background:var(--sectional-segment);
 }
+.sectional-pills {
+  --sectional-pill-count: 2;
+  --sectional-pill-position: 0;
+}
+.sectional-pills:has(> label:nth-child(3)) {--sectional-pill-count:3}
+.sectional-pills:has(> label:nth-child(4)) {--sectional-pill-count:4}
+.sectional-pills:has(> label:nth-child(2) input:checked) {--sectional-pill-position:1}
+.sectional-pills:has(> label:nth-child(3) input:checked) {--sectional-pill-position:2}
+.sectional-pills:has(> label:nth-child(4) input:checked) {--sectional-pill-position:3}
 .sectional-pills::before {
   content:'';position:absolute;z-index:-1;inset-block:.22rem;inset-inline-start:.22rem;
-  width:calc(50% - .22rem);border-radius:999px;background:var(--sectional-green);
+  width:calc((100% - .44rem) / var(--sectional-pill-count));
+  transform:translateX(calc(var(--sectional-pill-position) * 100%));
+  border-radius:999px;background:var(--sectional-green);
   transition:transform .2s ease;
 }
-.sectional-pills:has(label:nth-child(2) input:checked)::before {transform:translateX(100%)}
+.sectional-pills:not(:has(> label input:checked))::before {visibility:hidden}
 @media(prefers-reduced-motion:reduce){.sectional-pills::before{transition:none}}
 .sectional-pills label {position:relative;flex:1 1 0;min-width:0;text-align:center;cursor:pointer}
 .sectional-pills input {position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
-.sectional-pills span {display:block;padding:.55rem .7rem;border-radius:999px;white-space:nowrap;font-size:.88rem}
+.sectional-pills span {display:block;padding:.55rem .7rem;border-radius:999px;overflow-wrap:anywhere;font-size:.88rem}
 .sectional-pills input:checked + span {color:#fff}
 .sectional-pills input:focus-visible + span {outline:2px solid var(--brand-muted,#53615b);outline-offset:2px}
 .sectional-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
@@ -120,14 +131,9 @@ body:has(.sectional) {
 .sectional-choice-grid .sectional-pills span {padding-inline:.2rem}
 .sectional .sectional-chaise-options [data-chaise-options] > fieldset {margin:0}
 .sectional-chaise-options [data-chaise-options] legend {font-size:.84rem;font-weight:650}
-.sectional-pills-three::before {width:calc((100% - .44rem)/3)}
-.sectional-pills-three:has(label:nth-child(3) input:checked)::before {transform:translateX(200%)}
 .sectional-chaise-options .sectional-pills span {padding-inline:.15rem;font-weight:650}
 @media(max-width:390px){.sectional-chaise-options [data-chaise-options]{grid-template-columns:1fr}}
 .sectional-stage-title {font-size:clamp(1.3rem,1.8vw,1.65rem);line-height:1.15;letter-spacing:-.023em;margin:0 0 1rem}
-.sectional-pills-four::before {width:calc((100% - .44rem)/4)}
-.sectional-pills-four:has(label:nth-child(3) input:checked)::before {transform:translateX(200%)}
-.sectional-pills-four:has(label:nth-child(4) input:checked)::before {transform:translateX(300%)}
 .sectional-pills-four span {padding-inline:.18rem}
 .sectional-next {width:100%;margin-top:.9rem;padding:.7rem 1rem;font-weight:650}
 .sectional-grid {scroll-margin-top:5.5rem}
@@ -157,3 +163,56 @@ body:has(.sectional) {
 .sectional-specs-with-arm {grid-template-columns:repeat(4,minmax(0,1fr))}
 .sectional-specs [data-finish-arm] {width:2.45rem;height:3rem;aspect-ratio:auto;object-fit:contain}
 @media (max-width:460px) {.sectional-specs-with-arm {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.sectional-console .sectional-heading {margin-bottom:clamp(1.75rem,4vw,3rem)}
+.sectional-console .sectional-controls fieldset + fieldset {margin-top:1.25rem}
+.sectional-console .sectional-drawing {background:#fff}
+.console-dimensions {grid-template-columns:repeat(3,minmax(0,1fr))}
+.console-dimensions label {gap:.4rem;color:var(--sectional-muted);font-weight:650}
+.sectional-console .console-dimensions select {
+  appearance:none;
+  min-height:2.85rem;
+  padding-inline:.7rem 1.8rem;
+  border-color:var(--sectional-rule);
+  border-radius:.65rem;
+  color:var(--sectional-ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2353615b' stroke-width='1.5'/%3E%3C/svg%3E")
+    right .65rem center / .65rem no-repeat #fff;
+  cursor:pointer;
+}
+.sectional-console .console-dimensions select:hover {border-color:var(--brand-sage,#7d9c90)}
+.console-shelf-toolbar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+.console-shelf-stepper {
+  display:inline-grid;
+  grid-template-columns:2.5rem minmax(5rem,auto) 2.5rem;
+  align-items:center;
+  padding:.2rem;
+  border:1px solid var(--sectional-rule);
+  border-radius:999px;
+  background:var(--sectional-segment);
+  text-align:center;
+  font-size:.88rem;
+  font-weight:650;
+}
+.console-shelf-stepper button {
+  min-height:2.5rem;
+  border:0;
+  border-radius:50%;
+  background:var(--sectional-green);
+  color:#fff;
+  font:inherit;
+  font-size:1.16rem;
+  cursor:pointer;
+}
+.console-shelf-stepper button:disabled {background:transparent;color:var(--sectional-muted);opacity:.55;cursor:default}
+.console-shelf-toolbar .sectional-quiet {min-height:2.75rem;border-radius:999px;padding-inline:1rem}
+.console-shelf-toolbar .sectional-quiet:disabled {opacity:.55;cursor:default}
+.console-shelf-toolbar .sectional-quiet:hover:enabled {background:var(--sectional-segment)}
+.console-shelf-positions {display:grid;gap:.5rem}
+.console-shelf-positions:not(:empty) {margin-top:.75rem}
+.console-shelf-positions label {display:grid;gap:.25rem;padding:.6rem .75rem;border:1px solid var(--sectional-rule);border-radius:.65rem;background:#fff}
+.console-shelf-caption {display:flex;justify-content:space-between;gap:.5rem;font-size:.83rem;color:var(--sectional-muted)}
+.console-shelf-heading {font-weight:650;color:var(--sectional-ink)}
+.console-shelf-positions input {width:100%;min-height:1.5rem;margin:0;accent-color:var(--sectional-green)}
+@media(max-width:430px){.console-dimensions {grid-template-columns:1fr}}
