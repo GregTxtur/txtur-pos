@@ -1,0 +1,561 @@
+{
+  "products": [
+    {
+      "path": "/collections/roll-loveseat/",
+      "title": "58\u2033 Roll Loveseat",
+      "family": "Roll",
+      "category": "sofas",
+      "price": "from $2,719",
+      "config": "roll-loveseat",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-studio-sofa/",
+      "title": "66\u2033 Roll Studio Sofa",
+      "family": "Roll",
+      "category": "sofas",
+      "price": "from $3,025",
+      "config": "roll-studio-sofa",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-7-chaise-sectional/",
+      "title": "7\u2032 Roll Chaise Sofa",
+      "family": "Roll",
+      "category": "sofas",
+      "price": "from $4,245",
+      "config": "roll-7-chaise-sectional",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-7-sofa/",
+      "title": "7\u2032 Roll Sofa",
+      "family": "Roll",
+      "category": "sofas",
+      "price": "from $3,589",
+      "config": "roll-7-sofa",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-8-chaise-sectional/",
+      "title": "8\u2032 Roll Chaise Sofa",
+      "family": "Roll",
+      "category": "sofas",
+      "price": "from $4,715",
+      "config": "roll-8-chaise-sectional",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-8-sofa/",
+      "title": "8\u2032 Roll Sofa",
+      "family": "Roll",
+      "category": "sofas",
+      "price": "from $3,919",
+      "config": "roll-8-sofa",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-sectional/",
+      "title": "Roll Sectional",
+      "family": "Roll",
+      "category": "sectionals",
+      "price": "from $5,709",
+      "config": "roll-sectional",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-long-sectional/",
+      "title": "Roll Long Sectional",
+      "family": "Roll",
+      "category": "sectionals",
+      "price": "from $6,329",
+      "config": "roll-long-sectional",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-large-sectional/",
+      "title": "Roll Large Sectional",
+      "family": "Roll",
+      "category": "sectionals",
+      "price": "from $6,949",
+      "config": "roll-large-sectional",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-lounge-chair/",
+      "title": "Roll Lounge Chair",
+      "family": "Sofa System",
+      "category": "lounge",
+      "price": "from $1,745",
+      "config": "roll-lounge-chair",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-lounge-chair-and-a-half/",
+      "title": "Roll Lounge Chair and a Half",
+      "family": "Sofa System",
+      "category": "lounge",
+      "price": "from $2,215",
+      "config": "roll-lounge-chair-and-a-half",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-swivel-lounge-chair/",
+      "title": "Roll Swivel Lounge Chair",
+      "family": "Sofa System",
+      "category": "lounge",
+      "price": "from $1,945",
+      "config": "roll-swivel-lounge-chair",
+      "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-wide-lounge-chair/",
+      "title": "Roll Wide Lounge Chair",
+      "family": "Sofa System",
+      "category": "lounge",
+      "price": "from $1,899",
+      "config": "roll-wide-lounge-chair",
+      "photoUnavailable": true
+    }
+  ],
+  "armLinks": {
+    "/collections/sleek-8-chaise-sectional/": [
+      {
+        "path": "/collections/roll-8-chaise-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-8/": [
+      {
+        "path": "/collections/roll-8-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-long-sectional/": [
+      {
+        "path": "/collections/roll-long-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-studio-sofa/": [
+      {
+        "path": "/collections/roll-studio-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-7/": [
+      {
+        "path": "/collections/roll-7-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-7-sofa/": [
+      {
+        "path": "/collections/roll-7-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-wide-lounge-chair/": [
+      {
+        "path": "/collections/roll-wide-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-lounge-chair-standard/": [
+      {
+        "path": "/collections/roll-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-8-chaise-sectional/": [
+      {
+        "path": "/collections/sleek-8-chaise-sectional/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-8-chaise-sectional/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-8-chaise-sofa/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-8-chaise-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-studio-sofa/": [
+      {
+        "path": "/collections/roll-studio-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-7-chaise-sectional/": [
+      {
+        "path": "/collections/roll-7-chaise-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-7-chaise-sectional/": [
+      {
+        "path": "/collections/sleek-7-chaise-sectional/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-7-chaise-sectional/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-7-chaise-sofa/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-7-chaise-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-loveseat/": [
+      {
+        "path": "/collections/roll-loveseat/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-lounge-chair-and-a-half/": [
+      {
+        "path": "/collections/roll-lounge-chair-and-a-half/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-wide-lounge-chair/": [
+      {
+        "path": "/collections/roll-wide-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-swivel-lounge-chair/": [
+      {
+        "path": "/collections/sway-swivel-lounge-chair/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/roll-swivel-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-sectional/": [
+      {
+        "path": "/collections/sleek-sectional-standard/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-sectional-standard/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-sectional-standard/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-lounge-chair-standard/": [
+      {
+        "path": "/collections/roll-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-8/": [
+      {
+        "path": "/collections/roll-8-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-lounge-chair-and-a-half/": [
+      {
+        "path": "/collections/sleek-lounge-chair-and-a-half/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-lounge-chair-and-a-half/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/roll-lounge-chair-and-a-half/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-8-sofa/": [
+      {
+        "path": "/collections/sleek-8/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-8/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-8/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-8-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-wide-lounge-chair/": [
+      {
+        "path": "/collections/roll-wide-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-swivel-lounge-chair/": [
+      {
+        "path": "/collections/roll-swivel-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-large-sectional/": [
+      {
+        "path": "/collections/roll-large-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-loveseat/": [
+      {
+        "path": "/collections/sleek-loveseat/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-loveseat/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-loveseat/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-loveseat/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-sectional-standard/": [
+      {
+        "path": "/collections/roll-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-8/": [
+      {
+        "path": "/collections/roll-8-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-sectional-standard/": [
+      {
+        "path": "/collections/roll-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-studio-sofa/": [
+      {
+        "path": "/collections/sleek-studio-sofa/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-studio-sofa/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-studio-sofa/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-studio-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-7/": [
+      {
+        "path": "/collections/roll-7-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-sectional-standard/": [
+      {
+        "path": "/collections/roll-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-large-sectional/": [
+      {
+        "path": "/collections/sleek-large-sectional/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-large-sectional/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-large-sectional/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-large-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-long-sectional/": [
+      {
+        "path": "/collections/roll-long-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-wide-lounge-chair/": [
+      {
+        "path": "/collections/sleek-wide-lounge-chair/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-wide-lounge-chair/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-wide-lounge-chair/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-wide-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-lounge-chair-standard/": [
+      {
+        "path": "/collections/roll-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-7-sofa/": [
+      {
+        "path": "/collections/sleek-7/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-7/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-7-sofa/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-7-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-8-chaise-sofa/": [
+      {
+        "path": "/collections/roll-8-chaise-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-large-sectional/": [
+      {
+        "path": "/collections/roll-large-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-long-sectional/": [
+      {
+        "path": "/collections/sleek-long-sectional/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-long-sectional/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-long-sectional/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-long-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-7-chaise-sectional/": [
+      {
+        "path": "/collections/roll-7-chaise-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-lounge-chair-and-a-half/": [
+      {
+        "path": "/collections/roll-lounge-chair-and-a-half/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-lounge-chair/": [
+      {
+        "path": "/collections/sleek-lounge-chair-standard/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-lounge-chair-standard/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-lounge-chair-standard/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-loveseat/": [
+      {
+        "path": "/collections/roll-loveseat/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-long-sectional/": [
+      {
+        "path": "/collections/roll-long-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-8-chaise-sectional/": [
+      {
+        "path": "/collections/roll-8-chaise-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-7-chaise-sofa/": [
+      {
+        "path": "/collections/roll-7-chaise-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-large-sectional/": [
+      {
+        "path": "/collections/roll-large-sectional/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-loveseat/": [
+      {
+        "path": "/collections/roll-loveseat/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-studio-sofa/": [
+      {
+        "path": "/collections/roll-studio-sofa/",
+        "label": "Roll"
+      }
+    ]
+  }
+}

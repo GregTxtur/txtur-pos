@@ -1,0 +1,13 @@
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-switch-cue[aria-pressed="false"] {
+    animation: gallery-switch-cue 3.8s ease-in-out 550ms infinite;
+  }
+}
+@keyframes gallery-switch-cue {
+  0%, 32%, 100% {
+    background-color: transparent;
+  }
+  12%, 17% {
+    background-color: var(--brand-sage, #7d9c90);
+  }
+}

@@ -1,0 +1,698 @@
+[
+  {
+    "pattern": "Applause",
+    "color": "Archway Gray",
+    "file": "applause-archway-gray.jpg",
+    "source": "https://www.carrollleather.com/product/archway-gray"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Ashton",
+    "file": "applause-ashton.jpg",
+    "source": "https://www.carrollleather.com/product/ashton"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Bajah Ruby",
+    "file": "applause-bajah-ruby.jpg",
+    "source": "https://www.carrollleather.com/product/bajah-ruby"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Bravo",
+    "file": "applause-bravo.jpg",
+    "source": "https://www.carrollleather.com/product/bravo"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Bray",
+    "file": "applause-bray.jpg",
+    "source": "https://www.carrollleather.com/product/bray"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Choco Suisse",
+    "file": "applause-choco-suisse.jpg",
+    "source": "https://www.carrollleather.com/product/choco-suisse"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Coconut Husk",
+    "file": "applause-coconut-husk.jpg",
+    "source": "https://www.carrollleather.com/product/coconut-husk"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Float The Boat",
+    "file": "applause-float-the-boat.jpg",
+    "source": "https://www.carrollleather.com/product/float-the-boat"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Grand Tanyon",
+    "file": "applause-grand-tanyon.jpg",
+    "source": "https://www.carrollleather.com/product/grand-tanyon"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Porpoise",
+    "file": "applause-porpoise.jpg",
+    "source": "https://www.carrollleather.com/product/porpoise"
+  },
+  {
+    "pattern": "Applause",
+    "color": "Utopia",
+    "file": "applause-utopia.jpg",
+    "source": "https://www.carrollleather.com/product/utopia"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Atomic",
+    "file": "distraction-atomic.jpg",
+    "source": "https://www.carrollleather.com/product/atomic"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Beachwalk",
+    "file": "distraction-beachwalk.jpg",
+    "source": "https://www.carrollleather.com/product/beachwalk"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Blu Ray",
+    "file": "distraction-blu-ray.jpg",
+    "source": "https://www.carrollleather.com/product/blu-ray"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Cedar",
+    "file": "distraction-cedar.jpg",
+    "source": "https://www.carrollleather.com/product/cedar"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Delight",
+    "file": "distraction-delight.jpg",
+    "source": "https://www.carrollleather.com/product/delight"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Double Shot",
+    "file": "distraction-double-shot.jpg",
+    "source": "https://www.carrollleather.com/product/double-shot"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Dreamy",
+    "file": "distraction-dreamy.jpg",
+    "source": "https://www.carrollleather.com/product/dreamy"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Early Light",
+    "file": "distraction-early-light.jpg",
+    "source": "https://www.carrollleather.com/product/early-light"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Fret Work",
+    "file": "distraction-fret-work.jpg",
+    "source": "https://www.carrollleather.com/product/fret-work"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Goody",
+    "file": "distraction-goody.jpg",
+    "source": "https://www.carrollleather.com/product/goody"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Madness",
+    "file": "distraction-madness.jpg",
+    "source": "https://www.carrollleather.com/product/madness"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Soot",
+    "file": "distraction-soot.jpg",
+    "source": "https://www.carrollleather.com/product/soot"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Truffle",
+    "file": "distraction-truffle.jpg",
+    "source": "https://www.carrollleather.com/product/truffle"
+  },
+  {
+    "pattern": "Distraction",
+    "color": "Wicked",
+    "file": "distraction-wicked.jpg",
+    "source": "https://www.carrollleather.com/product/wicked"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Basic Flirt",
+    "file": "evolution-basic-flirt.jpg",
+    "source": "https://www.carrollleather.com/product/basic-flirt"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Bavarian",
+    "file": "evolution-bavarian.jpg",
+    "source": "https://www.carrollleather.com/product/bavarian"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Calignous",
+    "file": "evolution-calignous.jpg",
+    "source": "https://www.carrollleather.com/product/calignous"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Caribou",
+    "file": "evolution-caribou.jpg",
+    "source": "https://www.carrollleather.com/product/caribou"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Deep Blue",
+    "file": "evolution-deep-blue.jpg",
+    "source": "https://www.carrollleather.com/product/deep-blue"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Dude Ranch",
+    "file": "evolution-dude-ranch.jpg",
+    "source": "https://www.carrollleather.com/product/dude-ranch"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Java",
+    "file": "evolution-java.jpg",
+    "source": "https://www.carrollleather.com/product/java"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Nocturnal",
+    "file": "evolution-nocturnal.jpg",
+    "source": "https://www.carrollleather.com/product/nocturnal"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Pumice",
+    "file": "evolution-pumice.jpg",
+    "source": "https://www.carrollleather.com/product/pumice"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Silver Fox",
+    "file": "evolution-silver-fox.jpg",
+    "source": "https://www.carrollleather.com/product/silver-fox"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Simma Brown",
+    "file": "evolution-simma-brown.jpg",
+    "source": "https://www.carrollleather.com/product/simma-brown"
+  },
+  {
+    "pattern": "Evolution",
+    "color": "Smokey Shadow",
+    "file": "evolution-smokey-shadow.jpg",
+    "source": "https://www.carrollleather.com/product/smokey-shadow"
+  },
+  {
+    "pattern": "Flight Deck",
+    "color": "Bandit",
+    "file": "flight-deck-flight-deck-bandit.jpg",
+    "source": "https://www.carrollleather.com/product/flight-deck-bandit"
+  },
+  {
+    "pattern": "Flight Deck",
+    "color": "Bee Hive",
+    "file": "flight-deck-bee-hive.jpg",
+    "source": "https://www.carrollleather.com/product/bee-hive"
+  },
+  {
+    "pattern": "Flight Deck",
+    "color": "Fitty",
+    "file": "flight-deck-fitty-2.jpg",
+    "source": "https://www.carrollleather.com/product/fitty-2"
+  },
+  {
+    "pattern": "Heirloom",
+    "color": "Bach Brown",
+    "file": "heirloom-bach-brown.jpg",
+    "source": "https://www.carrollleather.com/product/bach-brown"
+  },
+  {
+    "pattern": "Heirloom",
+    "color": "Blaze Red",
+    "file": "heirloom-blaze-red.jpg",
+    "source": "https://www.carrollleather.com/product/blaze-red"
+  },
+  {
+    "pattern": "Heirloom",
+    "color": "Chimera",
+    "file": "heirloom-chimera.jpg",
+    "source": "https://www.carrollleather.com/product/chimera"
+  },
+  {
+    "pattern": "Heirloom",
+    "color": "Skipping Stone",
+    "file": "heirloom-skipping-stone.jpg",
+    "source": "https://www.carrollleather.com/product/skipping-stone"
+  },
+  {
+    "pattern": "Heirloom",
+    "color": "Wheatgrass",
+    "file": "heirloom-heirloom-wheatgrass-2.jpg",
+    "source": "https://www.carrollleather.com/product/heirloom-wheatgrass-2"
+  },
+  {
+    "pattern": "Life-Style",
+    "color": "Blocker",
+    "file": "life-style-blocker.jpg",
+    "source": "https://www.carrollleather.com/product/blocker"
+  },
+  {
+    "pattern": "Life-Style",
+    "color": "Edition",
+    "file": "life-style-edition.jpg",
+    "source": "https://www.carrollleather.com/product/edition"
+  },
+  {
+    "pattern": "Life-Style",
+    "color": "Energy",
+    "file": "life-style-energy.jpg",
+    "source": "https://www.carrollleather.com/product/energy"
+  },
+  {
+    "pattern": "Life-Style",
+    "color": "Seize The Gray",
+    "file": "life-style-seize-the-gray.jpg",
+    "source": "https://www.carrollleather.com/product/seize-the-gray"
+  },
+  {
+    "pattern": "Life-Style",
+    "color": "Zen",
+    "file": "life-style-zen.jpg",
+    "source": "https://www.carrollleather.com/product/zen"
+  },
+  {
+    "pattern": "Luminosity",
+    "color": "Opal",
+    "file": "luminosity-opal.jpg",
+    "source": "https://www.carrollleather.com/product/opal"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Amusing",
+    "file": "pryceless-amusing.jpg",
+    "source": "https://www.carrollleather.com/product/amusing"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Artic",
+    "file": "pryceless-artic.jpg",
+    "source": "https://www.carrollleather.com/product/artic"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Character",
+    "file": "pryceless-character.jpg",
+    "source": "https://www.carrollleather.com/product/character"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Clarity",
+    "file": "pryceless-clarity.jpg",
+    "source": "https://www.carrollleather.com/product/clarity"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Courage",
+    "file": "pryceless-pryceless-courage.jpg",
+    "source": "https://www.carrollleather.com/product/pryceless-courage"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Cozy",
+    "file": "pryceless-cozy.jpg",
+    "source": "https://www.carrollleather.com/product/cozy"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Days",
+    "file": "pryceless-pryceless-days.jpg",
+    "source": "https://www.carrollleather.com/product/pryceless-days"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Family",
+    "file": "pryceless-family-2.jpg",
+    "source": "https://www.carrollleather.com/product/family-2"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Fancy",
+    "file": "pryceless-fancy.jpg",
+    "source": "https://www.carrollleather.com/product/fancy"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Features",
+    "file": "pryceless-pryceless-features.jpg",
+    "source": "https://www.carrollleather.com/product/pryceless-features"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Find",
+    "file": "pryceless-find.jpg",
+    "source": "https://www.carrollleather.com/product/find"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Happiness",
+    "file": "pryceless-happiness.jpg",
+    "source": "https://www.carrollleather.com/product/happiness"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Humor",
+    "file": "pryceless-humor.jpg",
+    "source": "https://www.carrollleather.com/product/humor"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Jewels",
+    "file": "pryceless-jewels.jpg",
+    "source": "https://www.carrollleather.com/product/jewels"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Joy",
+    "file": "pryceless-joy.jpg",
+    "source": "https://www.carrollleather.com/product/joy"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Knight Skye",
+    "file": "pryceless-knight-skye.jpg",
+    "source": "https://www.carrollleather.com/product/knight-skye"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Life",
+    "file": "pryceless-life.jpg",
+    "source": "https://www.carrollleather.com/product/life"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Memory",
+    "file": "pryceless-memory-2.jpg",
+    "source": "https://www.carrollleather.com/product/memory-2"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Moment",
+    "file": "pryceless-moment.jpg",
+    "source": "https://www.carrollleather.com/product/moment"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Performance",
+    "file": "pryceless-performance.jpg",
+    "source": "https://www.carrollleather.com/product/performance"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Person",
+    "file": "pryceless-pryceless-person.jpg",
+    "source": "https://www.carrollleather.com/product/pryceless-person"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Pourover",
+    "file": "pryceless-pourover.jpg",
+    "source": "https://www.carrollleather.com/product/pourover"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Prize",
+    "file": "pryceless-prize.jpg",
+    "source": "https://www.carrollleather.com/product/prize"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Resolve",
+    "file": "pryceless-resolve.jpg",
+    "source": "https://www.carrollleather.com/product/resolve"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Shameless",
+    "file": "pryceless-shameless.jpg",
+    "source": "https://www.carrollleather.com/product/shameless"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Spa",
+    "file": "pryceless-spa.jpg",
+    "source": "https://www.carrollleather.com/product/spa"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Spot On",
+    "file": "pryceless-spot-on.jpg",
+    "source": "https://www.carrollleather.com/product/spot-on"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Times",
+    "file": "pryceless-pryceless-times-2.jpg",
+    "source": "https://www.carrollleather.com/product/pryceless-times-2"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Treasure",
+    "file": "pryceless-pryceless-treasure.jpg",
+    "source": "https://www.carrollleather.com/product/pryceless-treasure"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "View",
+    "file": "pryceless-view.jpg",
+    "source": "https://www.carrollleather.com/product/view"
+  },
+  {
+    "pattern": "Pryceless",
+    "color": "Wisdom",
+    "file": "pryceless-pryceless-wisdom.jpg",
+    "source": "https://www.carrollleather.com/product/pryceless-wisdom"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Azure",
+    "file": "revelation-azure.jpg",
+    "source": "https://www.carrollleather.com/product/azure"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Barn Red",
+    "file": "revelation-barn-red.jpg",
+    "source": "https://www.carrollleather.com/product/barn-red"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Bayberry",
+    "file": "revelation-bayberry.jpg",
+    "source": "https://www.carrollleather.com/product/bayberry"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Bitters",
+    "file": "revelation-bitters.jpg",
+    "source": "https://www.carrollleather.com/product/bitters"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Blue Yonder",
+    "file": "revelation-blue-yonder.jpg",
+    "source": "https://www.carrollleather.com/product/blue-yonder"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Brownstone",
+    "file": "revelation-brownstone.jpg",
+    "source": "https://www.carrollleather.com/product/brownstone"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Cider",
+    "file": "revelation-cider.jpg",
+    "source": "https://www.carrollleather.com/product/cider"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Cobblestone",
+    "file": "revelation-cobblestone.jpg",
+    "source": "https://www.carrollleather.com/product/cobblestone"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Coco Loco",
+    "file": "revelation-coco-loco.jpg",
+    "source": "https://www.carrollleather.com/product/coco-loco"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Fudgesicle",
+    "file": "revelation-fudgesicle.jpg",
+    "source": "https://www.carrollleather.com/product/fudgesicle"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Gold Leaf",
+    "file": "revelation-gold-leaf.jpg",
+    "source": "https://www.carrollleather.com/product/gold-leaf"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Golden Rod",
+    "file": "revelation-golden-rod.jpg",
+    "source": "https://www.carrollleather.com/product/golden-rod"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Heather",
+    "file": "revelation-heather.jpg",
+    "source": "https://www.carrollleather.com/product/heather"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Khaki",
+    "file": "revelation-khaki.jpg",
+    "source": "https://www.carrollleather.com/product/khaki"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Lacy",
+    "file": "revelation-lacy.jpg",
+    "source": "https://www.carrollleather.com/product/lacy"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Malakite",
+    "file": "revelation-malakite.jpg",
+    "source": "https://www.carrollleather.com/product/malakite"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Malt",
+    "file": "revelation-malt.jpg",
+    "source": "https://www.carrollleather.com/product/malt"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Midnight",
+    "file": "revelation-midnight.jpg",
+    "source": "https://www.carrollleather.com/product/midnight"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Nutmeg",
+    "file": "revelation-nutmeg.jpg",
+    "source": "https://www.carrollleather.com/product/nutmeg"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Oceanic",
+    "file": "revelation-oceanic.jpg",
+    "source": "https://www.carrollleather.com/product/oceanic"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Olivyne",
+    "file": "revelation-olivyne.jpg",
+    "source": "https://www.carrollleather.com/product/olivyne"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Red Velvet",
+    "file": "revelation-red-velvet.jpg",
+    "source": "https://www.carrollleather.com/product/red-velvet"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Sea Salt",
+    "file": "revelation-sea-salt.jpg",
+    "source": "https://www.carrollleather.com/product/sea-salt"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Shale",
+    "file": "revelation-shale.jpg",
+    "source": "https://www.carrollleather.com/product/shale"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Sinister",
+    "file": "revelation-sinister.jpg",
+    "source": "https://www.carrollleather.com/product/sinister"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Steel",
+    "file": "revelation-steel.jpg",
+    "source": "https://www.carrollleather.com/product/steel"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Tigers Eye",
+    "file": "revelation-tigers-eye.jpg",
+    "source": "https://www.carrollleather.com/product/tigers-eye"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Tobacco Leaf",
+    "file": "revelation-tobacco-leaf.jpg",
+    "source": "https://www.carrollleather.com/product/tobacco-leaf"
+  },
+  {
+    "pattern": "Revelation",
+    "color": "Vino",
+    "file": "revelation-vino.jpg",
+    "source": "https://www.carrollleather.com/product/vino"
+  },
+  {
+    "pattern": "Salvador",
+    "color": "Acorn",
+    "file": "salvador-acorn.jpg",
+    "source": "https://www.carrollleather.com/product/acorn"
+  },
+  {
+    "pattern": "Salvador",
+    "color": "Asphalt",
+    "file": "salvador-asphalt.jpg",
+    "source": "https://www.carrollleather.com/product/asphalt"
+  },
+  {
+    "pattern": "Salvador",
+    "color": "Butter",
+    "file": "salvador-butter.jpg",
+    "source": "https://www.carrollleather.com/product/butter"
+  },
+  {
+    "pattern": "Salvador",
+    "color": "Caboose",
+    "file": "salvador-caboose.jpg",
+    "source": "https://www.carrollleather.com/product/caboose"
+  },
+  {
+    "pattern": "Salvador",
+    "color": "Desert Sand",
+    "file": "salvador-desert-sand.jpg",
+    "source": "https://www.carrollleather.com/product/desert-sand"
+  }
+]

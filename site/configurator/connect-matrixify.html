@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Matrixify · TXTUR</title>
+<style>
+body { margin: 10vh auto; padding: 1rem; max-width: 30rem; font: 1rem/1.5 system-ui; background: #f4f6f0; color: #273928; }
+input,button { box-sizing: border-box; width: 100%; padding: .7rem; margin: .3rem 0 .7rem; font: inherit; }
+button { background: #354932; color: white; border: 0; border-radius: .4rem; }
+</style>
+<h1>Connect Matrixify</h1>
+<p>Verify the connection to Txtur Living.</p>
+<label for="token">Matrixify token</label>
+<input id="token" type="password" autocomplete="off" spellcheck="false">
+<button id="connect" type="button">Check connection</button>
+<p id="status" role="status"></p>
+<a id="pilot" href="/collections/block-sofa/" hidden>Open the Block Sofa checkout pilot</a>
+<script>
+const input = document.querySelector('#token');
+const button = document.querySelector('#connect');
+const status = document.querySelector('#status');
+button.onclick = async () => {
+  if (!input.value.trim()) { input.focus(); return; }
+  button.disabled = true;
+  const body = JSON.stringify({token:input.value.trim()});
+  input.value = '';
+  status.textContent = 'Checking connection…';
+  try {
+    const response = await fetch('/api/matrixify/check', {method:'POST', headers:{'Content-Type':'application/json'}, body});
+    const result = await response.json();
+    status.textContent = result.connected ? 'Connected to Txtur Living. No order was created.' : result.error;
+    document.querySelector('#pilot').hidden = !result.connected;
+  } catch {
+    status.textContent = 'Could not check the connection.';
+  } finally { button.disabled = false; }
+};
+</script>

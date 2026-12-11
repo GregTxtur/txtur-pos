@@ -1,0 +1,371 @@
+.txtur-product-review {
+  --study-ink: var(--brand-charcoal,#3d4643);
+  --study-green: var(--brand-charcoal,#3d4643);
+  --study-paper: #fff;
+  --study-rule: var(--brand-line,#d6ded7);
+}
+.txtur-product-review #main { color: var(--study-ink); background: var(--study-paper); }
+.txtur-product-review .breadcrumb:first-child { display:flex; justify-content:space-between; gap:1rem; }
+.txtur-product-review .study-compare { text-underline-offset:.2em; }
+.txtur-product-review .product-info h1 {
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -.035em;
+  margin: .35rem 0 .75rem;
+}
+.txtur-product-review .product-info .eyebrow { color: var(--study-green); margin-bottom: 0; }
+.txtur-product-review .gallery > img.main {
+  background: #fff;
+  aspect-ratio: auto;
+  height: auto;
+  padding: 0;
+  border-radius: .9rem;
+}
+.txtur-product-review .txtur-reference { color:var(--brand-muted,#53615b); font-size:.79rem; margin:.35rem 0 .55rem; }
+.txtur-product-review .txtur-config { padding: 0; border: 0; background: transparent; }
+.txtur-product-review .txtur-price { font-size:1.55rem; color:var(--study-green); margin:0 0 1rem; }
+.txtur-product-review .txtur-options { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.85rem; }
+.txtur-product-review .txtur-options > .txtur-control-group { grid-column:1/-1; }
+.txtur-product-review .txtur-options > .txtur-toggle { grid-column:auto; }
+.txtur-product-review .txtur-options legend { font-weight:650; letter-spacing:.01em; font-size:.85rem; }
+.txtur-product-review .txtur-segment { background:#edf4ef; padding:.22rem; }
+.txtur-product-review .txtur-segment label { min-height:2.5rem; padding:.4rem .3rem; line-height:1.2; }
+.txtur-product-review .txtur-options .txtur-varnish-trigger,
+.txtur-product-review .txtur-options .txtur-upholstery-controls > button { background:transparent; border-color:var(--brand-mist,#b5cdc2); }
+.txtur-product-review .txtur-visual-specs { container: sleek-specs / inline-size; }
+.txtur-product-review .txtur-product .txtur-spec {
+  --spec-paper: #f2f7f4;
+  --spec-tile: #fff;
+  --spec-ink: var(--brand-charcoal,#3d4643);
+  --spec-muted: var(--brand-muted,#53615b);
+  --spec-rule: var(--brand-line,#d6ded7);
+  color: var(--spec-ink);
+  background: var(--spec-paper);
+  border: 1px solid var(--spec-rule);
+  border-radius: .7rem;
+  padding: clamp(.85rem, 2.4vw, 1.5rem);
+  gap: .6rem;
+}
+.txtur-product-review .txtur-spec h3 {
+  font-family: var(--sans, "Open Sans", sans-serif);
+  font-size: clamp(1.1rem, 1.55vw, 1.43rem);
+  font-weight: 400;
+  letter-spacing: -.02em;
+  text-transform: none;
+  margin: 0;
+}
+.txtur-product-review .txtur-spec > dl {
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .3rem .85rem;
+  margin: 0 0 .25rem;
+  padding: .55rem 0 .8rem;
+  border-bottom: 1px solid var(--spec-rule);
+  font-size: .83rem;
+}
+.txtur-product-review .txtur-spec dt { color: var(--spec-muted); }
+.txtur-product-review .txtur-spec dd { min-width: 0; font-weight: 650; }
+.txtur-product-review .txtur-spec > :is(.txtur-layout,.txtur-depth-spec,.txtur-feel-detail,.txtur-leg-spec,.txtur-sample) {
+  min-width: 0;
+  min-height: 0;
+  background: var(--spec-tile);
+  border: 1px solid var(--spec-rule);
+  border-radius: .42rem;
+  margin: 0;
+  padding: clamp(.7rem, 1.55vw, 1rem);
+}
+.txtur-product-review .txtur-spec :is(.txtur-depth-spec,.txtur-layout,.txtur-leg-spec) {
+  align-content: center;
+  gap: .6rem;
+}
+.txtur-product-review .txtur-spec :is(figcaption,.txtur-depth-spec,.txtur-feel-detail p) {
+  color: var(--spec-muted);
+  font-size: .79rem;
+  line-height: 1.42;
+}
+.txtur-product-review .txtur-spec :is(figcaption,.txtur-feel-detail p) {
+  margin: 0;
+  text-wrap: pretty;
+}
+.txtur-product-review .txtur-spec :is(.txtur-depth-spec strong,.txtur-feel-detail strong) {
+  color: var(--spec-ink);
+  font-size: .92rem;
+  font-weight: 700;
+}
+.txtur-product-review .txtur-spec .txtur-depth-spec {
+  justify-items: start;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.txtur-product-review .txtur-spec .txtur-layout figcaption { text-align: center; }
+.txtur-product-review .txtur-spec .txtur-cushions {
+  box-sizing: border-box;
+  width: min(100%, 15rem);
+  margin: 0 auto;
+  padding: .35rem;
+  border: 1px solid var(--brand-sage,#7d9c90);
+  border-radius: .3rem;
+  background: #e7efe9;
+}
+.txtur-product-review .txtur-spec .txtur-cushions > div { gap: .16rem; margin-top: .16rem; }
+.txtur-product-review .txtur-spec .txtur-cushions > div:first-child { margin-top: 0; }
+.txtur-product-review .txtur-spec .txtur-cushions span {
+  min-height: .85rem;
+  border-radius: .19rem;
+  border-color: var(--brand-sage,#7d9c90);
+  background: var(--brand-tint,#e7efe9);
+}
+.txtur-product-review .txtur-spec .txtur-seat-row span { min-height: .68rem; background: var(--brand-mist,#b5cdc2); }
+.txtur-product-review .txtur-spec .txtur-seat-row .txtur-chaise-extension { min-height: 1.85rem; }
+.txtur-product-review .txtur-spec .txtur-feel-detail {
+  grid-template-columns: 1.85rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: .65rem;
+}
+.txtur-product-review .txtur-spec .txtur-insert {
+  width: 1.85rem;
+  height: 3.25rem;
+  border-radius: .24rem;
+}
+.txtur-product-review .txtur-spec .txtur-insert.spring i { height: 1.7rem; }
+.txtur-product-review .txtur-spec .txtur-leg-visuals { gap: .7rem; }
+.txtur-product-review .txtur-spec .txtur-leg-visuals img {
+  width: 3.65rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--spec-rule);
+  border-radius: .3rem;
+  object-fit: cover;
+}
+.txtur-product-review .txtur-spec > .txtur-sample img {
+  padding: 0;
+  max-height: 10rem;
+  border-radius: .3rem;
+  object-fit: cover;
+}
+.txtur-product-review .txtur-spec > .txtur-sample strong { padding: .5rem 0 0; font-size: .83rem; }
+@container sleek-specs (min-width: 28rem) {
+  .txtur-product-review .txtur-spec > dl {
+    grid-template: repeat(2, auto) / repeat(3, minmax(0, 1fr));
+    grid-auto-flow: column;
+  }
+}
+@container sleek-specs (max-width: 21rem) {
+  .txtur-product-review .txtur-product .txtur-spec { grid-template-columns: 1fr; }
+}
+.txtur-product-review .txtur-visual-specs .dims {
+  margin:0 0 .8rem; padding:.65rem .8rem;
+  border-block:1px solid var(--study-rule); font-size:.92rem;
+}
+.txtur-product-review .txtur-configured-layout .txtur-options ~ .txtur-add-cart { min-height:3.25rem; }
+.txtur-product-review .txtur-print-trigger { background:transparent; }
+.txtur-product-review .study-details { margin-top:1.5rem; border-top:1px solid var(--study-rule); padding-top:.8rem; }
+.txtur-product-review .study-details summary { cursor:pointer; font-weight:600; }
+.txtur-product-review .study-accessible { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media (max-width: 760px) {
+  .txtur-product-review .product { display:flex; flex-direction:column; gap:1.2rem; }
+  .txtur-product-review .gallery, .txtur-product-review .product-info { width:100%; }
+  .txtur-product-review .txtur-options { grid-template-columns: minmax(0,1fr); }
+}
+
+/* The three drawings share the same drafting palette and stroke weights. */
+:is(.txtur-product-review,.sectional-specs) .txtur-spec .study-illustration-source { display:none; }
+:is(.txtur-product-review,.sectional-specs) .study-illustration { display:block; overflow:visible; color:var(--brand-charcoal,#3d4643); }
+:is(.txtur-product-review,.sectional-specs) .study-illustration :is(path,rect,ellipse) {
+  stroke:currentColor;
+  stroke-width:1.25;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+:is(.txtur-product-review,.sectional-specs) .study-illustration .study-frame { fill:#e7efe9; }
+:is(.txtur-product-review,.sectional-specs) .study-illustration .study-back { fill:#d0e1d7; }
+:is(.txtur-product-review,.sectional-specs) .study-illustration .study-seat { fill:#a9c5b7; }
+:is(.txtur-product-review,.sectional-specs) .study-illustration .study-stroke { fill:none; }
+:is(.txtur-product-review,.sectional-specs) .study-illustration .study-guide { fill:none; opacity:.46; }
+.txtur-product-review .study-plan { width:min(100%,15rem); height:auto; margin:0 auto; }
+.txtur-product-review .txtur-spec .txtur-feel-detail { grid-template-columns:3.1rem minmax(0,1fr); }
+:is(.txtur-product-review,.sectional-specs) .study-insert { width:3.1rem; height:auto; }
+:is(.txtur-product-review,.sectional-specs) .study-leg { width:2.3rem; height:3.35rem; flex:none; }
+
+.txtur-product-review .study-live-preview {
+  position: sticky;
+  top: calc(var(--study-header-height, 0px) + .45rem);
+  z-index: 2;
+  margin-bottom: .9rem;
+}
+.txtur-product-review .study-live-preview[hidden] { display: none; }
+.txtur-product-review .txtur-config:has(.study-live-preview:not([hidden])) > .txtur-price:not([hidden]) {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+.txtur-product-review .study-live-title,
+.txtur-product-review .study-live-cells {
+  border: 1px solid var(--study-rule);
+  border-radius: .45rem;
+  background: var(--study-paper);
+}
+.txtur-product-review .study-live-title {
+  display:flex; justify-content:space-between; align-items:baseline; gap:.5rem;
+  padding:.4rem .6rem; margin-bottom:.25rem; font-size:.84rem;
+}
+.txtur-product-review [data-live-price] { flex-shrink:0; font-weight:700; font-variant-numeric:tabular-nums; }
+.txtur-product-review .study-live-cells { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); padding:.35rem 0; }
+.txtur-product-review .study-live-cell { display:grid; grid-template-rows:2.35rem auto; gap:.23rem; padding:0 .3rem; text-align:center; }
+.txtur-product-review .study-live-cell + .study-live-cell { border-left:1px solid var(--study-rule); }
+.txtur-product-review .study-live-cell > div { display:flex; min-width:0; gap:.18rem; align-items:center; justify-content:center; }
+.txtur-product-review .study-live-cell > span { font-size:.67rem; line-height:1.22; color:var(--brand-charcoal,#3d4643); text-wrap:pretty; }
+.txtur-product-review .study-live-cell svg { width:auto; height:100%; max-width:100%; }
+.txtur-product-review .study-live-cell .study-plan { width:min(100%,3.9rem); height:auto; transition:transform .16s ease; }
+.txtur-product-review .study-live-preview[data-depth="deep"] .study-plan { transform:scaleY(1.14); }
+.txtur-product-review .study-live-cell img { width:1.65rem; height:1.65rem; object-fit:cover; border-radius:.25rem; padding:0; }
+.txtur-product-review .study-live-cell[data-cell="upholstery"] > div:empty::before {
+  content:''; width:1.5rem; height:1.5rem; border:1px dashed var(--brand-sage,#7d9c90); border-radius:.25rem;
+}
+.txtur-product-review .study-live-specs-link {
+  display:table; margin:.22rem .18rem 0 auto; font-size:.73rem; text-underline-offset:.15em;
+  background:var(--study-paper); padding:0 .2rem;
+}
+.txtur-product-review #sleek-configuration-specs { scroll-margin-top:8rem; }
+@media (max-height: 500px) {
+  .txtur-product-review .study-live-preview { position:static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .txtur-product-review .study-live-cell .study-plan { transition:none; }
+}
+
+.txtur-product-review .txtur-visual-specs { display:none; }
+.txtur-product-review .study-live-specs-link {
+  border:0; color:inherit; cursor:pointer; text-decoration:underline;
+  font-family:inherit;
+}
+.txtur-product-review .study-photo-sequence { display:grid; gap:.75rem; margin-top:.55rem; }
+.txtur-product-review .study-photo-sequence figure { margin:0; }
+.txtur-product-review .study-photo-sequence img { display:block; aspect-ratio:auto; height:auto; background:#fff; padding:0; }
+.txtur-product-review .study-photo-sequence figcaption { margin:.35rem 0 0; color:var(--brand-muted,#53615b); font-size:.78rem; }
+@media (min-width: 761px) and (min-height: 640px) {
+  .txtur-product-review .product .gallery {
+    position:sticky;
+    top:5rem;
+    max-height:calc(100dvh - 5.9rem);
+    overflow-y:auto;
+    scrollbar-width:thin;
+    padding-right:.4rem;
+  }
+}
+
+.txtur-product-review :is(.study-live-cell,.study-live-cells)[hidden] { display:none; }
+.txtur-product-review .study-live-cell .txtur-sectional-plan { width:2.5rem; height:auto; max-height:2.25rem; }
+.txtur-product-review .study-photo-sequence > .product-image-pending,
+.txtur-product-review .gallery > .product-image-pending {
+  aspect-ratio:3/1; border:1px dashed var(--study-rule); border-radius:.6rem;
+  background:#fff; color:var(--brand-muted,#53615b);
+}
+
+.txtur-product-review .txtur-print-visuals .study-plan { width:1.05in; max-height:.62in; }
+.txtur-product-review .txtur-print-visuals .study-insert { width:.65in; max-height:.62in; }
+.txtur-product-review .txtur-print-visuals .study-leg { width:.35in; height:.55in; }
+.txtur-product-review .txtur-print-visuals .txtur-leg-visuals img { width:.55in; height:.55in; border-radius:.07in; }
+.txtur-product-review .study-live-cell .study-plan-flat { width:min(100%,4.55rem); }
+.txtur-product-review .study-live-cells { padding-block:.55rem; }
+.txtur-product-review .study-live-cell {
+  grid-template-rows:clamp(2.8rem,5vw,3.75rem) auto;
+  gap:.32rem;
+}
+.txtur-product-review .study-live-cell > span { font-size:.72rem; }
+.txtur-product-review .study-live-cell :is(.study-plan,.study-plan-flat) {
+  width:min(100%,7rem);
+  max-height:100%;
+}
+.txtur-product-review .study-live-cell .txtur-sectional-plan {
+  width:4rem;
+  max-height:100%;
+}
+.txtur-product-review .study-live-cell[data-cell="legs"] img {
+  width:min(55%,3.2rem);
+  height:min(100%,3.2rem);
+}
+.txtur-product-review .study-live-cell[data-cell="upholstery"] img {
+  width:min(100%,5.6rem);
+  height:100%;
+}
+.txtur-product-review .txtur-print-visuals .study-plan-flat { width:1.18in; }
+
+.txtur-product-review .study-table-plan,
+.txtur-product-review .study-table-support { width: 4rem; height: 2.25rem; flex: none; }
+.txtur-product-review .study-live-cell :is(.study-table-plan, .study-table-support) {
+  width: min(4rem, 62%);
+  height: 100%;
+}
+.txtur-product-review .study-illustration .study-steel-leg { fill: var(--brand-charcoal,#3d4643); }
+.txtur-product-review .study-live-cell .txtur-swatch-expand {
+  justify-self:center;
+  font-size:.68rem;
+  line-height:1.15;
+}
+.txtur-product-review .txtur-print-visuals:has([data-visual="upholstery"]) [data-visual="finish"] img {
+  width:.88in;
+  height:.85in;
+  object-fit:contain;
+}
+
+/* Product options use sage for selection and deeper green for the purchase action. */
+.txtur-product-review .txtur-segment label:has(:checked) {
+  background:var(--brand-mist, #b5cdc2);
+  color:var(--study-ink);
+  box-shadow:none;
+}
+.txtur-product-review .txtur-wood-segment::before {
+  background:var(--brand-mist, #b5cdc2);
+  box-shadow:none;
+}
+.txtur-product-review .txtur-wood-segment label:has(:checked) { background:transparent; }
+.txtur-product-review .txtur-configured-layout .txtur-options ~ .txtur-add-cart:not(:disabled) {
+  background:#3e6353;
+  color:#fff;
+}
+.txtur-product-review .txtur-configured-layout .txtur-options ~ .txtur-add-cart:hover:not(:disabled) {
+  background:#315142;
+}
+
+.txtur-product-review .study-live-title:has(.study-live-dimensions:not([hidden])) {
+  flex-wrap:wrap;
+  row-gap:.2rem;
+}
+.txtur-product-review .study-live-dimensions {
+  flex:0 0 100%;
+  margin:0;
+  color:var(--brand-charcoal,#3d4643);
+  font-size:.75rem;
+  line-height:1.35;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Keep the shallow long-sectional studio photos close together. */
+.txtur-product-review .gallery[data-reference-orientation] > img.main,
+.txtur-product-review .gallery[data-reference-orientation] .study-photo-sequence > img {
+  aspect-ratio:2 / 1;
+  object-fit:cover;
+}
+
+.txtur-product-review .study-table-live .study-live-cell {
+  --table-visual-height:clamp(2.75rem,5vw,3.45rem);
+  min-width:0;
+  grid-template-rows:var(--table-visual-height) auto;
+  align-content:start;
+}
+.txtur-product-review .study-table-live .study-live-cell > div { gap:.4rem; }
+.txtur-product-review .study-table-live .study-table-plan {
+  width:min(100%,7rem);
+  height:var(--table-visual-height);
+}
+.txtur-product-review .study-table-live .study-table-support {
+  width:min(52%,3.8rem);
+  height:var(--table-visual-height);
+}
+.txtur-product-review .study-table-live .study-live-cell[data-cell] img {
+  width:min(44%,var(--table-visual-height));
+  height:auto;
+  aspect-ratio:1;
+}
+.txtur-product-review .study-table-live .study-live-cell[data-cell="upholstery"] img {
+  width:min(100%,var(--table-visual-height));
+}

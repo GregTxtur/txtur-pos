@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery & Pickup · TXTUR Cart Preview</title>
+<link rel="stylesheet" href="/css/site.css">
+<style>
+body { background:#f5f5ee; }
+.prototype { max-width:64rem; margin:auto; padding:2.5rem 1.25rem; }
+.prototype header { margin-bottom:2rem; }
+.prototype header img { width:110px; margin-bottom:1rem; }
+.prototype h1 { margin-bottom:.3rem; }
+.cart-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:1.2rem; align-items:start; }
+.card { border:1px solid #d9dfd3; border-radius:.85rem; padding:1.3rem; background:#fff; }
+.card h2 { font-size:1.65rem; }
+fieldset { margin:0; padding:0; border:0; }
+legend { padding:0; margin-bottom:.65rem; font-weight:650; }
+.choice { display:flex; align-items:center; gap:.65rem; border:1px solid #d9dfd3; border-radius:.6rem; padding:.75rem; margin-bottom:.55rem; cursor:pointer; }
+.choice:has(input:checked) { background:#edf2e8; border-color:#738b71; }
+input, select { accent-color:#405642; }
+.choice strong { display:block; }
+.delivery-fields { margin-top:1rem; }
+.delivery-fields label { display:block; font-weight:650; }
+.delivery-fields select { width:100%; margin:.45rem 0; padding:.65rem; border:1px solid #b4c0af; border-radius:.45rem; background:white; color:inherit; font:inherit; }
+.line { display:flex; gap:.8rem; align-items:center; padding-bottom:.9rem; }
+.line img { width:5.6rem; height:4.2rem; object-fit:contain; border-radius:.4rem; background:#f4f5f0; }
+.line h3 { margin:0; }
+.summary-row { margin:0; padding:.6rem 0; border-top:1px solid #e0e5dc; display:flex; justify-content:space-between; gap:1rem; }
+.summary-row strong { text-align:right; }
+.action { margin-top:.85rem; width:100%; border-radius:999px; }
+.action:disabled { opacity:.55; cursor:default; }
+.notice { padding:.7rem .85rem; border-radius:.5rem; background:#edf2e8; margin:.85rem 0 0; }
+[hidden] { display:none !important; }
+@media(max-width:720px){ .cart-layout {grid-template-columns:1fr} .prototype {padding-top:1.2rem} }
+</style>
+<main class="prototype">
+  <header>
+    <a href="/" aria-label="TXTUR home"><img src="/img/txtur-wordmark.svg" alt="TXTUR"></a>
+    <h1>Your Cart</h1>
+    <p class="small">Delivery preview · Example addresses and drive times</p>
+  </header>
+  <div class="cart-layout">
+    <section class="card" aria-labelledby="fulfillment">
+      <h2 id="fulfillment">Pickup or delivery</h2>
+      <fieldset>
+        <legend>How would you like to receive your order?</legend>
+        <label class="choice"><input type="radio" name="fulfillment" value="pickup" checked>
+          <span><strong>Roanoke Pickup</strong><span class="small">Pick up in Roanoke, Virginia · Free</span></span>
+        </label>
+        <label class="choice"><input type="radio" name="fulfillment" value="delivery">
+          <span><strong>Delivery &amp; Installation</strong><span class="small">See the fee for your delivery address</span></span>
+        </label>
+      </fieldset>
+      <div class="delivery-fields" id="delivery-fields" hidden>
+        <label for="address">Sample delivery address</label>
+        <select id="address">
+          <option value="">Choose an example</option>
+          <option value="30">Roanoke area · 30-minute drive</option>
+          <option value="165">Richmond area · 2-hour 45-minute drive</option>
+          <option value="240">Regional delivery · 4-hour drive</option>
+          <option value="360">Out-of-area delivery · 6-hour drive</option>
+        </select>
+        <p id="delivery-message" class="notice" hidden></p>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="summary">
+      <h2 id="summary">Order Summary</h2>
+      <div class="line">
+        <img id="sofa-photo" src="/img/80310-1__da8fca.jpg" alt="8′ Block Sofa">
+        <div><h3 id="product-name">8′ Block Sofa</h3><span id="product-detail" class="small">Sample configuration</span></div>
+      </div>
+      <p class="summary-row"><span>Merchandise subtotal</span><strong id="subtotal">$4,065.00</strong></p>
+      <p class="summary-row"><span id="fee-label">Roanoke pickup</span><strong id="fee">Free</strong></p>
+      <p class="summary-row"><span id="total-label">Estimated total before tax</span><strong id="total">$4,065.00</strong></p>
+      <button class="btn action" type="button" id="next">Continue to Checkout</button>
+      <p id="action-result" class="notice" role="status" hidden></p>
+    </section>
+  </div>
+</main>
+<script>
+const money = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'});
+const byId = id => document.getElementById(id);
+let items = [];
+try {
+  const saved = JSON.parse(localStorage.getItem('txtur-configured-cart') || '[]');
+  if (Array.isArray(saved)) items = saved.filter(item => Number.isFinite(item?.amount));
+} catch {}
+const subtotal = items.length ? items.reduce((sum,item) => sum + item.amount,0) : 4065;
+if (items.length) {
+  byId('product-name').textContent = items.length === 1 ? items[0].title : items.length + ' configured items';
+  byId('product-detail').textContent = 'From your TXTUR cart';
+  if (items.length !== 1 || !/Block Sofa/.test(items[0].title)) byId('sofa-photo').hidden = true;
+}
+byId('subtotal').textContent = money.format(subtotal);
+
+function deliveryAmount(minutes) {
+  if (minutes <= 45) return 95;
+  if (minutes <= 180) return 295;
+  if (minutes <= 300) return 495;
+  return null;
+}
+
+function selection() {
+  const delivery = document.querySelector('input[name="fulfillment"]:checked').value === 'delivery';
+  const address = byId('address').value;
+  return {delivery, selected:!delivery || Boolean(address),
+    fee: delivery && address ? deliveryAmount(Number(address)) : 0};
+}
+
+function render() {
+  const {delivery, selected, fee} = selection();
+  const quote = selected && fee === null;
+  byId('delivery-fields').hidden = !delivery;
+  byId('delivery-message').hidden = !quote;
+  byId('delivery-message').textContent = quote ?
+    'Delivery is quoted separately. A TXTUR associate will be in touch within 48 hours.' : '';
+  byId('fee-label').textContent = delivery ? 'Delivery & installation' : 'Roanoke pickup';
+  byId('fee').textContent = !selected ? 'Enter address' : quote ? 'Quote required' : fee ? money.format(fee) : 'Free';
+  byId('total-label').textContent = quote || !selected ? 'Subtotal before delivery and tax' : 'Estimated total before tax';
+  byId('total').textContent = money.format(subtotal + (fee || 0));
+  byId('next').textContent = quote ? 'Request a Delivery Quote' : 'Continue to Checkout';
+  byId('next').disabled = !selected;
+  byId('action-result').hidden = true;
+}
+document.querySelector('fieldset').addEventListener('change', render);
+byId('address').addEventListener('change', render);
+byId('next').addEventListener('click', () => {
+  const quote = selection().fee === null;
+  byId('action-result').textContent = quote
+    ? 'Preview: this would send your cart and delivery address to a TXTUR associate. No request was sent.'
+    : 'Preview: this would open Shopify Checkout with the selected pickup or delivery option. No order was created.';
+  byId('action-result').hidden = false;
+});
+render();
+</script>
+</html>

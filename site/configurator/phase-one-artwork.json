@@ -1,0 +1,3122 @@
+{
+  "shelter-loveseat": {
+    "routes": [
+      "/collections/shelter-loveseat/"
+    ],
+    "bySku": {
+      "80580": {
+        "primary": "/img/phase-one/001-80580-front.webp",
+        "ratio": "16:9",
+        "source": "001-80580-front.png"
+      },
+      "80413": {
+        "primary": "/img/phase-one/171-80413-front.webp",
+        "ratio": "16:9",
+        "source": "171-80413-front.png"
+      }
+    }
+  },
+  "sway-loveseat": {
+    "routes": [
+      "/collections/sway-loveseat/"
+    ],
+    "bySku": {
+      "80433": {
+        "primary": "/img/phase-one/002-80433-front.webp",
+        "ratio": "16:9",
+        "source": "002-80433-front.png"
+      },
+      "80553": {
+        "primary": "/img/phase-one/174-80553-front.webp",
+        "ratio": "16:9",
+        "source": "174-80553-front.png"
+      }
+    }
+  },
+  "contour-5-foot-sofa": {
+    "routes": [
+      "/collections/contour-5-foot-sofa/"
+    ],
+    "bySku": {
+      "80752": {
+        "primary": "/img/phase-one/003-80752-front.webp",
+        "ratio": "16:9",
+        "source": "003-80752-front.png"
+      }
+    }
+  },
+  "loom-sofa": {
+    "routes": [
+      "/collections/loom-sofa/"
+    ],
+    "bySku": {
+      "80315EB": {
+        "primary": "/img/phase-one/004-80315EB-front.webp",
+        "ratio": "16:9",
+        "source": "004-80315EB-front.png"
+      }
+    }
+  },
+  "contour-6-foot-sofa": {
+    "routes": [
+      "/collections/contour-6-foot-sofa/"
+    ],
+    "bySku": {
+      "80770": {
+        "primary": "/img/phase-one/005-80770-front.webp",
+        "ratio": "16:9",
+        "source": "005-80770-front.png"
+      }
+    }
+  },
+  "clip-studio-sofa": {
+    "routes": [
+      "/collections/clip-studio-sofa/"
+    ],
+    "bySku": {
+      "80281": {
+        "primary": "/img/phase-one/006-80281-front.webp",
+        "ratio": "16:9",
+        "source": "006-80281-front.png"
+      },
+      "80281S": {
+        "primary": "/img/phase-one/181-80281S-front.webp",
+        "ratio": "16:9",
+        "source": "181-80281S-front.png"
+      }
+    }
+  },
+  "clip-sofa": {
+    "routes": [
+      "/collections/clip-sofa-standard/"
+    ],
+    "bySku": {
+      "80282": {
+        "primary": "/img/phase-one/008-80282-front.webp",
+        "ratio": "16:9",
+        "source": "008-80282-front.png"
+      },
+      "80282S": {
+        "primary": "/img/phase-one/182-80282S-front.webp",
+        "ratio": "16:9",
+        "source": "182-80282S-front.png"
+      }
+    }
+  },
+  "sleek-7-sofa": {
+    "routes": [
+      "/collections/sleek-7/"
+    ],
+    "bySku": {
+      "80426": {
+        "primary": "/img/phase-one/011-80426-front.webp",
+        "ratio": "16:9",
+        "source": "011-80426-front.png"
+      },
+      "80427": {
+        "primary": "/img/phase-one/024-80427-front.webp",
+        "ratio": "16:9",
+        "source": "024-80427-front.png"
+      },
+      "80424": {
+        "primary": "/img/phase-one/025-80424-front.webp",
+        "ratio": "16:9",
+        "source": "025-80424-front.png"
+      },
+      "80425": {
+        "primary": "/img/phase-one/026-80425-front.webp",
+        "ratio": "16:9",
+        "source": "026-80425-front.png"
+      }
+    }
+  },
+  "sleek-8-sofa": {
+    "routes": [
+      "/collections/sleek-8/"
+    ],
+    "bySku": {
+      "80467": {
+        "primary": "/img/phase-one/016-80467-front.webp",
+        "ratio": "16:9",
+        "source": "016-80467-front.png"
+      },
+      "80568": {
+        "primary": "/img/phase-one/027-80568-front.webp",
+        "ratio": "16:9",
+        "source": "027-80568-front.png"
+      },
+      "80429": {
+        "primary": "/img/phase-one/028-80429-front.webp",
+        "ratio": "16:9",
+        "source": "028-80429-front.png"
+      },
+      "80428": {
+        "primary": "/img/phase-one/029-80428-front.webp",
+        "ratio": "16:9",
+        "source": "029-80428-front.png"
+      }
+    }
+  },
+  "sway-7-sofa": {
+    "routes": [
+      "/collections/sway-7/"
+    ],
+    "bySku": {
+      "80436": {
+        "primary": "/img/phase-one/012-80436-front.webp",
+        "ratio": "16:9",
+        "source": "012-80436-front.png"
+      },
+      "80434": {
+        "primary": "/img/phase-one/030-80434-front.webp",
+        "ratio": "16:9",
+        "source": "030-80434-front.png"
+      },
+      "80435": {
+        "primary": "/img/phase-one/031-80435-front.webp",
+        "ratio": "16:9",
+        "source": "031-80435-front.png"
+      },
+      "80437": {
+        "primary": "/img/phase-one/197-80437-front.webp",
+        "ratio": "16:9",
+        "source": "197-80437-front.png"
+      }
+    }
+  },
+  "sway-8-sofa": {
+    "routes": [
+      "/collections/sway-8/"
+    ],
+    "bySku": {
+      "80466": {
+        "primary": "/img/phase-one/017-80466-front.webp",
+        "ratio": "16:9",
+        "source": "017-80466-front.png"
+      },
+      "80554": {
+        "primary": "/img/phase-one/032-80554-front.webp",
+        "ratio": "16:9",
+        "source": "032-80554-front.png"
+      },
+      "80439": {
+        "primary": "/img/phase-one/033-80439-front.webp",
+        "ratio": "16:9",
+        "source": "033-80439-front.png"
+      },
+      "80438": {
+        "primary": "/img/phase-one/034-80438-front.webp",
+        "ratio": "16:9",
+        "source": "034-80438-front.png"
+      }
+    }
+  },
+  "8-foot-block-sofa": {
+    "routes": [
+      "/collections/block-sofa/"
+    ],
+    "bySku": {
+      "80310": {
+        "primary": "/img/phase-one/013-80310-front.webp",
+        "ratio": "16:9",
+        "source": "013-80310-front.png",
+        "detail": "/img/phase-one/013-80310-front-detail.png"
+      },
+      "80317": {
+        "primary": "/img/phase-one/190-80317-front.webp",
+        "ratio": "16:9",
+        "source": "190-80317-front.png",
+        "detail": "/img/phase-one/190-80317-front-detail.png"
+      },
+      "80318": {
+        "primary": "/img/phase-one/191-80318-front.webp",
+        "ratio": "16:9",
+        "source": "191-80318-front.png",
+        "detail": "/img/phase-one/191-80318-front-detail.png"
+      }
+    }
+  },
+  "shelter-8-sofa": {
+    "routes": [
+      "/collections/shelter-8/"
+    ],
+    "bySku": {
+      "80419": {
+        "primary": "/img/phase-one/015-80419-front.webp",
+        "ratio": "16:9",
+        "source": "015-80419-front.png"
+      },
+      "80582": {
+        "primary": "/img/phase-one/194-80582-front.webp",
+        "ratio": "16:9",
+        "source": "194-80582-front.png"
+      },
+      "80581": {
+        "primary": "/img/phase-one/195-80581-front.webp",
+        "ratio": "16:9",
+        "source": "195-80581-front.png"
+      },
+      "80418": {
+        "primary": "/img/phase-one/196-80418-front.webp",
+        "ratio": "16:9",
+        "source": "196-80418-front.png"
+      }
+    }
+  },
+  "shelter-7-sofa": {
+    "routes": [
+      "/collections/shelter-7-sofa/"
+    ],
+    "bySku": {
+      "80417": {
+        "primary": "/img/phase-one/183-80417-front.webp",
+        "ratio": "16:9",
+        "source": "183-80417-front.png"
+      },
+      "80416": {
+        "primary": "/img/phase-one/184-80416-front.webp",
+        "ratio": "16:9",
+        "source": "184-80416-front.png"
+      },
+      "80414": {
+        "primary": "/img/phase-one/186-80414-front.webp",
+        "ratio": "16:9",
+        "source": "186-80414-front.png"
+      },
+      "80415": {
+        "primary": "/img/phase-one/187-80415-front.webp",
+        "ratio": "16:9",
+        "source": "187-80415-front.png"
+      }
+    }
+  },
+  "93-inch-loom-sofa": {
+    "routes": [
+      "/collections/93-inch-loom-sofa/"
+    ],
+    "bySku": {
+      "80316EB": {
+        "primary": "/img/phase-one/018-80316EB-front.webp",
+        "ratio": "16:9",
+        "source": "018-80316EB-front.png"
+      }
+    }
+  },
+  "clive-7-foot-sofa": {
+    "routes": [
+      "/collections/clive-7-foot-sofa/"
+    ],
+    "bySku": {
+      "80292S": {
+        "primary": "/img/phase-one/019-80292S-front.webp",
+        "ratio": "16:9",
+        "source": "019-80292S-front.png"
+      },
+      "80292": {
+        "primary": "/img/phase-one/020-80292-front.webp",
+        "ratio": "16:9",
+        "source": "020-80292-front.png"
+      }
+    }
+  },
+  "clive-8-foot-sofa": {
+    "routes": [
+      "/collections/clive-8-foot-sofa/"
+    ],
+    "bySku": {
+      "80293S": {
+        "primary": "/img/phase-one/021-80293S-front.webp",
+        "ratio": "16:9",
+        "source": "021-80293S-front.png"
+      }
+    }
+  },
+  "clive-studio-sofa": {
+    "routes": [
+      "/collections/clive-studio-sofa/"
+    ],
+    "bySku": {
+      "80291S": {
+        "primary": "/img/phase-one/022-80291S-front.webp",
+        "ratio": "16:9",
+        "source": "022-80291S-front.png"
+      },
+      "80291": {
+        "primary": "/img/phase-one/023-80291-front.webp",
+        "ratio": "16:9",
+        "source": "023-80291-front.png"
+      }
+    }
+  },
+  "arc-chair": {
+    "routes": [
+      "/collections/arc-chair/"
+    ],
+    "bySku": {
+      "80041": {
+        "primary": "/img/phase-one/037-80041-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "037-80041-three-quarter.png"
+      }
+    }
+  },
+  "axis-chair": {
+    "routes": [
+      "/collections/axis-chair/"
+    ],
+    "bySku": {
+      "80327": {
+        "primary": "/img/phase-one/038-80327-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "038-80327-three-quarter.png"
+      }
+    }
+  },
+  "block-lounge-chair": {
+    "routes": [
+      "/collections/block-lounge-chair/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/039-block-lounge-chair-front.webp",
+        "ratio": "4:3",
+        "source": "039-block-lounge-chair-front.png",
+        "posPrimary": "/img/phase-one/039-block-lounge-chair-front-pos-reference.webp"
+      }
+    }
+  },
+  "block-wide-lounge-chair": {
+    "routes": [
+      "/collections/block-wide-lounge-chair/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/040-block-wide-lounge-chair-front.webp",
+        "ratio": "4:3",
+        "source": "040-block-wide-lounge-chair-front.png",
+        "posPrimary": "/img/phase-one/040-block-wide-lounge-chair-front-pos-reference.webp"
+      }
+    }
+  },
+  "bow-chair": {
+    "routes": [
+      "/collections/bow-chair/"
+    ],
+    "bySku": {
+      "32431EB": {
+        "primary": "/img/phase-one/041-32431EB-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "041-32431EB-three-quarter.png"
+      }
+    }
+  },
+  "brave-backless-bar-stool": {
+    "routes": [
+      "/collections/brave-backless-bar-stool/"
+    ],
+    "bySku": {
+      "80182W": {
+        "primary": "/img/phase-one/043-80182W-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "043-80182W-three-quarter.png"
+      }
+    }
+  },
+  "brave-low-back-lounge-chair": {
+    "routes": [
+      "/collections/brave-low-back-chair/"
+    ],
+    "bySku": {
+      "80183W": {
+        "primary": "/img/phase-one/047-80183W-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "047-80183W-three-quarter.png"
+      }
+    }
+  },
+  "brave-side-chair": {
+    "routes": [
+      "/collections/brave-side-chair/"
+    ],
+    "bySku": {
+      "80174U": {
+        "primary": "/img/phase-one/048-80174U-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "048-80174U-three-quarter.png"
+      }
+    }
+  },
+  "cinco-chair": {
+    "routes": [
+      "/collections/cinco-chair/"
+    ],
+    "bySku": {
+      "31015": {
+        "primary": "/img/phase-one/049-31015-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "049-31015-three-quarter.png"
+      }
+    }
+  },
+  "cirque-arm-chair": {
+    "routes": [
+      "/collections/cirque-arm-chair/"
+    ],
+    "bySku": {
+      "80185": {
+        "primary": "/img/phase-one/050-80185-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "050-80185-three-quarter.png"
+      }
+    }
+  },
+  "cirque-lounge-chair": {
+    "routes": [
+      "/collections/cirque-lounge-chair/"
+    ],
+    "bySku": {
+      "80187": {
+        "primary": "/img/phase-one/051-80187-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "051-80187-three-quarter.png"
+      }
+    }
+  },
+  "cirque-side-chair": {
+    "routes": [
+      "/collections/cirque-side-chair/"
+    ],
+    "bySku": {
+      "80186": {
+        "primary": "/img/phase-one/052-80186-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "052-80186-three-quarter.png"
+      }
+    }
+  },
+  "clip-lounge-chair": {
+    "routes": [
+      "/collections/clip-lounge-chair/"
+    ],
+    "bySku": {
+      "80280": {
+        "primary": "/img/phase-one/053-80280-front.webp",
+        "ratio": "4:3",
+        "source": "053-80280-front.png"
+      }
+    }
+  },
+  "clive-lounge-chair": {
+    "routes": [
+      "/collections/clive-lounge-chair/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/054--front.webp",
+        "ratio": "4:3",
+        "source": "054--front.png"
+      }
+    }
+  },
+  "contour-lounge-chair": {
+    "routes": [
+      "/collections/contour-lounge-chair-standard/"
+    ],
+    "bySku": {
+      "80712": {
+        "primary": "/img/phase-one/055-80712-front.webp",
+        "ratio": "4:3",
+        "source": "055-80712-front.png"
+      }
+    }
+  },
+  "contour-swivel-lounge-chair": {
+    "routes": [
+      "/collections/contour-swivel-lounge-chair/"
+    ],
+    "bySku": {
+      "80713": {
+        "primary": "/img/phase-one/056-80713-front.webp",
+        "ratio": "4:3",
+        "source": "056-80713-front.png"
+      }
+    }
+  },
+  "cove-chair": {
+    "routes": [
+      "/collections/cove-chair/"
+    ],
+    "bySku": {
+      "80201": {
+        "primary": "/img/phase-one/057-80201-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "057-80201-three-quarter.png"
+      }
+    }
+  },
+  "disc-chair": {
+    "routes": [
+      "/collections/disc-chair/"
+    ],
+    "bySku": {
+      "32369": {
+        "primary": "/img/phase-one/058-32369-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "058-32369-three-quarter.png"
+      }
+    }
+  },
+  "dulce-chair": {
+    "routes": [
+      "/collections/dulce-chair/"
+    ],
+    "bySku": {
+      "80325": {
+        "primary": "/img/phase-one/059-80325-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "059-80325-three-quarter.png"
+      }
+    }
+  },
+  "flare-chair": {
+    "routes": [
+      "/collections/flare-chair/"
+    ],
+    "bySku": {
+      "31867": {
+        "primary": "/img/phase-one/060-31867-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "060-31867-three-quarter.png"
+      }
+    }
+  },
+  "flight-bar-stool": {
+    "routes": [
+      "/collections/flight-barstool/"
+    ],
+    "bySku": {
+      "32216": {
+        "primary": "/img/phase-one/061-32216-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "061-32216-three-quarter.png"
+      }
+    }
+  },
+  "flight-chair": {
+    "routes": [
+      "/collections/flight-chair/"
+    ],
+    "bySku": {
+      "32214": {
+        "primary": "/img/phase-one/062-32214-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "062-32214-three-quarter.png"
+      }
+    }
+  },
+  "flight-counter-stool": {
+    "routes": [
+      "/collections/flight-counter-stool/"
+    ],
+    "bySku": {
+      "32215": {
+        "primary": "/img/phase-one/063-32215-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "063-32215-three-quarter.png"
+      }
+    }
+  },
+  "gallery-chair": {
+    "routes": [
+      "/collections/gallery-chair/"
+    ],
+    "bySku": {
+      "36180": {
+        "primary": "/img/phase-one/064-36180-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "064-36180-three-quarter.png"
+      }
+    }
+  },
+  "gravity-chair": {
+    "routes": [
+      "/collections/gravity-chair/"
+    ],
+    "bySku": {
+      "31063": {
+        "primary": "/img/phase-one/065-31063-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "065-31063-three-quarter.png"
+      }
+    }
+  },
+  "happy-bar-stool": {
+    "routes": [
+      "/collections/happy-bar-stool/"
+    ],
+    "bySku": {
+      "32154": {
+        "primary": "/img/phase-one/066-32154-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "066-32154-three-quarter.png"
+      }
+    }
+  },
+  "happy-chair": {
+    "routes": [
+      "/collections/happy-chair/"
+    ],
+    "bySku": {
+      "31805": {
+        "primary": "/img/phase-one/067-31805-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "067-31805-three-quarter.png"
+      }
+    }
+  },
+  "happy-counter-stool": {
+    "routes": [
+      "/collections/happy-counter-stool/"
+    ],
+    "bySku": {
+      "32155": {
+        "primary": "/img/phase-one/068-32155-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "068-32155-three-quarter.png"
+      }
+    }
+  },
+  "maki-chair": {
+    "routes": [
+      "/collections/maki-chair/"
+    ],
+    "bySku": {
+      "36283": {
+        "primary": "/img/phase-one/069-approved-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "069-approved-three-quarter.png"
+      }
+    }
+  },
+  "prism-chair": {
+    "routes": [
+      "/collections/prism-chair/"
+    ],
+    "bySku": {
+      "30752": {
+        "primary": "/img/phase-one/070-30752-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "070-30752-three-quarter.png"
+      }
+    }
+  },
+  "rang-arm-chair": {
+    "routes": [
+      "/collections/rang-arm-chair/"
+    ],
+    "bySku": {
+      "80241": {
+        "primary": "/img/phase-one/071-80241-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "071-80241-three-quarter.png"
+      }
+    }
+  },
+  "rang-bar-stool": {
+    "routes": [
+      "/collections/rang-bar-stool/"
+    ],
+    "bySku": {
+      "80243": {
+        "primary": "/img/phase-one/072-80243-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "072-80243-three-quarter.png"
+      }
+    }
+  },
+  "rang-counter-stool": {
+    "routes": [
+      "/collections/rang-counter-stool/"
+    ],
+    "bySku": {
+      "80242": {
+        "primary": "/img/phase-one/073-80242-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "073-80242-three-quarter.png"
+      }
+    }
+  },
+  "rang-side-chair": {
+    "routes": [
+      "/collections/rang-side-chair/"
+    ],
+    "bySku": {
+      "80240": {
+        "primary": "/img/phase-one/074-80240-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "074-80240-three-quarter.png"
+      }
+    }
+  },
+  "saddle-bar-stool": {
+    "routes": [
+      "/collections/saddle-bar-stool/"
+    ],
+    "bySku": {
+      "80246": {
+        "primary": "/img/phase-one/075-80246-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "075-80246-three-quarter.png"
+      }
+    }
+  },
+  "saddle-counter-stool": {
+    "routes": [
+      "/collections/saddle-counter-stool/"
+    ],
+    "bySku": {
+      "80245": {
+        "primary": "/img/phase-one/076-80245-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "076-80245-three-quarter.png"
+      }
+    }
+  },
+  "saddle-stool": {
+    "routes": [
+      "/collections/saddle-stool-standard/"
+    ],
+    "bySku": {
+      "80244": {
+        "primary": "/img/phase-one/077-80244-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "077-80244-three-quarter.png"
+      }
+    }
+  },
+  "salon-chair": {
+    "routes": [
+      "/collections/salon-chair/"
+    ],
+    "bySku": {
+      "32430EB": {
+        "primary": "/img/phase-one/078-32430EB-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "078-32430EB-three-quarter.png"
+      }
+    }
+  },
+  "shelter-lounge-chair": {
+    "routes": [
+      "/collections/shelter-lounge-chair-standard/"
+    ],
+    "bySku": {
+      "80411": {
+        "primary": "/img/phase-one/079-80411-front.webp",
+        "ratio": "4:3",
+        "source": "079-80411-front.png"
+      }
+    }
+  },
+  "shelter-swivel-wide-lounge-chair": {
+    "routes": [
+      "/collections/shelter-swivel-wide-lounge-chair/"
+    ],
+    "bySku": {
+      "80579": {
+        "primary": "/img/phase-one/080-80579-front.webp",
+        "ratio": "4:3",
+        "source": "080-80579-front.png"
+      }
+    }
+  },
+  "shelter-wide-lounge-chair": {
+    "routes": [
+      "/collections/shelter-wide-lounge-chair/"
+    ],
+    "bySku": {
+      "80578": {
+        "primary": "/img/phase-one/081-80578-front.webp",
+        "ratio": "4:3",
+        "source": "081-80578-front.png"
+      }
+    }
+  },
+  "sleek-lounge-chair": {
+    "routes": [
+      "/collections/sleek-lounge-chair-standard/"
+    ],
+    "bySku": {
+      "80421": {
+        "primary": "/img/phase-one/082-80421-front.webp",
+        "ratio": "4:3",
+        "source": "082-80421-front.png"
+      }
+    }
+  },
+  "sleek-lounge-chair-and-a-half": {
+    "routes": [
+      "/collections/sleek-lounge-chair-and-a-half/"
+    ],
+    "bySku": {
+      "80474": {
+        "primary": "/img/phase-one/083-80474-front.webp",
+        "ratio": "4:3",
+        "source": "083-80474-front.png",
+        "posPrimary": "/img/phase-one/083-80474-front-pos-reference.webp"
+      }
+    }
+  },
+  "sleek-wide-lounge-chair": {
+    "routes": [
+      "/collections/sleek-wide-lounge-chair/"
+    ],
+    "bySku": {
+      "80564": {
+        "primary": "/img/phase-one/084-80564-front.webp",
+        "ratio": "4:3",
+        "source": "084-80564-front.png"
+      }
+    }
+  },
+  "smoke-chair": {
+    "routes": [
+      "/collections/smoke-chair/"
+    ],
+    "bySku": {
+      "30249": {
+        "primary": "/img/phase-one/085-30249-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "085-30249-three-quarter.png"
+      }
+    }
+  },
+  "sound-outdoor-lounge-chair": {
+    "routes": [
+      "/collections/sound-outdoor-lounge-chair/"
+    ],
+    "bySku": {
+      "80350B": {
+        "primary": "/img/phase-one/086-80350B-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "086-80350B-three-quarter.png"
+      }
+    }
+  },
+  "stilt-chair": {
+    "routes": [
+      "/collections/stilt-chair/"
+    ],
+    "bySku": {
+      "32465": {
+        "primary": "/img/phase-one/087-32465-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "087-32465-three-quarter.png"
+      }
+    }
+  },
+  "summit-lounge-chair": {
+    "routes": [
+      "/collections/summit-lounge-chair/"
+    ],
+    "bySku": {
+      "80524": {
+        "primary": "/img/phase-one/088-80524-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "088-80524-three-quarter.png"
+      }
+    }
+  },
+  "sway-lounge-chair": {
+    "routes": [
+      "/collections/sway-lounge-chair-standard/"
+    ],
+    "bySku": {
+      "80431": {
+        "primary": "/img/phase-one/089-80431-front.webp",
+        "ratio": "4:3",
+        "source": "089-80431-front.png"
+      }
+    }
+  },
+  "sway-lounge-chair-and-a-half": {
+    "routes": [
+      "/collections/sway-lounge-chair-and-a-half/"
+    ],
+    "bySku": {
+      "80475": {
+        "primary": "/img/phase-one/090-80475-front.webp",
+        "ratio": "4:3",
+        "source": "090-80475-front.png",
+        "posPrimary": "/img/phase-one/090-80475-front-pos-reference.webp"
+      }
+    }
+  },
+  "sway-swivel-lounge-chair": {
+    "routes": [
+      "/collections/sway-swivel-lounge-chair/"
+    ],
+    "bySku": {
+      "80432": {
+        "primary": "/img/phase-one/091-80432-front.webp",
+        "ratio": "4:3",
+        "source": "091-80432-front.png"
+      }
+    }
+  },
+  "sway-swivel-wide-lounge-chair": {
+    "routes": [
+      "/collections/sway-swivel-wide-lounge-chair/"
+    ],
+    "bySku": {
+      "80552": {
+        "primary": "/img/phase-one/092-80552-front.webp",
+        "ratio": "4:3",
+        "source": "092-80552-front.png"
+      }
+    }
+  },
+  "sway-wide-lounge-chair": {
+    "routes": [
+      "/collections/sway-wide-lounge-chair/"
+    ],
+    "bySku": {
+      "80551": {
+        "primary": "/img/phase-one/093-80551-front.webp",
+        "ratio": "4:3",
+        "source": "093-80551-front.png"
+      }
+    }
+  },
+  "uno-chair": {
+    "routes": [
+      "/collections/uno-chair/"
+    ],
+    "bySku": {
+      "30195": {
+        "primary": "/img/phase-one/094-30195-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "094-30195-three-quarter.png"
+      }
+    }
+  },
+  "v-chair": {
+    "routes": [
+      "/collections/v-chair/"
+    ],
+    "bySku": {
+      "80311": {
+        "primary": "/img/phase-one/095-80311-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "095-80311-three-quarter.png"
+      }
+    }
+  },
+  "x-chair": {
+    "routes": [
+      "/collections/x-chair/"
+    ],
+    "bySku": {
+      "30682PC": {
+        "primary": "/img/phase-one/096-30682PC-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "096-30682PC-three-quarter.png"
+      }
+    }
+  },
+  "shelter-7-chaise-sofa": {
+    "routes": [
+      "/collections/shelter-7-chaise-sofa/"
+    ],
+    "bySku": {
+      "80584": {
+        "primary": "/img/phase-one/097-80584-front.webp",
+        "ratio": "16:9",
+        "source": "097-80584-front.png"
+      },
+      "80721": {
+        "primary": "/img/phase-one/098-80721-front.webp",
+        "ratio": "16:9",
+        "source": "098-80721-front.png"
+      },
+      "80583": {
+        "primary": "/img/phase-one/099-80583-front.webp",
+        "ratio": "16:9",
+        "source": "099-80583-front.png"
+      },
+      "80720": {
+        "primary": "/img/phase-one/100-80720-front.webp",
+        "ratio": "16:9",
+        "source": "100-80720-front.png"
+      }
+    }
+  },
+  "shelter-8-chaise-sofa": {
+    "routes": [
+      "/collections/shelter-8-chaise-sofa/"
+    ],
+    "bySku": {
+      "80586": {
+        "primary": "/img/phase-one/101-80586-front.webp",
+        "ratio": "16:9",
+        "source": "101-80586-front.png"
+      },
+      "80723": {
+        "primary": "/img/phase-one/102-80723-front.webp",
+        "ratio": "16:9",
+        "source": "102-80723-front.png"
+      },
+      "80585": {
+        "primary": "/img/phase-one/103-80585-front.webp",
+        "ratio": "16:9",
+        "source": "103-80585-front.png"
+      },
+      "80722": {
+        "primary": "/img/phase-one/104-80722-front.webp",
+        "ratio": "16:9",
+        "source": "104-80722-front.png"
+      }
+    }
+  },
+  "sleek-7-chaise-sectional": {
+    "routes": [
+      "/collections/sleek-7-chaise-sectional/"
+    ],
+    "bySku": {
+      "80570": {
+        "primary": "/img/phase-one/105-80570-front.webp",
+        "ratio": "16:9",
+        "source": "105-80570-front.png"
+      },
+      "80725": {
+        "primary": "/img/phase-one/106-80725-front.webp",
+        "ratio": "16:9",
+        "source": "106-80725-front.png"
+      },
+      "80569": {
+        "primary": "/img/phase-one/107-80569-front.webp",
+        "ratio": "16:9",
+        "source": "107-80569-front.png"
+      },
+      "80724": {
+        "primary": "/img/phase-one/108-80724-front.webp",
+        "ratio": "16:9",
+        "source": "108-80724-front.png"
+      }
+    }
+  },
+  "sleek-8-chaise-sectional": {
+    "routes": [
+      "/collections/sleek-8-chaise-sectional/"
+    ],
+    "bySku": {
+      "80572": {
+        "primary": "/img/phase-one/109-80572-front.webp",
+        "ratio": "16:9",
+        "source": "109-80572-front.png"
+      },
+      "80727": {
+        "primary": "/img/phase-one/110-80727-front.webp",
+        "ratio": "16:9",
+        "source": "110-80727-front.png"
+      },
+      "80571": {
+        "primary": "/img/phase-one/111-80571-front.webp",
+        "ratio": "16:9",
+        "source": "111-80571-front.png"
+      },
+      "80726": {
+        "primary": "/img/phase-one/112-80726-front.webp",
+        "ratio": "16:9",
+        "source": "112-80726-front.png"
+      }
+    }
+  },
+  "sway-7-chaise-sectional": {
+    "routes": [
+      "/collections/sway-7-chaise-sectional/"
+    ],
+    "bySku": {
+      "80556": {
+        "primary": "/img/phase-one/113-80556-front.webp",
+        "ratio": "16:9",
+        "source": "113-80556-front.png"
+      },
+      "80729": {
+        "primary": "/img/phase-one/114-80729-front.webp",
+        "ratio": "16:9",
+        "source": "114-80729-front.png"
+      },
+      "80555": {
+        "primary": "/img/phase-one/115-80555-front.webp",
+        "ratio": "16:9",
+        "source": "115-80555-front.png"
+      },
+      "80728": {
+        "primary": "/img/phase-one/116-80728-front.webp",
+        "ratio": "16:9",
+        "source": "116-80728-front.png"
+      }
+    }
+  },
+  "sway-8-chaise-sectional": {
+    "routes": [
+      "/collections/sway-8-chaise-sectional/"
+    ],
+    "bySku": {
+      "80558": {
+        "primary": "/img/phase-one/117-80558-front.webp",
+        "ratio": "16:9",
+        "source": "117-80558-front.png"
+      },
+      "80731": {
+        "primary": "/img/phase-one/118-80731-front.webp",
+        "ratio": "16:9",
+        "source": "118-80731-front.png"
+      },
+      "80557": {
+        "primary": "/img/phase-one/119-80557-front.webp",
+        "ratio": "16:9",
+        "source": "119-80557-front.png"
+      },
+      "80730": {
+        "primary": "/img/phase-one/120-80730-front.webp",
+        "ratio": "16:9",
+        "source": "120-80730-front.png"
+      }
+    }
+  },
+  "shelter-long-sectional": {
+    "routes": [
+      "/collections/shelter-long-sectional/"
+    ],
+    "bySku": {
+      "80446": {
+        "primary": "/img/phase-one/121-80446-corner.webp",
+        "ratio": "16:9",
+        "source": "121-80446-corner.png"
+      },
+      "80587": {
+        "primary": "/img/phase-one/122-80587-corner.webp",
+        "ratio": "16:9",
+        "source": "122-80587-corner.png"
+      },
+      "80443": {
+        "primary": "/img/phase-one/123-80443-corner.webp",
+        "ratio": "16:9",
+        "source": "123-80443-corner.png"
+      },
+      "80444": {
+        "primary": "/img/phase-one/124-80444-corner.webp",
+        "ratio": "16:9",
+        "source": "124-80444-corner.png"
+      }
+    }
+  },
+  "shelter-sectional-standard": {
+    "routes": [
+      "/collections/shelter-sectional-standard/"
+    ],
+    "bySku": {
+      "80442": {
+        "primary": "/img/phase-one/125-80442-corner.webp",
+        "ratio": "16:9",
+        "source": "125-80442-corner.png"
+      },
+      "80441": {
+        "primary": "/img/phase-one/126-80441-corner.webp",
+        "ratio": "16:9",
+        "source": "126-80441-corner.png"
+      }
+    }
+  },
+  "sleek-large-sectional": {
+    "routes": [
+      "/collections/sleek-large-sectional/"
+    ],
+    "bySku": {
+      "80575": {
+        "primary": "/img/phase-one/127-80575-corner.webp",
+        "ratio": "16:9",
+        "source": "127-80575-corner.png"
+      }
+    }
+  },
+  "sleek-long-sectional": {
+    "routes": [
+      "/collections/sleek-long-sectional/"
+    ],
+    "bySku": {
+      "80574": {
+        "primary": "/img/phase-one/128-80574-corner.webp",
+        "ratio": "16:9",
+        "source": "128-80574-corner.png"
+      },
+      "80453": {
+        "primary": "/img/phase-one/130-80453-corner.webp",
+        "ratio": "16:9",
+        "source": "130-80453-corner.png"
+      }
+    }
+  },
+  "sleek-sectional": {
+    "routes": [
+      "/collections/sleek-sectional-standard/"
+    ],
+    "bySku": {
+      "80452": {
+        "primary": "/img/phase-one/131-80452-corner.webp",
+        "ratio": "16:9",
+        "source": "131-80452-corner.png"
+      },
+      "80451": {
+        "primary": "/img/phase-one/132-80451-corner.webp",
+        "ratio": "16:9",
+        "source": "132-80451-corner.png"
+      }
+    }
+  },
+  "sound-outdoor-sectional": {
+    "routes": [
+      "/collections/sound-outdoor-sectional/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/133-sound-outdoor-sectional-corner.webp",
+        "ratio": "16:9",
+        "source": "133-sound-outdoor-sectional-corner.png"
+      }
+    }
+  },
+  "sway-large-sectional": {
+    "routes": [
+      "/collections/sway-large-sectional/"
+    ],
+    "bySku": {
+      "80561": {
+        "primary": "/img/phase-one/134-80561-corner.webp",
+        "ratio": "16:9",
+        "source": "134-80561-corner.png"
+      },
+      "80465": {
+        "primary": "/img/phase-one/135-80465-corner.webp",
+        "ratio": "16:9",
+        "source": "135-80465-corner.png"
+      }
+    }
+  },
+  "sway-long-sectional": {
+    "routes": [
+      "/collections/sway-long-sectional/"
+    ],
+    "bySku": {
+      "80560": {
+        "primary": "/img/phase-one/136-80560-approved-corner.webp",
+        "ratio": "16:9",
+        "source": "136-80560-approved-corner.png"
+      },
+      "80559": {
+        "primary": "/img/phase-one/137-80559-approved-corner.webp",
+        "ratio": "16:9",
+        "source": "137-80559-approved-corner.png"
+      },
+      "80463": {
+        "primary": "/img/phase-one/138-80463-corner.webp",
+        "ratio": "16:9",
+        "source": "138-80463-corner.png"
+      }
+    }
+  },
+  "sway-sectional": {
+    "routes": [
+      "/collections/sway-sectional-standard/"
+    ],
+    "bySku": {
+      "80462": {
+        "primary": "/img/phase-one/139-80462-corner.webp",
+        "ratio": "16:9",
+        "source": "139-80462-corner.png"
+      },
+      "80461": {
+        "primary": "/img/phase-one/140-80461-corner.webp",
+        "ratio": "16:9",
+        "source": "140-80461-corner.png"
+      }
+    }
+  },
+  "sleek-full-sleeper-sofa": {
+    "routes": [
+      "/collections/sleek-full-sleeper-sofa/"
+    ],
+    "bySku": {
+      "80667": {
+        "primary": "/img/phase-one/141-80667-front.webp",
+        "ratio": "16:9",
+        "source": "141-80667-front.png",
+        "secondary": "/img/phase-one/80667-mattress-deployed-three-quarter.webp"
+      },
+      "80666": {
+        "primary": "/img/phase-one/142-80666-front.webp",
+        "ratio": "16:9",
+        "source": "142-80666-front.png",
+        "secondary": "/img/phase-one/80666-mattress-deployed-three-quarter.webp"
+      }
+    }
+  },
+  "sleek-queen-sleeper-sofa": {
+    "routes": [
+      "/collections/sleek-queen-sleeper-sofa/"
+    ],
+    "bySku": {
+      "80669": {
+        "primary": "/img/phase-one/143-80669-front.webp",
+        "ratio": "16:9",
+        "source": "143-80669-front.png",
+        "secondary": "/img/phase-one/80669-mattress-deployed-three-quarter.webp"
+      },
+      "80668": {
+        "primary": "/img/phase-one/144-80668-front.webp",
+        "ratio": "16:9",
+        "source": "144-80668-front.png",
+        "secondary": "/img/phase-one/80668-mattress-deployed-three-quarter.webp"
+      },
+      "80702": {
+        "primary": "/img/phase-one/145-80702-front.webp",
+        "ratio": "16:9",
+        "source": "145-80702-front.png",
+        "secondary": "/img/phase-one/80702-mattress-deployed-three-quarter.webp"
+      },
+      "80703": {
+        "primary": "/img/phase-one/146-80703-front.webp",
+        "ratio": "16:9",
+        "source": "146-80703-front.png",
+        "secondary": "/img/phase-one/80703-mattress-deployed-three-quarter.webp"
+      }
+    }
+  },
+  "sway-full-sleeper-sofa": {
+    "routes": [
+      "/collections/sway-full-sleeper-sofa/"
+    ],
+    "bySku": {
+      "80671": {
+        "primary": "/img/phase-one/147-80671-front.webp",
+        "ratio": "16:9",
+        "source": "147-80671-front.png",
+        "secondary": "/img/phase-one/80671-mattress-deployed-three-quarter.webp"
+      },
+      "80670": {
+        "primary": "/img/phase-one/148-80670-front.webp",
+        "ratio": "16:9",
+        "source": "148-80670-front.png",
+        "secondary": "/img/phase-one/80670-mattress-deployed-three-quarter.webp"
+      }
+    }
+  },
+  "sway-queen-sleeper-sofa": {
+    "routes": [
+      "/collections/sway-queen-sleeper-sofa/"
+    ],
+    "bySku": {
+      "80673": {
+        "primary": "/img/phase-one/149-80673-front.webp",
+        "ratio": "16:9",
+        "source": "149-80673-front.png",
+        "secondary": "/img/phase-one/80673-mattress-deployed-three-quarter.webp"
+      },
+      "80672": {
+        "primary": "/img/phase-one/150-80672-front.webp",
+        "ratio": "16:9",
+        "source": "150-80672-front.png",
+        "secondary": "/img/phase-one/80672-mattress-deployed-three-quarter.webp"
+      },
+      "80705": {
+        "primary": "/img/phase-one/151-80705-front.webp",
+        "ratio": "16:9",
+        "source": "151-80705-front.png",
+        "secondary": "/img/phase-one/80705-mattress-deployed-three-quarter.webp"
+      },
+      "80704": {
+        "primary": "/img/phase-one/152-80704-front.webp",
+        "ratio": "16:9",
+        "source": "152-80704-front.png",
+        "secondary": "/img/phase-one/80704-mattress-deployed-three-quarter.webp"
+      }
+    }
+  },
+  "block-ottoman-small": {
+    "routes": [
+      "/collections/block-ottoman-small/"
+    ],
+    "bySku": {
+      "80299": {
+        "primary": "/img/phase-one/153-80299-approved-front-sage.webp",
+        "ratio": "4:3",
+        "source": "153-80299-approved-front-sage.png",
+        "posPrimary": "/img/phase-one/153-80299-approved-front-sage-pos-reference.webp"
+      }
+    }
+  },
+  "block-ottoman-medium": {
+    "routes": [
+      "/collections/block-ottoman-medium/"
+    ],
+    "bySku": {
+      "80302": {
+        "primary": "/img/phase-one/154-80302-approved-front-sage.webp",
+        "ratio": "4:3",
+        "source": "154-80302-approved-front-sage.png",
+        "posPrimary": "/img/phase-one/154-80302-approved-front-sage-pos-reference.webp"
+      }
+    }
+  },
+  "block-ottoman-large": {
+    "routes": [
+      "/collections/block-ottoman-large/"
+    ],
+    "bySku": {
+      "80307": {
+        "primary": "/img/phase-one/155-80307-approved-front-sage.webp",
+        "ratio": "4:3",
+        "source": "155-80307-approved-front-sage.png",
+        "posPrimary": "/img/phase-one/155-80307-approved-front-sage-pos-reference.webp"
+      }
+    }
+  },
+  "clip-ottoman": {
+    "routes": [
+      "/collections/clip-ottoman/"
+    ],
+    "bySku": {
+      "80279": {
+        "primary": "/img/phase-one/156-80279-front.webp",
+        "ratio": "4:3",
+        "source": "156-80279-front.png",
+        "posPrimary": "/img/phase-one/156-80279-front-pos-reference.webp"
+      }
+    }
+  },
+  "cube-1-ottoman": {
+    "routes": [
+      "/collections/cube-ottoman/"
+    ],
+    "bySku": {
+      "80227": {
+        "primary": "/img/phase-one/157-80227-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "157-80227-three-quarter.png"
+      }
+    }
+  },
+  "cube-2-ottoman": {
+    "routes": [
+      "/collections/cube-2-ottoman/"
+    ],
+    "bySku": {
+      "80228": {
+        "primary": "/img/phase-one/158-80228-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "158-80228-three-quarter.png",
+        "posPrimary": "/img/phase-one/158-80228-three-quarter-pos-reference.webp"
+      }
+    }
+  },
+  "cube-3-ottoman": {
+    "routes": [
+      "/collections/custom-3-cube-ottoman/"
+    ],
+    "bySku": {
+      "80226": {
+        "primary": "/img/phase-one/159-80226-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "159-80226-three-quarter.png",
+        "posPrimary": "/img/phase-one/159-80226-three-quarter-pos-reference.webp"
+      }
+    }
+  },
+  "cube-4-ottoman": {
+    "routes": [
+      "/collections/cube-4-ottoman/"
+    ],
+    "bySku": {
+      "80229": {
+        "primary": "/img/phase-one/160-80229-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "160-80229-three-quarter.png",
+        "posPrimary": "/img/phase-one/160-80229-three-quarter-pos-reference.webp"
+      }
+    }
+  },
+  "dulce-ottoman": {
+    "routes": [
+      "/collections/dulce-ottoman/"
+    ],
+    "bySku": {
+      "80326": {
+        "primary": "/img/phase-one/161-80326-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "161-80326-three-quarter.png",
+        "posPrimary": "/img/phase-one/161-80326-three-quarter-pos-reference.webp"
+      }
+    }
+  },
+  "flip-ottoman": {
+    "routes": [
+      "/collections/flip-ottoman/"
+    ],
+    "bySku": {
+      "80225": {
+        "primary": "/img/phase-one/162-80225-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "162-80225-three-quarter.png"
+      }
+    },
+    "openTray": "/img/phase-one/163-80225-open-tray-angle.webp"
+  },
+  "smoke-ottoman": {
+    "routes": [
+      "/collections/smoke-ottoman/"
+    ],
+    "bySku": {
+      "30489": {
+        "primary": "/img/phase-one/165-30489-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "165-30489-three-quarter.png"
+      }
+    }
+  },
+  "sofa-system-ottoman": {
+    "routes": [
+      "/collections/sofa-system-ottoman/"
+    ],
+    "bySku": {
+      "80400": {
+        "primary": "/img/phase-one/166-80400-front.webp",
+        "ratio": "16:9",
+        "source": "166-80400-front.png"
+      }
+    }
+  },
+  "sofa-system-wide-ottoman": {
+    "routes": [
+      "/collections/sofa-system-wide-ottoman/"
+    ],
+    "bySku": {
+      "80550": {
+        "primary": "/img/phase-one/167-80550-front.webp",
+        "ratio": "16:9",
+        "source": "167-80550-front.png"
+      }
+    }
+  },
+  "summit-ottoman": {
+    "routes": [
+      "/collections/summit-ottoman/"
+    ],
+    "bySku": {
+      "80525": {
+        "primary": "/img/phase-one/168-80525-three-quarter.webp",
+        "ratio": "4:3",
+        "source": "168-80525-three-quarter.png"
+      }
+    }
+  },
+  "lattice-king-bed": {
+    "routes": [
+      "/collections/lattice-king-bed/"
+    ],
+    "bySku": {
+      "80548": {
+        "primary": "/img/phase-one/169-80548-three-quarter.webp",
+        "ratio": "16:9",
+        "source": "169-80548-three-quarter.png"
+      }
+    }
+  },
+  "lattice-queen-bed": {
+    "routes": [
+      "/collections/lattice-queen-bed/"
+    ],
+    "bySku": {
+      "80546": {
+        "primary": "/img/phase-one/170-80546-three-quarter.webp",
+        "ratio": "16:9",
+        "source": "170-80546-three-quarter.png"
+      }
+    }
+  },
+  "sleek-loveseat": {
+    "routes": [
+      "/collections/sleek-loveseat/"
+    ],
+    "bySku": {
+      "80566": {
+        "primary": "/img/phase-one/172-80566-front.webp",
+        "ratio": "16:9",
+        "source": "172-80566-front.png"
+      },
+      "80423": {
+        "primary": "/img/phase-one/173-80423-front.webp",
+        "ratio": "16:9",
+        "source": "173-80423-front.png"
+      }
+    }
+  },
+  "shelter-studio-sofa": {
+    "routes": [
+      "/collections/shelter-studio-sofa/"
+    ],
+    "bySku": {
+      "80468": {
+        "primary": "/img/phase-one/175-80468-front.webp",
+        "ratio": "16:9",
+        "source": "175-80468-front.png"
+      },
+      "80567": {
+        "primary": "/img/phase-one/176-80567-front.webp",
+        "ratio": "16:9",
+        "source": "176-80567-front.png"
+      }
+    }
+  },
+  "sleek-studio-sofa": {
+    "routes": [
+      "/collections/sleek-studio-sofa/"
+    ],
+    "bySku": {
+      "80470": {
+        "primary": "/img/phase-one/177-80470-front.webp",
+        "ratio": "16:9",
+        "source": "177-80470-front.png"
+      },
+      "80469": {
+        "primary": "/img/phase-one/178-80469-front.webp",
+        "ratio": "16:9",
+        "source": "178-80469-front.png"
+      }
+    }
+  },
+  "sway-studio-sofa": {
+    "routes": [
+      "/collections/sway-studio-sofa/"
+    ],
+    "bySku": {
+      "80472": {
+        "primary": "/img/phase-one/179-80472-front.webp",
+        "ratio": "16:9",
+        "source": "179-80472-front.png"
+      },
+      "80471": {
+        "primary": "/img/phase-one/180-80471-front.webp",
+        "ratio": "16:9",
+        "source": "180-80471-front.png"
+      }
+    }
+  },
+  "80-inch-block-loveseat": {
+    "routes": [
+      "/collections/80-inch-block-loveseat/"
+    ],
+    "bySku": {
+      "80309S": {
+        "primary": "/img/phase-one/188-80309S-front.webp",
+        "ratio": "16:9",
+        "source": "188-80309S-front.png"
+      },
+      "80309": {
+        "primary": "/img/phase-one/189-80309-front.webp",
+        "ratio": "16:9",
+        "source": "189-80309-front.png"
+      }
+    }
+  },
+  "clip-8-foot-sofa": {
+    "routes": [
+      "/collections/clip-8-foot-sofa/"
+    ],
+    "bySku": {
+      "80253S": {
+        "primary": "/img/phase-one/192-80253S-front.webp",
+        "ratio": "16:9",
+        "source": "192-80253S-front.png"
+      },
+      "80253": {
+        "primary": "/img/phase-one/193-80253-front.webp",
+        "ratio": "16:9",
+        "source": "193-80253-front.png"
+      }
+    }
+  },
+  "brave-arm-chair": {
+    "routes": [
+      "/collections/brave-arm-chair/"
+    ],
+    "bySku": {
+      "80175W": {
+        "primary": "/img/phase-one/80175W-brave-seat.webp",
+        "ratio": "4:3"
+      },
+      "80175U": {
+        "primary": "/img/phase-one/80175U-brave-seat.webp",
+        "ratio": "4:3"
+      }
+    }
+  },
+  "brave-bar-stool": {
+    "routes": [
+      "/collections/brave-bar-stool/"
+    ],
+    "bySku": {
+      "80177W": {
+        "primary": "/img/phase-one/80177W-brave-seat.webp",
+        "ratio": "4:3"
+      },
+      "80177U": {
+        "primary": "/img/phase-one/80177U-brave-seat.webp",
+        "ratio": "4:3"
+      }
+    }
+  },
+  "brave-counter-stool": {
+    "routes": [
+      "/collections/brave-counter-stool/"
+    ],
+    "bySku": {
+      "80176W": {
+        "primary": "/img/phase-one/80176W-brave-seat.webp",
+        "ratio": "4:3"
+      },
+      "80176U": {
+        "primary": "/img/phase-one/80176U-brave-seat.webp",
+        "ratio": "4:3"
+      }
+    }
+  },
+  "brave-lounge-chair": {
+    "routes": [
+      "/collections/brave-lounge-chair-standard/"
+    ],
+    "bySku": {
+      "80205W": {
+        "primary": "/img/phase-one/80205W-brave-seat.webp",
+        "ratio": "4:3"
+      },
+      "80205U": {
+        "primary": "/img/phase-one/80205U-brave-seat.webp",
+        "ratio": "4:3"
+      }
+    }
+  },
+  "contour-7-sofa": {
+    "routes": [
+      "/collections/contour-sofa/"
+    ],
+    "bySku": {
+      "80714": {
+        "primary": "/img/phase-one/contour-7-sofa-80714-009-80714-front.png",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "78-inch-loom-sofa": {
+    "routes": [
+      "/collections/78-inch-loom-sofa/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/78-inch-loom-sofa-fixed-route-007-Static-reference-image-front.png",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Beech reference illustration"
+      }
+    }
+  },
+  "shelter-large-sectional": {
+    "routes": [
+      "/collections/shelter-large-sectional/"
+    ],
+    "bySku": {
+      "80445": {
+        "primary": "/img/phase-one/shelter-large-sectional-80445-209.png",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "macaron-swivel-lounge-chair-32": {
+    "routes": [
+      "/collections/macaron-swivel-lounge-chair-32/"
+    ],
+    "bySku": {
+      "80597": {
+        "primary": "/img/phase-one/macaron-swivel-lounge-chair-32-80597-front.png",
+        "ratio": "4:3",
+        "websiteOnly": true,
+        "posPrimary": "/img/phase-one/macaron-swivel-lounge-chair-32-80597-front-pos-reference.webp"
+      }
+    }
+  },
+  "macaron-swivel-lounge-chair-40": {
+    "routes": [
+      "/collections/macaron-swivel-lounge-chair-40/"
+    ],
+    "bySku": {
+      "80594": {
+        "primary": "/img/phase-one/macaron-swivel-lounge-chair-40-80594-front.png",
+        "ratio": "4:3",
+        "websiteOnly": true,
+        "posPrimary": "/img/phase-one/macaron-swivel-lounge-chair-40-80594-front-pos-reference.webp"
+      }
+    }
+  },
+  "pouf-ottoman": {
+    "routes": [
+      "/collections/pouf-ottoman/"
+    ],
+    "bySku": {
+      "80321PW": {
+        "primary": "/img/phase-one/pouf-ottoman-80321PW-front.png",
+        "ratio": "4:3",
+        "websiteOnly": true,
+        "posPrimary": "/img/phase-one/pouf-ottoman-80321PW-front-pos-reference.webp",
+        "pagePrimary": "/img/phase-one/pouf-ottoman-80321PW-front-pos-reference.webp"
+      }
+    }
+  },
+  "rota-30-fixed-top-ottoman": {
+    "routes": [
+      "/collections/rota-30-ottoman/"
+    ],
+    "bySku": {
+      "80396": {
+        "primary": "/img/phase-one/rota-30-fixed-top-ottoman-80396-three-quarter.png",
+        "ratio": "4:3",
+        "websiteOnly": true,
+        "posPrimary": "/img/phase-one/rota-30-fixed-top-ottoman-80396-three-quarter-pos-reference.webp"
+      }
+    }
+  },
+  "rota-30-storage-ottoman": {
+    "routes": [
+      "/collections/rota-30-storage-ottoman/"
+    ],
+    "bySku": {
+      "80596": {
+        "primary": "/img/phase-one/rota-30-storage-ottoman-80596-three-quarter.png",
+        "ratio": "4:3",
+        "websiteOnly": true,
+        "posPrimary": "/img/phase-one/rota-30-storage-ottoman-80596-three-quarter-pos-reference.webp"
+      }
+    }
+  },
+  "rota-40-fixed-top-ottoman": {
+    "routes": [
+      "/collections/rota-40-ottoman/"
+    ],
+    "bySku": {
+      "80393": {
+        "primary": "/img/phase-one/rota-40-fixed-top-ottoman-80393-three-quarter.png",
+        "ratio": "4:3",
+        "websiteOnly": true,
+        "posPrimary": "/img/phase-one/rota-40-fixed-top-ottoman-80393-three-quarter-pos-reference.webp"
+      }
+    }
+  },
+  "rota-40-storage-ottoman": {
+    "routes": [
+      "/collections/rota-40-storage-ottoman/"
+    ],
+    "bySku": {
+      "80595": {
+        "primary": "/img/phase-one/rota-40-storage-ottoman-80595-three-quarter.png",
+        "ratio": "4:3",
+        "websiteOnly": true,
+        "posPrimary": "/img/phase-one/rota-40-storage-ottoman-80595-three-quarter-pos-reference.webp"
+      }
+    }
+  },
+  "custom-beech-dining-table": {
+    "routes": [
+      "/collections/custom-beech-dining-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-001.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "36\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-001.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "36\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-002.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-003.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-004.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "40\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-dining-175-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "40\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-dining-177-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-dining-176-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-dining-178-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-dining-147-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-dining-145-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" X 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-dining-134-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" X 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-dining-136-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-dining-135-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-dining-137-beech.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "custom-lvl-dining-table": {
+    "routes": [
+      "/collections/custom-lvl-dining-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-005.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "36\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-005.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "36\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-006.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-007.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-008.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "80 X 40\"|steel": {
+        "primary": "/img/phase-one/table-studio-009.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "42\"x42\" Square|steel": {
+        "primary": "/img/phase-one/table-studio-010.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "40\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-dining-175-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "40\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-dining-177-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-dining-176-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-dining-178-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-dining-147-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-dining-145-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" X 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-dining-136-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-dining-135-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "80 X 40\"|wood": {
+        "primary": "/img/phase-one/table-leg-preview-001-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render"
+      },
+      "84\" X 42\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-002-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render"
+      },
+      "96\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-leg-preview-003-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render"
+      },
+      "42\"x42\" Square|wood": {
+        "primary": "/img/phase-one/table-leg-preview-004-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render"
+      }
+    }
+  },
+  "custom-white-oak-dining-table": {
+    "routes": [
+      "/collections/custom-white-oak-dining-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-011.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "36\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-011.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "36\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-012.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-013.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-014.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "40\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-dining-175-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "40\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-dining-177-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-dining-176-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" Round|wood": {
+        "primary": "/img/phase-one/table-studio-dining-178-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-dining-147-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-dining-145-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" X 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-dining-134-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" X 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-dining-136-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 42\"|steel": {
+        "primary": "/img/phase-one/table-studio-dining-135-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 42\"|wood": {
+        "primary": "/img/phase-one/table-studio-dining-137-white-oak.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "custom-beech-desk": {
+    "routes": [
+      "/collections/custom-beech-desk/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-065.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "Oval 46\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-063-oval46.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "Oval 46\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-064-oval46.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-065.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-066.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-067.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-068.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-069.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-070.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-071.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-072.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-073.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-074.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "custom-lvl-desk": {
+    "routes": [
+      "/collections/custom-lvl-desk/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-077.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "Oval 46\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-075-oval46.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "Oval 46\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-076-oval46.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-077.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-078.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-079.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-080.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-081.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-082.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-083.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-084.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-085.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-086.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "custom-white-oak-desk": {
+    "routes": [
+      "/collections/custom-white-oak-desk/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-089.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "Oval 46\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-087-oval46.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "Oval 46\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-088-oval46.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-089.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "48\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-090.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-091.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "60\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-092.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-093.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "72\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-094.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-095.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "84\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-096.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-studio-097.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "96\" x 26\"|wood": {
+        "primary": "/img/phase-one/table-studio-098.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "custom-beech-coffee-table": {
+    "routes": [
+      "/collections/custom-beech-coffee-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-020.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-020-page.webp"
+      }
+    },
+    "byTable": {
+      "Oval 46\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-016-oval46.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-016-oval46-page.webp"
+      },
+      "36\" Round|": {
+        "primary": "/img/phase-one/table-studio-017.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-017-page.webp"
+      },
+      "40\" Round|": {
+        "primary": "/img/phase-one/table-studio-018.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-018-page.webp"
+      },
+      "48\" Round|": {
+        "primary": "/img/phase-one/table-studio-019.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-019-page.webp"
+      },
+      "48\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-020.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-020-page.webp"
+      },
+      "60\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-021.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-021-page.webp"
+      },
+      "72\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-022.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-022-page.webp"
+      },
+      "84\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-023.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-023-page.webp"
+      },
+      "96\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-024.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-024-page.webp"
+      },
+      "60\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-025.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-025-page.webp"
+      },
+      "72\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-026.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-026-page.webp"
+      },
+      "84\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-027.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-027-page.webp"
+      },
+      "96\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-028.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-028-page.webp"
+      },
+      "36\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-43-beech-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-legacy-43-beech-metal-page.webp"
+      },
+      "40\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-44-beech-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-legacy-44-beech-metal-page.webp"
+      },
+      "Oval 46\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-005-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-005-page-finished.webp"
+      },
+      "48\" Round|steel": {
+        "primary": "/img/phase-one/table-leg-preview-006-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-006-page-finished.webp"
+      },
+      "48\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-007-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-007-page-finished.webp"
+      },
+      "60\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-008-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-008-page-finished.webp"
+      },
+      "72\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-009-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-009-page-finished.webp"
+      },
+      "84\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-010-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-010-page-finished.webp"
+      },
+      "96\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-011-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-011-page-finished.webp"
+      },
+      "60\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-012-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-012-page-finished.webp"
+      },
+      "72\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-013-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-013-page-finished.webp"
+      },
+      "84\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-014-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-014-page-finished.webp"
+      },
+      "96\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-015-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-015-page-finished.webp"
+      }
+    }
+  },
+  "custom-lvl-coffee-table": {
+    "routes": [
+      "/collections/custom-lvl-coffee-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-034.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-034-page.webp"
+      }
+    },
+    "byTable": {
+      "Oval 46\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-029.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-029-page.webp"
+      },
+      "36\" Round|": {
+        "primary": "/img/phase-one/table-studio-031.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-031-page.webp"
+      },
+      "40\" Round|": {
+        "primary": "/img/phase-one/table-studio-032.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-032-page.webp"
+      },
+      "48\" Round|": {
+        "primary": "/img/phase-one/table-studio-033.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-033-page.webp"
+      },
+      "48\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-034.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-034-page.webp"
+      },
+      "60\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-035.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-035-page.webp"
+      },
+      "72\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-036.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-036-page.webp"
+      },
+      "84\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-037.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-037-page.webp"
+      },
+      "96\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-038.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-038-page.webp"
+      },
+      "60\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-039.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-039-page.webp"
+      },
+      "72\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-040.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-040-page.webp"
+      },
+      "84\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-041.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-041-page.webp"
+      },
+      "96\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-042.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-042-page.webp"
+      },
+      "36\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-43-lvl-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-legacy-43-lvl-metal-page.webp"
+      },
+      "40\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-44-lvl-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-legacy-44-lvl-metal-page.webp"
+      },
+      "Oval 46\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-016-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-016-page-finished.webp"
+      },
+      "48\" Round|steel": {
+        "primary": "/img/phase-one/table-leg-preview-017-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-017-page-finished.webp"
+      },
+      "48\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-018-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-018-page-finished.webp"
+      },
+      "60\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-019-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-019-page-finished.webp"
+      },
+      "72\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-020-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-020-page-finished.webp"
+      },
+      "84\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-021-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-021-page-finished.webp"
+      },
+      "96\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-022-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-022-page-finished.webp"
+      },
+      "60\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-023-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-023-page-finished.webp"
+      },
+      "72\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-024-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-024-page-finished.webp"
+      },
+      "84\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-025-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-025-page-finished.webp"
+      },
+      "96\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-026-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-026-page-finished.webp"
+      }
+    }
+  },
+  "custom-white-oak-coffee-table": {
+    "routes": [
+      "/collections/custom-white-oak-coffee-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-048.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-048-page.webp"
+      }
+    },
+    "byTable": {
+      "Oval 46\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-044-oval46.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-044-oval46-page.webp"
+      },
+      "36\" Round|": {
+        "primary": "/img/phase-one/table-studio-045.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-045-page.webp"
+      },
+      "40\" Round|": {
+        "primary": "/img/phase-one/table-studio-046.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-046-page.webp"
+      },
+      "48\" Round|": {
+        "primary": "/img/phase-one/table-studio-047.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-047-page.webp"
+      },
+      "48\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-048.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-048-page.webp"
+      },
+      "60\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-049.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-049-page.webp"
+      },
+      "72\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-050.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-050-page.webp"
+      },
+      "84\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-051.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-051-page.webp"
+      },
+      "96\" x 26\"|": {
+        "primary": "/img/phase-one/table-studio-052.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-052-page.webp"
+      },
+      "60\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-053.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-053-page.webp"
+      },
+      "72\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-054.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-054-page.webp"
+      },
+      "84\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-055.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-055-page.webp"
+      },
+      "96\" x 42\" (deep)|": {
+        "primary": "/img/phase-one/table-studio-056.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-056-page.webp"
+      },
+      "36\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-43-white-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-legacy-43-white-metal-page.webp"
+      },
+      "40\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-44-white-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "pagePrimary": "/img/phase-one/table-studio-legacy-44-white-metal-page.webp"
+      },
+      "Oval 46\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-027-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-027-page-finished.webp"
+      },
+      "48\" Round|steel": {
+        "primary": "/img/phase-one/table-leg-preview-028-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-028-page-finished.webp"
+      },
+      "48\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-029-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-029-page-finished.webp"
+      },
+      "60\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-030-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-030-page-finished.webp"
+      },
+      "72\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-031-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-031-page-finished.webp"
+      },
+      "84\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-032-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-032-page-finished.webp"
+      },
+      "96\" x 26\"|steel": {
+        "primary": "/img/phase-one/table-leg-preview-033-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-033-page-finished.webp"
+      },
+      "60\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-034-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-034-page-finished.webp"
+      },
+      "72\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-035-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-035-page-finished.webp"
+      },
+      "84\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-036-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-036-page-finished.webp"
+      },
+      "96\" x 42\" (deep)|steel": {
+        "primary": "/img/phase-one/table-leg-preview-037-finished.webp",
+        "ratio": "16:9",
+        "websiteOnly": true,
+        "label": "Studio render",
+        "pagePrimary": "/img/phase-one/table-leg-preview-037-page-finished.webp"
+      }
+    }
+  },
+  "custom-beech-side-table": {
+    "routes": [
+      "/collections/custom-beech-side-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-057.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "20\" x 20\"|": {
+        "primary": "/img/phase-one/table-studio-057.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" Round|": {
+        "primary": "/img/phase-one/table-studio-058.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-42-beech-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" x 20\"|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-100-beech-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "custom-lvl-side-table": {
+    "routes": [
+      "/collections/custom-lvl-side-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-059.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "20\" x 20\"|": {
+        "primary": "/img/phase-one/table-studio-059.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" Round|": {
+        "primary": "/img/phase-one/table-studio-060.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-42-lvl-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" x 20\"|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-100-lvl-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "custom-white-oak-side-table": {
+    "routes": [
+      "/collections/custom-white-oak-side-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-061.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "20\" x 20\"|": {
+        "primary": "/img/phase-one/table-studio-061.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" Round|": {
+        "primary": "/img/phase-one/table-studio-062.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" Round|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-42-white-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      },
+      "20\" x 20\"|steel": {
+        "primary": "/img/phase-one/table-studio-legacy-100-white-metal.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "lvl-end-table": {
+    "routes": [
+      "/collections/lvl-end-table/"
+    ],
+    "bySku": {
+      "fixed-route": {
+        "primary": "/img/phase-one/table-studio-legacy-100-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    },
+    "byTable": {
+      "Square End (20”W X 20”D X 19”H)|clear": {
+        "primary": "/img/phase-one/table-studio-legacy-100-lvl.webp",
+        "ratio": "16:9",
+        "websiteOnly": true
+      }
+    }
+  },
+  "lvl-coffee-table": {
+    "routes": [
+      "/collections/lvl-metal-coffee-table/"
+    ],
+    "bySku": {},
+    "byTable": {
+      "Small Round Coffee (36”)|clear": {
+        "primary": "/img/phase-one/legacy-round-coffee-43.png",
+        "ratio": "4:3",
+        "websiteOnly": true
+      },
+      "Large Round Coffee (40”)|clear": {
+        "primary": "/img/phase-one/legacy-round-coffee-44.png",
+        "ratio": "4:3",
+        "websiteOnly": true
+      }
+    }
+  }
+}

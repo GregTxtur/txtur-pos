@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="txtur-website-origin" content="https://www.txtur.com">
+<title>Sales Register | TXTUR</title>
+<link rel="stylesheet" href="/configurator/configure.css">
+<link rel="stylesheet" href="/configurator/cart.css">
+<link rel="stylesheet" href="/configurator/staff.css?v=review-photo-ratio">
+<script src="/configurator/pricing.js" defer></script>
+<script src="/configurator/quote-visuals.js" defer></script>
+<script src="/configurator/cart.js?v=tag-catalog-choices" defer></script>
+<script src="/configurator/swatch-picker.js" defer></script>
+
+<link rel="stylesheet" href="/configurator/product-layout.css">
+<link rel="stylesheet" href="/configurator/sectional.css">
+<script type="module" src="/configurator/sectional.mjs"></script>
+</head>
+<body data-staff-hosted data-staff-register data-staff-study data-preview-only>
+<header class="header-row staff-header"><a href="/configurator/staff-study.html">TXTUR <span>Sales Register</span></a></header>
+<main class="staff-main">
+  <p class="staff-preview-note">Staff Sales Register</p>
+  <nav class="staff-tools" aria-label="Sale tools">
+    <div data-customer-tile></div>
+    <a href="/configurator/staff-study.html">Browse products</a>
+    <a href="/configurator/staff-study.html?sofaSystem=1" data-sofa-system>Sofa System</a>
+    <button type="button" disabled>Build a sofa</button>
+    <a href="/configurator/staff-sectionals.html">Build a sectional</a>
+    <button type="button" data-staff-custom>Add custom item</button>
+    <button type="button" data-staff-review>Review sale</button>
+  </nav>
+  <section class="sectional" data-sectionals>
+  <header class="sectional-heading">
+    <p class="sectional-eyebrow">Design Studio · Preview</p>
+    <h1>Sectional Configurator</h1>
+  </header>
+  <div class="sectional-grid">
+    <section class="sectional-preview" aria-label="Layout and estimated price">
+      <div class="sectional-summary">
+        <div><h2 data-layout-title>Your layout</h2><p data-size></p></div>
+        <div><span data-price-label>Estimated fabric price</span><strong data-price>—</strong></div>
+      </div>
+      <div class="sectional-drawing" data-plan></div>
+      <div class="sectional-runs" data-run-summary></div>
+      <div class="sectional-specs" data-finish-specs hidden aria-label="Selected materials and finishes">
+        <figure data-arm-spec><div><img data-finish-arm alt="" width="42" height="48"></div><figcaption data-arm-caption></figcaption></figure>
+        <figure><div data-insert-art></div><figcaption data-insert-caption></figcaption></figure>
+        <figure><div data-leg-art></div><figcaption data-leg-caption></figcaption></figure>
+        <figure class="sectional-spec-upholstery"><div data-swatch-art></div><figcaption data-swatch-caption></figcaption></figure>
+      </div>
+      <p class="sectional-note" data-result-status role="status"></p>
+      <p class="sectional-note" data-estimate-note>Estimated with standard fabric. Connection dimensions are provisional.</p>
+    </section>
+    <form class="sectional-controls" data-builder>
+      <div data-layout-controls>
+      <h2 class="sectional-stage-title">Build your layout</h2>
+      <fieldset>
+        <legend>System</legend>
+        <div class="sectional-pills">
+          <label><input type="radio" name="system" value="sofa" checked><span>Sofa System</span></label>
+          <label><input type="radio" name="system" value="block"><span>Block</span></label>
+        </div>
+      </fieldset>
+      <fieldset data-sofa-only>
+        <legend>Style</legend>
+        <div class="sectional-style-row">
+        <div class="sectional-pills sectional-pills-four">
+          <label><input type="radio" name="family" value="Sleek" checked><span>Sleek</span></label>
+          <label><input type="radio" name="family" value="Sway"><span>Sway</span></label>
+          <label><input type="radio" name="family" value="Shelter"><span>Shelter</span></label>
+          <label><input type="radio" name="family" value="Roll"><span>Roll</span></label>
+        </div>
+        <div class="sectional-style-profile"><img data-style-arm alt="Sleek arm profile" width="40" height="44" src="/configurator/arm-profiles/sleek.png"></div>
+        </div>
+      </fieldset>
+      <p class="sectional-note" data-block-only hidden>Block uses its standard arm, 40″ body depth, and 40″ tight corners.</p>
+      <fieldset>
+        <legend>Layout</legend>
+        <div class="sectional-pills">
+          <label><input type="radio" name="shape" value="L" checked><span>Two backs</span></label>
+          <label><input type="radio" name="shape" value="U"><span>Three backs</span></label>
+        </div>
+      </fieldset>
+      <div class="sectional-choice-grid">
+        <fieldset data-sofa-only>
+          <legend>Corner</legend>
+          <div class="sectional-pills">
+            <label><input type="radio" name="corner" value="tight" aria-label="Tight corner" checked><span>Tight</span></label>
+            <label><input type="radio" name="corner" value="arc"><span>Arc</span></label>
+          </div>
+        </fieldset>
+        <fieldset data-sofa-only>
+          <legend>Body depth</legend>
+          <div class="sectional-pills">
+            <label><input type="radio" name="depth" value="36" aria-label="Standard, 36 inches" checked><span>36″</span></label>
+            <label><input type="radio" name="depth" value="40" aria-label="Deep, 40 inches"><span>40″</span></label>
+          </div>
+        </fieldset>
+        <fieldset data-sofa-only>
+          <legend>Seat width</legend>
+          <div class="sectional-pills">
+            <label><input type="radio" name="bay" value="25" checked><span>25″</span></label>
+            <label><input type="radio" name="bay" value="29"><span>29″</span></label>
+          </div>
+        </fieldset>
+        <fieldset data-orientation>
+          <legend>Orientation</legend>
+          <div class="sectional-pills">
+            <label><input type="radio" name="mirror" value="yes"><span>Left</span></label>
+            <label><input type="radio" name="mirror" value="no" checked><span>Right</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="sectional-mix">
+        <label class="sectional-check"><input type="checkbox" name="mix" aria-describedby="sectional-mix-help">Allow different seat widths across corners</label>
+        <details class="sectional-help">
+          <summary aria-label="About mixing seat widths">?</summary>
+          <p id="sectional-mix-help">We use one seat width throughout for a consistent look. If you need to fit a specific space, you can choose a different width for each side of a corner. Each run stays uniform.</p>
+        </details>
+      </div>
+      <div class="sectional-fields" data-run-widths hidden></div>
+      <fieldset class="sectional-fit">
+        <legend>Fit to your space</legend>
+        <div class="sectional-fields" data-fit-fields>
+          <div data-measurement><label><span>Back run (in)</span><input name="width" type="number" min="36" max="360" value="90" required></label></div>
+          <div data-measurement><label><span>Right run (in)</span><input name="right" type="number" min="36" max="360" value="90" required></label></div>
+          <div data-measurement hidden><label><span>Left run (in)</span><input name="left" type="number" min="36" max="360" value="90" required disabled></label></div>
+        </div>
+        <div class="sectional-fit-actions">
+          <div class="sectional-pills" role="group" aria-label="Fit direction">
+            <label><input type="radio" name="fitDirection" value="under" checked><span>Under</span></label>
+            <label><input type="radio" name="fitDirection" value="over"><span>Over</span></label>
+          </div>
+          <button type="submit" class="txtur-add-cart">Find closest fit</button>
+        </div>
+        <p class="sectional-note" data-fit-hint>Stay within every measurement.</p>
+      </fieldset>
+      <fieldset class="sectional-chaise-options" data-sofa-only>
+        <legend>Chaise options</legend>
+        <div class="sectional-fields" data-chaise-options></div>
+      </fieldset>
+      <details class="sectional-fine-tune">
+        <summary>Fine-tune your layout</summary>
+        <div class="sectional-fine-tune-body">
+          <details class="sectional-help">
+            <summary aria-label="About fine-tuning your layout">?</summary>
+            <p>Choose how each run is built. Use individual seats for more pieces that separate, or choose a fused unit where available. Changing the unit mix can affect the dimensions and price.</p>
+          </details>
+          <div data-runs></div>
+        </div>
+      </details>
+      <button type="button" class="txtur-add-cart sectional-next" data-show-materials>Choose materials &amp; finishes</button>
+      </div>
+      <section class="sectional-materials" data-materials hidden>
+        <h2 class="sectional-stage-title" tabindex="-1">Materials &amp; finishes</h2>
+        <fieldset>
+          <legend>Upholstery</legend>
+          <div class="sectional-pills">
+            <label><input type="radio" name="cover" value="fabric" checked><span>Fabric</span></label>
+            <label><input type="radio" name="cover" value="leather"><span>Leather</span></label>
+          </div>
+        </fieldset>
+        <button type="button" class="sectional-browse" data-browse-upholstery aria-haspopup="dialog">Browse Crypton Performance Fabrics</button>
+        <fieldset>
+          <legend>Seat insert</legend>
+          <div class="sectional-pills">
+            <label><input type="radio" name="insert" value="foam" checked><span>High-Tech Foam</span></label>
+            <label><input type="radio" name="insert" value="spring"><span>Spring Core</span></label>
+          </div>
+        </fieldset>
+        <fieldset data-material-sofa>
+          <legend>Leg shape</legend>
+          <div class="sectional-pills">
+            <label><input type="radio" name="leg" value="5¼″ Round Taper" checked><span>Round Taper</span></label>
+            <label><input type="radio" name="leg" value="5¼″ Square Taper"><span>Square Taper</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Leg wood</legend>
+          <div class="sectional-pills sectional-pills-three">
+            <label><input type="radio" name="wood" value="German Beech" checked><span>Beech</span></label>
+            <label><input type="radio" name="wood" value="White Oak"><span>Oak</span></label>
+            <label><input type="radio" name="wood" value="Walnut"><span>Walnut</span></label>
+          </div>
+        </fieldset>
+        <button type="button" class="sectional-browse" data-browse-finish aria-haspopup="dialog">Browse Varnish Options</button>
+        <input type="hidden" name="finish" value="Clear Coat">
+        <p class="sectional-note" data-material-note role="status"></p>
+        <button type="button" class="txtur-add-cart sectional-next" data-add-sectional disabled>Add to Cart</button>
+        <button type="button" class="sectional-quiet" data-edit-layout>Edit layout</button>
+      </section>
+    </form>
+  </div>
+</section></main>
+
+</body>
+</html>

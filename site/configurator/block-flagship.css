@@ -1,0 +1,92 @@
+.block-view-bar {
+  position: sticky;
+  top: var(--block-header-height, 0px);
+  z-index: 10;
+  background: white;
+}
+.block-view-bar > .wrap { display: flex; padding-block: .45rem; }
+.block-view-switch {
+  display: inline-flex;
+  gap: .2rem;
+  padding: .2rem;
+  border-radius: 999px;
+  background: var(--brand-tint, #e7efe9);
+}
+.block-view-switch button {
+  min-height: 2.5rem;
+  min-width: 6.25rem;
+  padding: .4rem .8rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.block-view-switch button[aria-pressed="true"] { background: var(--brand-mist, #b5cdc2); }
+.block-editorial { padding-block: clamp(1.1rem, 3vw, 2.6rem) clamp(3rem, 6vw, 6rem); }
+.block-editorial h1 { margin: 0 0 clamp(1rem, 2.5vw, 2rem); }
+.block-editorial-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(.8rem, 2vw, 1.5rem);
+}
+.block-editorial-photos figure { margin: 0; }
+.block-editorial-wide { grid-column: 1 / -1; }
+.block-editorial-photos img { display: block; width: 100%; height: auto; }
+.block-editorial figcaption, .block-editorial-note { margin: .5rem 0 0; font-size: .82rem; color: var(--ink-soft); }
+.block-editorial > button { margin-top: 1.25rem; }
+.block-view-bar ~ #block-configure .study-live-preview {
+  top: calc(var(--study-header-height, 0px) + var(--block-bar-height, 0px) + .45rem);
+}
+@media (max-width: 620px) {
+  .block-editorial-photos { grid-template-columns: minmax(0, 1fr); }
+}
+
+.block-view-bar {
+  background: transparent;
+  pointer-events: none;
+}
+.block-view-switch {
+  pointer-events: auto;
+  box-shadow: 0 2px 10px #24362d26;
+}
+body:has(.block-view-bar:not([hidden])) .site-header {
+  background: #f4efe8;
+}
+.block-editorial-stack {
+  display: grid;
+  align-self: stretch;
+  grid-template-rows: auto 1fr;
+  gap: clamp(.8rem, 2vw, 1.5rem);
+}
+.block-editorial-stack img { aspect-ratio: 4 / 3; object-fit: cover; }
+.block-editorial-review {
+  display: grid;
+  align-content: center;
+  gap: .5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--brand-mist, #b5cdc2);
+  color: var(--brand-charcoal, #3d4643);
+}
+.block-editorial-review p, .block-editorial-review blockquote { margin: 0; }
+.block-editorial-review-label { font-size: .75rem; font-weight: 600; }
+.block-editorial-stars { letter-spacing: .1em; }
+.block-editorial-review blockquote { font-size: clamp(1rem, 2vw, 1.4rem); line-height: 1.4; }
+
+/* Keep the breadcrumb and view switch aligned on the Block trial page. */
+body:has([data-block-compact-header]) .site-header {
+  background: white;
+}
+#main:has([data-block-compact-header]) > .wrap:has(> .breadcrumb) {
+  padding-top: .65rem;
+}
+#main:has([data-block-compact-header]) .breadcrumb:first-child {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 0;
+  color: var(--brand-muted, #53615b);
+}

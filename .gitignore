@@ -1,0 +1,6 @@
+pos-quotes
+pos-quotes/
+*.env
+!deploy/shopify.env.example
+.htpasswd*
+__pycache__/

@@ -1,0 +1,21 @@
+# TXTUR Sales Register deployment
+
+This December 10 release includes staff roles and showroom access, configured showroom tags, Review Sale, manual delivery, and Shopify payment-link email. The email flow was tested on the local register before packaging. Use its own staff-only HTTPS hostname on Lightsail, then add a TXTUR Tools tile linking to that hostname. The entry point is /configurator/staff-study.html. A dedicated hostname keeps the register's root-relative assets and checkout endpoint separate from the storefront and CRM.
+
+## First install on Ubuntu
+
+1. Install Python 3 and ensure Node 24 or newer is on the service PATH. Create a system user and group named txtur-pos.
+2. Extract the release under /opt/txtur-pos/releases and point /opt/txtur-pos/current to the extracted TXTUR-Sales-Register directory. Keep release files owned by the deployment admin and readable by the service.
+3. Create /var/lib/txtur-pos/pos-quotes owned by txtur-pos, mode 0700. In each extracted release, create a pos-quotes symlink beside site pointing to that directory. Keep backups of this directory. This is where staff accounts, saved quotes, and payment records persist between updates. To carry over the existing staff PINs, securely transfer only the Mac register's pos-quotes/staff.json to the new server before the first staff sign-in. The file includes PIN hashes and a signing key. Keep it on a protected channel and store it owned by txtur-pos with mode 0600. The ZIP intentionally excludes it and excludes saved sales. If you start with an empty staff directory, create the first administrator under the staff gateway.
+4. Copy deploy/shopify.env.example to /etc/txtur-pos/shopify.env, mode 0600 and owned by root. Set the HTTPS origin to the dedicated hostname and configure the installed Shopify app's store and credentials there. The release contains no Shopify credentials, staff accounts, or saved sales.
+5. Install deploy/txtur-pos.service in /etc/systemd/system. Run systemctl daemon-reload and systemctl enable --now txtur-pos. The process listens on loopback only.
+6. Configure TLS and staff access on the new nginx host. Use the supplied location example and an existing staff gateway or provision the POS-only htpasswd file. Protect the entire host, including its API and first-admin setup. Check nginx -t before reloading nginx.
+7. Sign in through the gateway and set up the first register administrator, then add the Richmond and Roanoke staff. Verify the register from another device, the showroom selector and Review Sale totals, and the Shopify connection. Use a test store for payment testing. Collect payment creates a payment-pending Shopify order before opening checkout or emailing an invoice. Verify the test recipient and itemized delivery, tax and total. Website QR codes target the public TXTUR site. Exact-configuration restore requires the matching configurator build on that destination. POS QR codes target the hosted staff register. Add the tile after those checks.
+
+The runtime pricing matrix is site/configurator/matrix.json. The editable pricing workbook is included under pricing outside the web root.
+
+## Future releases
+
+Use a private GitHub repository for the POS code and release configuration. Keep the Shopify environment file, password file and quote data outside Git. Deploy an approved commit to a new release directory, link it to the same data directory, switch current and restart the service. Verify the same staff URL after deployment. To roll back, point current to the previous release and restart. The TXTUR Tools tile stays on the same URL.
+
+Provisioning the hostname, staff gateway, credentials, service and tile requires Lightsail access. This ZIP is the release payload for that work.

@@ -1,0 +1,221 @@
+/* Shop browsing page only */
+.page-hero.shop-intro {
+  padding-bottom:clamp(2.25rem,5vw,4.5rem);
+}
+.shop-intro .lede {
+  max-width:36rem;
+  text-wrap:pretty;
+}
+@media (min-width:900px) {
+  .shop-intro {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:clamp(2rem,5vw,5rem);
+    align-items:center;
+  }
+  .shop-intro .eyebrow {grid-column:1/-1}
+  .shop-intro h1 {grid-column:1;grid-row:2/4}
+  .shop-intro .lede {grid-column:2;align-self:end}
+  .shop-intro .shop-help {align-self:start}
+}
+.shop-intro h1 {
+  margin:0;
+  font-weight:600;
+  letter-spacing:-.045em;
+  text-wrap:balance;
+}
+.shop-intro .lede {margin-block:.75rem 0;font-size:1rem;line-height:1.55}
+.shop-intro .shop-help {margin-top:.3rem;font-size:.86rem;color:var(--ink-soft)}
+
+.shop-browse {padding-block:0 clamp(2.5rem,6vw,5rem);background:#fff}
+.shop-directory {
+  display:grid;
+  grid-template-columns:minmax(10.5rem,12rem) minmax(0,1fr);
+  grid-template-areas:"menu catalog";
+  align-items:start;
+  gap:clamp(1.6rem,4vw,4rem);
+}
+.shop-category-content {grid-area:catalog;min-width:0}
+.shop-category {
+  scroll-margin-top:var(--shop-anchor-offset,6rem);
+}
+.shop-category + .shop-category {margin-top:clamp(3rem,6vw,5rem)}
+.shop-category h2 {
+  margin:0;
+  padding-bottom:.65rem;
+  border-bottom:1px solid var(--line);
+  font-size:clamp(1.65rem,3vw,2.4rem);
+  letter-spacing:-.035em;
+}
+.shop-category-nav {
+  grid-area:menu;
+  display:grid;
+  gap:.12rem;
+  position:sticky;
+  top:calc(var(--shop-header-height,5rem) + 14px);
+  max-height:calc(100vh - var(--shop-header-height,5rem) - 28px);
+  overflow-y:auto;
+  z-index:2;
+  padding:0;
+}
+.shop-category-nav a {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.65rem;
+  min-height:2.65rem;
+  padding:.45rem .65rem;
+  border-inline-start:2px solid transparent;
+  color:var(--brand-charcoal);
+  font-size:.84rem;
+  font-weight:600;
+  text-decoration:none;
+}
+.shop-category-nav a:hover {background:var(--brand-tint)}
+.shop-category-nav a[aria-current="location"] {
+  border-inline-start-color:var(--brand-sage);
+  background:var(--brand-tint);
+}
+.shop-category-nav a:focus-visible {outline:2px solid currentColor;outline-offset:-2px}
+.shop-category-nav a span:last-child {font-size:.75rem;font-weight:400;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.shop-browse .shop-sectional-cta {
+  margin:.85rem 0 0;
+  padding:.85rem 1rem;
+  border-radius:.3rem;
+  font-size:1rem;
+}
+.shop-browse .product-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(1.35rem,3vw,2.6rem) clamp(.85rem,2.15vw,1.8rem);
+  margin-top:1.35rem;
+}
+.shop-browse .shop-group-title {
+  align-self:end;
+  margin:0 0 -.55rem;
+  padding:.8rem 0 0;
+  font-size:clamp(1.2rem,2vw,1.55rem);
+  font-weight:600;
+  letter-spacing:-.025em;
+  color:var(--brand-charcoal);
+}
+.shop-browse .shop-group-title[hidden] {display:none}
+.shop-browse .product-card {
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  transition:none;
+}
+.shop-browse .product-card:hover {transform:none}
+.shop-browse .product-card img,
+.shop-browse .product-image-pending {
+  background:#fff;
+  border-radius:0;
+}
+.shop-browse .product-card .card-body {padding:.7rem .05rem 0}
+.shop-browse .product-card h4 {
+  margin:0;
+  text-transform:none;
+  color:var(--brand-charcoal);
+  font-size:clamp(.95rem,1.4vw,1.12rem);
+  line-height:1.35;
+  font-weight:600;
+  letter-spacing:-.018em;
+}
+.shop-browse .product-card:hover h4 {
+  text-decoration:underline;
+  text-underline-offset:.16em;
+}
+.shop-browse .product-card p {font-size:.83rem;margin-top:.2rem}
+.shop-browse .product-card:focus-visible {
+  outline:2px solid var(--brand-charcoal);
+  outline-offset:4px;
+}
+@media (max-width:1050px) {
+  .shop-browse .product-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px) {
+  .shop-directory {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"menu" "catalog";
+    gap:1.2rem;
+  }
+  .shop-category-nav {
+    display:flex;
+    top:var(--shop-header-height,5rem);
+    max-height:none;
+    overflow-x:auto;
+    overflow-y:hidden;
+    background:white;
+    border-bottom:1px solid var(--line);
+  }
+  .shop-category-nav a {flex:none;white-space:nowrap;border-inline-start:0;border-bottom:2px solid transparent}
+  .shop-category-nav a[aria-current="location"] {border-bottom-color:var(--brand-sage)}
+  .shop-browse .product-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:has(.shop-directory) {scroll-behavior:smooth}
+}
+
+.shop-spotlight {
+  margin-bottom:clamp(1.6rem,3.8vw,3.4rem);
+  background:var(--brand-tint);
+}
+.shop-spotlight > .eyebrow {margin:0;padding:.8rem 1rem}
+.shop-spotlight-track {
+  display:flex;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+}
+.shop-spotlight-slide {
+  flex:0 0 100%;
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);
+  align-items:center;
+  gap:clamp(.75rem,3vw,3rem);
+  scroll-snap-align:start;
+}
+.shop-spotlight-dots {display:flex;justify-content:center}
+.shop-spotlight-dots button {
+  display:grid;
+  place-items:center;
+  width:2.75rem;
+  height:2.75rem;
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+}
+.shop-spotlight-dots button::before {
+  content:'';
+  width:.55rem;
+  height:.55rem;
+  border:1px solid var(--brand-charcoal);
+  border-radius:50%;
+}
+.shop-spotlight-dots button[aria-current="true"]::before {background:var(--brand-charcoal)}
+.shop-spotlight figure {position:relative;margin:0;min-width:0}
+.shop-spotlight img {
+  display:block;
+  width:100%;
+  aspect-ratio:2.6/1;
+  object-fit:cover;
+  object-position:center 66%;
+}
+.shop-spotlight figcaption {
+  position:absolute;
+  bottom:.45rem;
+  left:.55rem;
+  padding:.1rem .4rem;
+  background:white;
+  font-size:.65rem;
+}
+.shop-spotlight-slide > div {padding:.65rem 1rem .65rem 0}
+.shop-spotlight h2 {margin:0 0 .5rem;font-size:clamp(1.4rem,3vw,3.2rem);line-height:1}
+.shop-spotlight a {font-weight:600;text-underline-offset:.2em}
+@media (max-width:760px) {
+  .shop-spotlight-slide {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+  .shop-spotlight img {aspect-ratio:1}
+  .shop-spotlight a {font-size:.82rem}
+}

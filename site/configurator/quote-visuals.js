@@ -1,0 +1,187 @@
+const txturQuoteLibraries = new Map();
+function txturQuoteSwatch(folder, name) {
+  if (!txturQuoteLibraries.has(folder)) {
+    txturQuoteLibraries.set(folder,fetch('/configurator/' + ({leathers:'leathers',carroll:'carroll-swatches',burch:'burch-swatches'}[folder] || 'swatches') + '.json')
+      .then(response => response.ok ? response.json() : []).catch(()=>[]));
+  }
+  return txturQuoteLibraries.get(folder).then(samples => samples.find(sample =>
+    [sample.pattern,sample.color].filter(Boolean).join(' · ').toLowerCase() === name.toLowerCase()));
+}
+
+window.TXTURQuoteVisuals = function (line) {
+  const visuals = document.createElement('div');
+  visuals.className = 'staff-quote-visuals';
+  function addIcon(drawing,label) {
+    const figure = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    caption.textContent = label;
+    drawing.setAttribute('aria-hidden','true');
+    figure.append(drawing,caption);
+    visuals.append(figure);
+    return figure;
+  }
+  function addImage(source,label,kind) {
+    if (!source) return;
+    let url;
+    try { url = new URL(source,location.href); } catch { return; }
+    if (url.origin !== location.origin || !['http:','https:'].includes(url.protocol)) return;
+    const figure = document.createElement('figure');
+    figure.className = kind;
+    const image = new Image();
+    image.src = url.href;
+    image.alt = '';
+    image.addEventListener('error',()=>{
+      if (figure.querySelector('.txtur-leg-drawing')) image.remove();
+      else figure.remove();
+    },{once:true});
+    const caption = document.createElement('figcaption');
+    caption.textContent = label;
+    figure.append(image,caption);
+    visuals.append(figure);
+    return figure;
+  }
+  addImage(line.photo,'Reference image','staff-quote-photo');
+  const details = new Map(line.details || []);
+  for (const [label, key, finishes] of [
+    ['Kickplate','kickplate',['Silver','Brass']],
+    ['Belt color','belt',['Black','Tan']],
+  ]) {
+    const finish = details.get(label);
+    if (!finishes.includes(finish)) continue;
+    const icon = document.createElement('span');
+    icon.className = 'txtur-' + key + '-icon';
+    icon.dataset.finish = finish.toLowerCase();
+    addIcon(icon,`${finish} ${key}`);
+  }
+  const thumbnails = Array.isArray(line.thumbnails) ? line.thumbnails : [];
+  const finishSample = thumbnails.find(thumb => thumb.label === 'Leg finish');
+  const fabricSample = thumbnails.find(thumb => thumb.src && thumb.label !== 'Leg finish');
+  const sectional = line.sectional;
+  const seat = details.get('Seat feel') || details.get('Seat insert') || (sectional?.insert === 'spring' ? 'Spring Core' : '');
+  if (seat && /spring|foam/i.test(seat)) {
+    const icon = document.createElement('span');
+    icon.className = 'txtur-insert ' + (/spring/i.test(seat) ? 'spring' : 'foam');
+    for (let i=0; i<3; i++) icon.append(document.createElement('i'));
+    addIcon(icon,'Seat insert');
+  }
+  const shape = details.get('Leg shape') || details.get('Leg style') || sectional?.leg;
+  const wood = details.get('Wood species') || details.get('Wood') || sectional?.wood;
+  const finish = details.get('Finish') || sectional?.finish || 'Clear Coat';
+  const species = typeof wood === 'string' ? wood.replace(/^German Beech$/i,'Beech') : '';
+  const woodFile = shape === 'Matte Black Steel' ? 'matte-black-steel.jpg' :
+    /LVL/i.test(species) ? 'Osmo Clear LVL.JPG' :
+    species === 'Beech' ? finish + ' Beech.JPG' :
+    species === 'White Oak' ? finish + ' White Oak.JPG' :
+    species === 'Walnut' ? 'Clear Coat Walnut.JPG' : '';
+  const woodFigure = addImage(finishSample?.src || (woodFile && '/configurator/woods/' + encodeURIComponent(woodFile)),
+    'Leg & finish','staff-quote-swatch');
+  if (shape) {
+    const icon = document.createElement('span');
+    icon.className = 'txtur-leg-drawing';
+    icon.dataset.shape = shape;
+    icon.setAttribute('aria-hidden','true');
+    if (woodFigure) {
+      const pair = document.createElement('div');
+      pair.className = 'staff-quote-leg-pair';
+      const sample = woodFigure.querySelector('img');
+      woodFigure.prepend(pair);
+      pair.append(icon,sample);
+    } else addIcon(icon,'Leg style');
+  }
+  const upholstery = details.get('Upholstery') || '';
+  const folder = sectional?.cover === 'carroll' || /Carroll Leather/i.test(upholstery) ? 'carroll'
+    : sectional?.cover === 'burch' || /Burch Fabric/i.test(upholstery) ? 'burch'
+    : sectional?.cover === 'leather' || /leather/i.test(upholstery) ? 'leathers' : 'fabrics';
+  if (fabricSample) addImage(fabricSample.src,fabricSample.label,'staff-quote-swatch');
+  else if (sectional?.swatchFile) {
+    addImage('/configurator/' + folder + '/' + sectional.swatchFile.split('/').map(encodeURIComponent).join('/'),
+      details.get('Swatch') || 'Selected upholstery','staff-quote-swatch');
+  } else {
+    const parts = upholstery.split(' · ');
+    const name = details.get('Swatch') || (parts.length >= 3 ? parts.slice(-2).join(' · ') : '');
+    if (name) txturQuoteSwatch(folder,name).then(sample => {
+      if (sample) addImage('/configurator/' + folder + '/' + sample.file.split('/').map(encodeURIComponent).join('/'),name,'staff-quote-swatch');
+    });
+  }
+  const diagram = line.diagram;
+  if (diagram?.tiles?.length || diagram?.rows?.length) {
+    const figure = document.createElement('figure');
+    const drawing = document.createElement('div');
+    drawing.setAttribute('aria-hidden','true');
+    if (diagram.tiles?.length) {
+      drawing.className = 'txtur-cart-plan';
+      drawing.style.aspectRatio = diagram.ratio;
+      for (const {arm,bounds} of diagram.tiles.slice(0,60)) {
+        if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isFinite)) continue;
+        const tile = document.createElement('span');
+        if (arm) tile.className = 'arm';
+        ['left','top','width','height'].forEach((side,index)=>{tile.style[side] = bounds[index] + '%';});
+        drawing.append(tile);
+      }
+    } else {
+      drawing.className = 'txtur-cart-cushions';
+      for (const count of diagram.rows.slice(0,3)) {
+        const row = document.createElement('div');
+        for (let index=0; index<Math.min(count,12); index++) row.append(document.createElement('span'));
+        drawing.append(row);
+      }
+    }
+    const caption = document.createElement('figcaption');
+    caption.textContent = 'Configuration';
+    figure.append(drawing,caption);
+    visuals.append(figure);
+  }
+  return visuals;
+};
+
+window.TXTURQuoteLine = function (line, price, {staff = false, action} = {}) {
+  const row = document.createElement('li');
+  row.className = 'staff-spec-line';
+  const heading = document.createElement('div');
+  heading.className = 'staff-spec-heading';
+  const name = document.createElement('strong');
+  name.textContent = line.title;
+  const amount = document.createElement('span');
+  amount.className = 'staff-quote-price';
+  amount.textContent = price;
+  if ((line.quantity ?? 1) > 1) name.append(document.createTextNode(` · Qty ${line.quantity}`));
+  heading.append(name,amount);
+  row.append(heading);
+
+  const details = (line.details || []).filter(([label,value]) => value && (staff || label !== 'Item note'));
+  const dimensions = details.find(([label]) => label === 'Overall dimensions' || label === 'Dimensions');
+  const visuals = window.TXTURQuoteVisuals(line);
+  const specs = document.createElement('dl');
+  specs.className = 'staff-spec-details';
+  for (const [label,value] of details) {
+    if (dimensions?.[0] === label) continue;
+    const detail = document.createElement('div');
+    const key = document.createElement('dt');
+    const description = document.createElement('dd');
+    key.textContent = label;
+    description.textContent = value;
+    detail.append(key,description);
+    specs.append(detail);
+  }
+
+  const photo = visuals.querySelector('.staff-quote-photo');
+  if (photo || specs.childElementCount || dimensions) {
+    const body = document.createElement('div');
+    body.className = 'staff-spec-body';
+    const copy = document.createElement('div');
+    copy.className = 'staff-spec-copy';
+    if (dimensions) {
+      const size = document.createElement('p');
+      size.className = 'staff-spec-dimensions';
+      size.textContent = dimensions[1];
+      copy.append(size);
+    }
+    if (specs.childElementCount) copy.append(specs);
+    if (photo) body.append(photo);
+    if (copy.childElementCount) body.append(copy);
+    row.append(body);
+  }
+  row.append(visuals);
+  if (action) row.append(action);
+  return row;
+};

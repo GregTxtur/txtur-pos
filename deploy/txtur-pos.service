@@ -1,0 +1,20 @@
+[Unit]
+Description=TXTUR Sales Register
+After=network.target
+
+[Service]
+User=txtur-pos
+Group=txtur-pos
+WorkingDirectory=/opt/txtur-pos/current
+EnvironmentFile=/etc/txtur-pos/shopify.env
+ExecStart=/usr/bin/python3 /opt/txtur-pos/current/backend/server.py /opt/txtur-pos/current/site 60445
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/txtur-pos/pos-quotes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
