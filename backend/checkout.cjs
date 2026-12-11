@@ -1,7 +1,7 @@
 const {readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync} = require('node:fs');
 const {randomUUID} = require('node:crypto');
 const {join, resolve} = require('node:path');
-const {quote,customUpholsteryRate} = require('./pricing.js');
+const {quote,customUpholsteryRate,formatTabletopCut} = require('./pricing.js');
 const {priceDelivery} = require('./delivery.cjs');
 const {saleTotals} = require('./cart.js');
 
@@ -87,7 +87,8 @@ function draftInput(configPath, cart, delivery) {
     if (carroll && (options.material !== 'leather' || !product.fabric)) throw Error('Choose a leather configuration for Carroll.');
     const burch = options.burchSwatch && burchSwatch(options.burchSwatch);
     if (burch && (options.material !== 'crypton' || !product.fabric)) throw Error('Choose a fabric configuration for Burch.');
-    const {amount, variant, deep, leather, premium, factoryPending} = quote(product, catalog, options);
+    const {amount, variant, deep, leather, premium, factoryPending, customCut, detail} = quote(product, catalog, options);
+    if (options.customCut != null && !customCut) throw Error(detail);
     if (factoryPending) throw Error('This chaise configuration needs a confirmed factory SKU before ordering.');
     const componentCodes = product.modulePricing?.codes;
     const modules = [];
@@ -123,7 +124,8 @@ function draftInput(configPath, cart, delivery) {
       ['Leg shape', options.legShape || product.legs?.shapes[0]],
       ['Wood species', finishSpecies === 'Oak' ? 'White Oak' : finishSpecies !== 'N/A' && finishSpecies],
       ['Finish', lvlTable ? options.finish==='white'?'Osmo White':'Osmo Clear' : options.finish || legFinish],
-      ['Tabletop', product.tableVariants ? variant.size : options.top],
+      ['Tabletop', customCut?.top || (product.tableVariants ? variant.size : options.top)],
+      ['Custom cut', customCut && formatTabletopCut(customCut)],
       ['Tabletop material', product.tabletopMaterial],
       ['Leg style', product.tableVariants && ({steel:'Matte Black Steel',wood:`Wood · ${product.tableLegWood}`}[variant.leg]
         || 'Leg style to confirm')],

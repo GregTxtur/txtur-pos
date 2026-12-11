@@ -20,12 +20,81 @@
     return {};
   }
 
+  function cutShape(build) {
+    const name = build.size || build.name;
+    if (/round/i.test(name)) return 'round';
+    if (/[×x]|square/i.test(name) && !/oval/i.test(name)) return 'rectangle';
+  }
+
+  function tabletopCutOptions(product, pricing, leg) {
+    const table = product.tableVariants || product.tableSizes || [];
+    const candidates = table.filter(build => cutShape(build) === 'rectangle' &&
+      Number.isFinite(build.dimensions?.width) && Number.isFinite(build.dimensions?.depth));
+    const family = product.tabletopMaterial && product.title.match(/(Dining Table|Coffee Table|Desk)$/)?.[1];
+    if (!candidates.length || /(?:Side|End) Table$/.test(product.title || '')) return [];
+    const selectedLeg = leg ?? product.default?.leg;
+    const matching = product.tableVariants ? candidates.filter(build => build.leg === selectedLeg) : candidates;
+    const blanks = !matching.length && candidates.every(build => !build.leg)
+      ? candidates.map(build => ({...build,leg:selectedLeg,sku:selectedLeg === 'steel' ? null : build.sku}))
+      : [...matching];
+    if (family === 'Dining Table') {
+      for (const build of candidates) {
+        if (build.dimensions.width >= 84 && build.dimensions.depth === 42 &&
+            !blanks.some(item => item.size === build.size)) {
+          blanks.push({...build,leg:selectedLeg,sku:null});
+        }
+      }
+    }
+    const options = blanks.map(build => ({build,...build.dimensions,premium:0}));
+    const coffee = Object.values(pricing.products).find(item =>
+      item.tabletopMaterial === product.tabletopMaterial && item.title.endsWith('Coffee Table'));
+    const coffeeTops = coffee?.tableVariants || [];
+    if (family === 'Desk') {
+      for (const option of options.slice()) {
+        const anchor = Math.max(60, option.width);
+        const shallow = coffeeTops.find(build => cutShape(build) === 'rectangle' &&
+          build.dimensions.width === anchor && build.dimensions.depth === 26);
+        const deep = coffeeTops.find(build => cutShape(build) === 'rectangle' &&
+          build.dimensions.width === anchor && build.dimensions.depth === 42);
+        if (shallow && deep) options.push({...option,depth:42,premium:deep.price-shallow.price});
+      }
+    }
+    return options;
+  }
+
+  function formatTabletopCut({width,depth}) {
+    return `${width}″ long × ${depth}″ wide`;
+  }
+
   function quote(product, pricing, selections) {
+    if (selections.customCut != null) {
+      const {shape = 'rectangle', width, depth} = selections.customCut;
+      const blank = tabletopCutOptions(product, pricing, selections.tableLeg)
+        .filter(option => option.width >= width && option.depth >= depth)
+        .sort((a,b) => a.width * a.depth - b.width * b.depth || a.width - b.width)[0];
+      if (![width,depth].every(value => Number.isFinite(value) && value >= .5 && Number.isInteger(value * 2)) ||
+          shape !== 'rectangle' || !blank) {
+        return {amount:null, detail:'Choose half-inch dimensions within the available cut range.'};
+      }
+      const {build} = blank;
+      const top = build.size || build.name;
+      const original = product.tableVariants?.includes(build);
+      const pricedProduct = product.tableVariants && !original
+        ? {...product,tableVariants:[...product.tableVariants,build]} : product;
+      const result = quote(pricedProduct, pricing, {...selections, customCut:undefined, top});
+      const bracket = blank.premium || blank.width !== build.dimensions.width || blank.depth !== build.dimensions.depth
+        ? formatTabletopCut({width:blank.width,depth:blank.depth}) : top;
+      return {...result,amount:Number.isFinite(result.amount) ? result.amount + blank.premium : result.amount,
+        customCut:{width,depth,top,bracket}};
+    }
     if (product.tableVariants) {
       const defaults = product.default;
       const size = selections.top ?? defaults.size;
       const leg = selections.tableLeg ?? defaults.leg;
-      const variant = product.tableVariants.find(build => build.size === size && build.leg === leg);
+      const matching = product.tableVariants.find(build => build.size === size && build.leg === leg);
+      const unassigned = !matching && ['wood','steel'].includes(leg) &&
+        product.tableVariants.find(build => build.size === size && !build.leg);
+      const variant = matching || (unassigned ? {...unassigned,leg,sku:leg === 'steel' ? null : unassigned.sku} : undefined);
       return {amount:adjustAmount(variant?.price, product.priceAdjustment, variant?.sku), variant, detail:variant
         ? ''
         : 'This leg style is unavailable for the selected tabletop.'};
@@ -200,6 +269,6 @@
     amount = adjustAmount(amount, product.priceAdjustment, deep ? variant?.deepSku : variant?.sku);
     return {amount, detail, variant, deep, leather, wood, premium, factoryPending};
   }
-  if (typeof module === 'object') module.exports = {quote,customUpholsteryRate};
-  else root.TXTURPricing = {quote,customUpholsteryRate};
+  if (typeof module === 'object') module.exports = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut};
+  else root.TXTURPricing = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut};
 })(globalThis);

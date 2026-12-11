@@ -709,3 +709,29 @@
   border-radius: .3rem;
   margin: 0 auto .25rem;
 }
+
+.txtur-custom-cut {
+  grid-column:1/-1;
+  margin:0 0 .35rem;
+  padding:.65rem .8rem;
+  border:1px solid var(--brand-line,#d6ded7);
+  border-radius:.55rem;
+}
+.txtur-custom-cut summary {cursor:pointer;font-weight:600}
+.txtur-cut-dimensions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-top:.75rem}
+.txtur-cut-dimensions label {display:grid;gap:.3rem;min-width:0}
+.txtur-cut-dimensions input {
+  min-width:0;
+  width:100%;
+  min-height:2.55rem;
+  box-sizing:border-box;
+  border:1px solid var(--brand-line,#d6ded7);
+  border-radius:.4rem;
+  padding:.4rem .55rem;
+  color:inherit;
+  background:#fff;
+  font:inherit;
+}
+.txtur-cut-bracket,.txtur-cut-help {font-size:.85rem;color:var(--brand-muted,#53615b)}
+.txtur-cut-bracket {margin:.6rem 0 .45rem}
+.txtur-cut-help p {margin:.4rem 0 0}

@@ -203,7 +203,7 @@
       view.hidden = false;
       document.querySelector('[data-catalog]').hidden = true;
       const script = document.createElement('script');
-      script.src = '/configurator/configure.js?v=osmo-swatches';
+      script.src = '/configurator/configure.js?v=custom-cut';
       document.body.append(script);
     } else {
       if (category) breadcrumb.append(tile('All categories', {}));

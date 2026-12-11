@@ -513,8 +513,8 @@ function refreshFinishSpecs(opt,cover,insert,wood,reviewing) {
   const legGlyph=element('span','',{'data-shape':leg,hidden:''});
   app.querySelector('[data-insert-art]').replaceChildren(insertGlyph);
   app.querySelector('[data-leg-art]').replaceChildren(legGlyph,swatchPhoto(`${finish} ${wood}`,woodPhoto(wood,finish)));
-  window.TXTURSpecIllustrations.insert(insertGlyph);
-  window.TXTURSpecIllustrations.leg(legGlyph);
+  window.TXTURSpecIllustrations?.insert(insertGlyph);
+  window.TXTURSpecIllustrations?.leg(legGlyph);
   app.querySelector('[data-insert-caption]').textContent=insertLabel;
   app.querySelector('[data-leg-caption]').textContent=`${leg} · ${wood} · ${finish}` + (wood==='White Oak' && finish!=='Clear Coat'?' · Rendered swatch':'');
   app.querySelector('[data-swatch-art]').replaceChildren(...(swatch?[swatchPhoto(swatch.name,swatch.src)]:[]));

@@ -175,11 +175,10 @@
   if (product.tableVariants) {
     panel.classList.add('txtur-table-controls');
     const sizes = [...new Set(product.tableVariants.map(build => build.size))];
-    const tabletopControl = staffMode ? toggle : add;
-    tabletopControl('top','Tabletop Size',sizes.map(size => [size,size]));
+    add('top','Tabletop Size',sizes.map(size => [size,size]));
     const requestedTop = tableTransfer?.get('tabletop');
     fields.top.value = sizes.includes(requestedTop) ? requestedTop : start.size;
-    if (!staffMode) fields.top.closest('label').classList.add('txtur-table-size-field');
+    fields.top.closest('label').classList.add('txtur-table-size-field');
     if (product.tableVariants.some(build => build.leg)) {
       toggle('tableLeg','Leg Style',[['steel','Matte Black Steel'],['wood','Wood']]);
       const legGroup = controls.lastElementChild;
@@ -240,8 +239,7 @@
     updateWoodLinks();
   }
   if (product.tableSizes) {
-    const tabletopControl = staffMode ? toggle : add;
-    tabletopControl('top','Tabletop',product.tableSizes.map(({name}) => [name,name]));
+    add('top','Tabletop',product.tableSizes.map(({name}) => [name,name]));
   }
   if (lvlTable) {
     toggle('finish','Finish',[['clear','Osmo Clear'],['white','Osmo White']]);
@@ -272,6 +270,39 @@
     return group;
   }
   const woodFinishFile = (species,finish) => `${finish} ${species === 'German Beech' ? 'Beech' : species}.JPG`;
+  let customCutControls;
+  if (fields.top && window.TXTURPricing.tabletopCutOptions(product, pricing).length) {
+    const section = document.createElement('details');
+    section.className = 'txtur-custom-cut';
+    section.innerHTML = `<summary>Custom Cut</summary>
+      <div class="txtur-cut-dimensions">
+        <label><span>Length (inches)</span><input name="cut-length" type="number" min=".5" step=".5"></label>
+        <label>Width (inches)<input name="cut-width" type="number" min=".5" step=".5"></label>
+      </div>
+      <p class="txtur-cut-bracket" aria-live="polite"></p>
+      <details class="txtur-cut-help"><summary>How is this priced?</summary>
+        <p>Your price stays in the smallest size bracket that fits your cut. Finished dimensions are recorded with your order.</p>
+      </details>`;
+    const [length, width] = section.querySelectorAll('input');
+    const bracket = section.querySelector('.txtur-cut-bracket');
+    customCutControls = {section,length,width,bracket};
+    fields.top.closest('label').after(section);
+    fields.top.addEventListener('change', () => {
+      section.open = false;
+      length.value = width.value = '';
+      refresh();
+    });
+    section.addEventListener('toggle', () => {
+      if (section.open && !length.value && !width.value) {
+        const blanks = window.TXTURPricing.tabletopCutOptions(product, pricing, fields.tableLeg?.value);
+        const standard = blanks.find(({build}) => (build.size || build.name) === fields.top.value) || blanks[0];
+        length.value = standard?.width ?? '';
+        width.value = standard?.depth ?? '';
+      }
+      refresh();
+    });
+    section.addEventListener('input', refresh);
+  }
   if (!staffMode && product.tableVariants && ['German Beech','White Oak'].includes(tabletopMaterial)) {
     add('tableVarnish','Tabletop Varnish',woodFinishes.map(finish => [finish,finish]));
     const field = fields.tableVarnish;
@@ -811,8 +842,21 @@
       selections.material = window.TXTURPricing.customUpholsteryRate(customUpholstery,pricing).unit === 'sq ft'
         ? 'leather' : 'crypton';
     }
-    const {amount, detail, variant, deep, leather, wood, premium, factoryPending} =
+    if (customCutControls) {
+      const {section,length,width} = customCutControls;
+      const blanks = window.TXTURPricing.tabletopCutOptions(product,pricing,selections.tableLeg);
+      length.max = Math.max(0,...blanks.map(blank => blank.width));
+      width.max = Math.max(0,...blanks.map(blank => blank.depth));
+      if (section.open) selections.customCut = {
+        width:length.valueAsNumber,depth:width.valueAsNumber,
+      };
+    }
+    const {amount, detail, variant, deep, leather, wood, premium, factoryPending, customCut} =
       window.TXTURPricing.quote(product, pricing, selections);
+    if (customCutControls?.section.open) {
+      customCutControls.bracket.textContent = customCut ? 'Price bracket · ' + customCut.bracket : detail;
+    }
+    if (customCut) selections.top = customCut.top;
     if (gallery?.dataset.referenceOrientation && selections.orientation) {
       const mirror = selections.orientation !== gallery.dataset.referenceOrientation;
       gallery.classList.toggle('txtur-reference-mirrored', mirror);
@@ -876,7 +920,10 @@
     const selectedTableSize = product.tableSizes?.find(option => option.name === selections.top)
       ?? product.tableSizes?.[0];
     const displayBuild = selectedTableSize ?? variant;
-    updateDimensions(displayBuild,deep);
+    const finishedBuild = customCut && displayBuild ? {...displayBuild,dimensions:{
+      ...displayBuild.dimensions,width:customCut.width,depth:customCut.depth,
+    }} : displayBuild;
+    updateDimensions(finishedBuild,deep);
     specs.replaceChildren();
     for (const [key, label] of Object.entries({...variantFields, top:'Tabletop', tableLeg:'Leg Style', tableVarnish:'Tabletop Varnish', finish:'Finish', kickplate:'Kickplate', belt:'Belt color', material:'Upholstery'})) {
       if (sectionalPlan && (key === 'layout' || key === 'orientation')) continue;
@@ -915,7 +962,7 @@
     printBuild = {
       title: product.title,
       price: price.textContent || 'Pricing pending',
-      dimensions: deep ? variant?.deepDimensions : displayBuild?.dimensions,
+      dimensions: deep ? variant?.deepDimensions : finishedBuild?.dimensions,
       dimensionsText: dimensionsLine?.textContent.replace(/^Dimensions\s*[—–-]?\s*/, ''),
       swatch: chosen && [chosen.caption.textContent, chosen.image],
       rows: [
@@ -934,7 +981,8 @@
           : selections.carrollSwatch
             ? {name:'Upholstery',selected:'Carroll Leather',detail:chosen?.caption.textContent}
             : printRow('Upholstery', 'material', null, chosen?.caption.textContent),
-        printRow('Tabletop', 'top'),
+        customCut ? {name:'Tabletop', selected:customCut.top} : printRow('Tabletop', 'top'),
+        customCut && {name:'Custom cut', selected:window.TXTURPricing.formatTabletopCut(customCut)},
         tabletopMaterial && {name:'Tabletop material', selected:tabletopMaterial},
         (product.tableVariants || product.tableSizes) && displayBuild?.dimensions?.height &&
           {name:'Finished height', selected:`${displayBuild.dimensions.height}″`},
@@ -1270,8 +1318,6 @@
         restore('top',options.top);
         if (product.tableVariants) {
           fields.top?.dispatchEvent?.(new Event('change'));
-          const tabletop = controls.querySelector('input[name="txtur-top"]:checked');
-          tabletop?.dispatchEvent(new Event('change',{bubbles:true}));
         }
       }
       const swatchKeys = ['fabricSwatch','leatherSwatch','burchSwatch','carrollSwatch'];
