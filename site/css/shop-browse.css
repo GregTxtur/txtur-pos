@@ -219,3 +219,9 @@
   .shop-spotlight img {aspect-ratio:1}
   .shop-spotlight a {font-size:.82rem}
 }
+
+/* The wide studio originals have more surrounding space than the browse renders. */
+.table-card-preview { display:block; overflow:hidden; background:#fff; }
+.table-card-preview img { display:block; }
+.table-card-preview--wide img { transform:scale(1.9); }
+.table-card-preview--side img { transform:scale(1.55); }

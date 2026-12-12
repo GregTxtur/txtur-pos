@@ -824,3 +824,14 @@ a { color: inherit; }
 .staff-introduction [data-email] {background:#3d4643;color:#fff;text-decoration:none}
 .staff-introduction [data-message] {white-space:pre-wrap;overflow-wrap:anywhere}
 .staff-introduction [hidden] {display:none!important}
+
+.staff-table-preview {
+  width:min(100%,10rem);
+  height:7.5rem;
+  margin-inline:auto;
+  overflow:hidden;
+  background:#fff;
+}
+.staff-table-preview img { display:block; }
+.staff-table-preview--wide img { transform:scale(1.9); }
+.staff-table-preview--side img { transform:scale(1.55); }

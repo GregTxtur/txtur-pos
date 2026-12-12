@@ -26,7 +26,16 @@
       image.src = photo;
       image.alt = '';
       image.loading = 'lazy';
-      card.append(image);
+      const productPath = values.product || '';
+      const framing = /^\/collections\/custom-(?:beech|lvl|white-oak)-(coffee-table|side-table|desk)\/$/.exec(productPath);
+      if (framing) {
+        const frame = document.createElement('div');
+        frame.className = 'staff-table-preview staff-table-preview--' + (framing[1] === 'side-table' ? 'side' : 'wide');
+        frame.append(image);
+        card.append(frame);
+      } else {
+        card.append(image);
+      }
     }
     if (photoUnavailable) card.append(unavailablePhoto());
     const title = document.createElement('strong');
