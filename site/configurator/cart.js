@@ -1142,7 +1142,9 @@ if (typeof document !== 'undefined') (() => {
     dashboard.className = 'staff-quote-dashboard';
     dashboard.setAttribute('aria-label','Staff and saved quotes');
     dashboard.append(tools,quoteStatus);
-    document.querySelector('.staff-tools').before(dashboard);
+    const registerContext = document.querySelector('.staff-register-context');
+    if (registerContext) registerContext.append(dashboard);
+    else document.querySelector('.staff-tools').before(dashboard);
     saveDraftButton = document.createElement('button');
     saveDraftButton.type = 'button';
     saveDraftButton.className = 'txtur-add-cart';

@@ -7,10 +7,10 @@
 <title>Sales Register | TXTUR</title>
 <link rel="stylesheet" href="/configurator/configure.css">
 <link rel="stylesheet" href="/configurator/cart.css">
-<link rel="stylesheet" href="/configurator/staff.css?v=introduction">
+<link rel="stylesheet" href="/configurator/staff.css?v=review-sale-primary">
 <script src="/configurator/pricing.js" defer></script>
 <script src="/configurator/quote-visuals.js?v=custom-drawings" defer></script>
-<script src="/configurator/cart.js?v=cart-table-preview" defer></script>
+<script src="/configurator/cart.js?v=review-sale-primary" defer></script>
 <script src="/configurator/staff-introduction.js?v=2" defer data-load-catalog></script>
 <script src="/configurator/swatch-picker.js" defer></script>
 <script src="/configurator/product-layout.js?v=cart-table-preview" defer></script>
@@ -18,20 +18,26 @@
 <link rel="stylesheet" href="/configurator/product-layout.css">
 <link rel="stylesheet" href="/configurator/sectional.css?v=toggle-alignment">
 <script type="module" src="/configurator/sectional.mjs?v=swatch-selection"></script>
+<script type="module" src="/configurator/showroom-qr/scan-tag.mjs"></script>
 </head>
 <body data-staff-hosted data-staff-register data-staff-study data-preview-only>
 <header class="header-row staff-header"><a href="/configurator/staff-study.html">TXTUR <span>Sales Register</span></a></header>
 <main class="staff-main">
-  <p class="staff-preview-note">Staff Sales Register</p>
+  <div class="staff-register-top">
+    <div class="staff-register-context">
+      <p class="staff-preview-note">Staff Sales Register</p>
+    </div>
+    <button type="button" class="staff-review-primary" data-staff-review>Review sale</button>
+  </div>
   <nav class="staff-tools" aria-label="Sale tools">
     <div data-customer-tile></div>
     <div data-introduction-tile><button type="button" data-introduction aria-haspopup="dialog" disabled>Introduction</button></div>
     <a href="/configurator/staff-study.html">Browse products</a>
+    <button type="button" data-scan-showroom-tag aria-haspopup="dialog">Scan Tag</button>
     <a href="/configurator/staff-study.html?sofaSystem=1" data-sofa-system>Sofa System</a>
     <a href="/configurator/staff-sectionals.html">Build a sectional</a>
     <a href="/configurator/staff-console.html">Build a console</a>
     <button type="button" data-staff-custom>Add custom item</button>
-    <button type="button" data-staff-review>Review sale</button>
   </nav>
   <section class="sectional" data-sectionals>
   <header class="sectional-heading">
