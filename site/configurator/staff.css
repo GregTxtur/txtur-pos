@@ -1,7 +1,7 @@
 :root { font-family: system-ui,sans-serif; color: #223129; background: #f6f7f2; }
 body { margin: 0; }
 a { color: inherit; }
-.staff-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem clamp(1rem,4vw,3rem); background: #294438; color: white; }
+.staff-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem clamp(1rem,4vw,3rem); background: #3f4643; color: white; }
 .staff-header a { font-weight: 750; text-decoration: none; }
 .staff-header span { font-weight: 500; margin-left: .55rem; }
 .staff-main { max-width: 76rem; padding: clamp(1rem,4vw,3rem); margin: auto; }
@@ -12,7 +12,7 @@ a { color: inherit; }
 [data-breadcrumb] { display: flex; gap: .75rem; margin-bottom: 1rem; }
 .staff-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(13rem,100%),1fr)); gap: .75rem; }
 .staff-grid a { display: grid; align-content: start; gap: .4rem; text-decoration: none; border: 1px solid #c4cfc1; border-radius: .65rem; padding: .8rem; background: #fff; }
-.staff-grid a:hover { border-color: #294438; }
+.staff-grid a:hover { border-color: #3f4643; }
 .staff-grid img { width: 100%; height: 7.5rem; object-fit: contain; }
 .staff-grid span { font-size: .87rem; }
 .staff-build { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: clamp(1rem,3vw,2rem); }
@@ -864,9 +864,9 @@ a { color: inherit; }
   justify-self:end;
   min-height:2.75rem;
   padding:.55rem 1rem;
-  border:1px solid #294438;
+  border:1px solid #3f4643;
   border-radius:999px;
-  background:#294438;
+  background:#3f4643;
   color:white;
   font:650 .9rem/1.25 system-ui,sans-serif;
   cursor:pointer;

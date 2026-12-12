@@ -1,0 +1,129 @@
+@media screen {
+  html:has(body[data-staff-register]) { background: #f3f2ec; }
+  body[data-staff-register] {
+    --staff-ink: #19241f;
+    --staff-muted: #4e5e54;
+    --staff-mist: #e2eae1;
+    --staff-sage: #809d8d;
+    --staff-rule: #ccd5cc;
+    --register-primary: #3f4643;
+    --register-focus: #174e9c;
+    --register-paper: #f3f2ec;
+    color: var(--staff-ink);
+    background: var(--register-paper);
+    font-family: "Open Sans", system-ui, sans-serif;
+  }
+  [data-staff-register] .staff-header {
+    background: #fff;
+    color: var(--staff-ink);
+    border-bottom: 1px solid var(--staff-rule);
+    padding-block: .75rem;
+  }
+  [data-staff-register] .staff-main {
+    max-width: 91rem;
+    padding: clamp(.75rem, 2.2vw, 2rem) clamp(1rem, 3.2vw, 2.75rem);
+  }
+  [data-staff-register] .staff-register-top {
+    align-items: center;
+    margin-bottom: .75rem;
+  }
+  [data-staff-register] .staff-register-context .staff-preview-note:last-child { margin: 0; }
+  [data-staff-register] .staff-review-primary {
+    align-self: center;
+    min-height: 44px;
+    padding: .55rem 1rem;
+    color: #fff;
+    border-color: var(--register-primary);
+    background: var(--register-primary);
+    border-radius: 8px;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-staff-register] .staff-review-primary:hover { background: #303633; }
+  [data-staff-register] .staff-tools {
+    background: white;
+    border: 1px solid var(--staff-rule);
+    border-radius: 8px;
+    padding: .5rem;
+    gap: .45rem;
+    margin-bottom: 1rem;
+  }
+  [data-staff-register] .staff-tools :is(a,button) {
+    min-height: 44px;
+    border: 1px solid var(--staff-rule);
+    border-radius: 7px;
+    font: 650 .83rem/1.25 "Open Sans",system-ui,sans-serif;
+    padding: .48rem .68rem;
+  }
+  [data-staff-register] .staff-tools [aria-current=page] {
+    color: var(--register-primary);
+    background: var(--staff-mist);
+    border-color: #9eb3a4;
+  }
+  [data-staff-register] :is(.staff-main,.txtur-cart,.txtur-tag-scanner,.staff-introduction)
+    :is(button,a,input,select,textarea):focus-visible {
+    outline: 2px solid var(--register-focus);
+    outline-offset: 2px;
+  }
+  [data-staff-register] .staff-grid { gap: .6rem; }
+  [data-staff-register] .staff-grid a {
+    border-color: var(--staff-rule);
+    border-radius: 8px;
+    padding: .75rem;
+  }
+  [data-staff-register] .staff-search input { min-height: 44px; border-color: #a8b7ab; }
+  [data-staff-register] [data-product] h1,
+  [data-staff-register] [data-catalog] h1 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  [data-staff-register] .staff-build > .gallery {
+    background: #fff;
+    padding: clamp(.5rem, 1.3vw, 1rem);
+    border: 1px solid var(--staff-rule);
+    border-radius: 8px;
+    min-width: 0;
+  }
+  [data-staff-register] .staff-build .txtur-config { min-width: 0; border-color: var(--staff-rule); }
+  [data-staff-register] :is(.txtur-price,[data-price],.staff-sale-totals) { font-variant-numeric: tabular-nums; }
+  [data-staff-register] .staff-build .txtur-price {
+    color: var(--register-primary);
+    font-weight: 750;
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  }
+  [data-staff-register] .staff-build .txtur-segment label:has(:checked) {
+    background: var(--staff-mist);
+    border-color: #8aa696;
+  }
+  [data-staff-register] .staff-build .txtur-wood-segment label:has(:checked) { background: transparent; }
+  [data-staff-register] :is(.sectional-note[data-estimate-note],.staff-build .txtur-note):not(:empty):not([hidden]) {
+    color: #594627;
+    background: #fbf5e8;
+    border: 1px solid #ecdfc5;
+    border-radius: 7px;
+    padding: .55rem .7rem;
+  }
+  [data-staff-register] .staff-build .txtur-sample:not([hidden]) {
+    border-color: #9eb3a4;
+    background: var(--staff-mist);
+    border-radius: 7px;
+  }
+  [data-staff-register] :is(.staff-main,.txtur-cart:not(.txtur-print-quote),.txtur-tag-scanner)
+    .txtur-add-cart { border-radius: 7px; }
+  [data-staff-register] :is(.staff-main,.txtur-cart:not(.txtur-print-quote))
+    .txtur-add-cart:not(:disabled) {
+    background: var(--register-primary);
+    border-color: var(--register-primary);
+    color: #fff;
+  }
+  [data-staff-register] .txtur-cart:not(.txtur-print-quote) {
+    border-radius: 8px;
+    border-color: var(--staff-rule);
+  }
+  [data-staff-register] .staff-sale-totals {
+    background: var(--staff-mist);
+    border-color: var(--staff-rule);
+    border-radius: 8px;
+  }
+}
+@media screen and (max-width: 620px) {
+  [data-staff-register] .staff-tools :is(a,button) { width: 100%; justify-content: center; text-align: center; }
+  [data-staff-register] .staff-review-primary { max-width: min(55vw, 16rem); }
+}

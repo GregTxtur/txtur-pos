@@ -91,7 +91,7 @@ body:has(.sectional) {
 .sectional-help {position:relative;border:0!important;padding:0!important}
 .sectional-help summary {display:grid;place-items:center;list-style:none;border:1px solid var(--brand-sage,#7d9c90);border-radius:50%;width:1.15rem;height:1.15rem;font-size:.73rem;font-weight:650}
 .sectional-help summary::-webkit-details-marker {display:none}
-.sectional-help p {position:absolute;right:0;z-index:2;margin:.4rem 0 0;width:min(17rem,74vw);padding:.7rem;border:1px solid var(--brand-line,#d6ded7);border-radius:.55rem;background:var(--brand-paper,#fbf8f3);box-shadow:0 4px 14px #29443819;font-size:.82rem;line-height:1.4}
+.sectional-help p {position:absolute;right:0;z-index:2;margin:.4rem 0 0;width:min(17rem,74vw);padding:.7rem;border:1px solid var(--brand-line,#d6ded7);border-radius:.55rem;background:var(--brand-paper,#fbf8f3);box-shadow:0 4px 14px #3f464319;font-size:.82rem;line-height:1.4}
 .sectional-drawing .dimension-line {fill:none;stroke:var(--brand-muted,#53615b);stroke-width:1;vector-effect:non-scaling-stroke}
 .sectional-drawing .dimension-text {fill:var(--brand-charcoal,#3d4643);font-size:var(--dimension-font);font-weight:650;font-variant-numeric:tabular-nums}
 .sectional-fit .sectional-three-fields {grid-template-columns:repeat(3,minmax(0,1fr))}
