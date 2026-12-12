@@ -128,12 +128,14 @@
     const betaJson = url => fetch(url).then(response => response.ok ? response.json() : {}).catch(() => ({}));
     const [artwork, matrix] = await Promise.all([
       betaJson('/configurator/phase-one-artwork.json'),
-      betaJson('/configurator/matrix.json'),
+      betaJson('/configurator/matrix.json?v=steel-defaults'),
     ]);
     const byRoute = new Map();
     for (const [config, entry] of Object.entries(artwork)) {
       const sku = matrix.products?.[config]?.default?.sku || 'fixed-route';
-      const image = entry.bySku[sku];
+      const defaults = matrix.products?.[config]?.default;
+      const tableImage = entry.byTable?.[defaults?.size + '|' + defaults?.leg];
+      const image = tableImage || entry.bySku[sku];
       const photo = image?.posPrimary || image?.primary;
       if (photo) for (const route of entry.routes) byRoute.set(route, photo);
     }
@@ -204,7 +206,7 @@
       view.hidden = false;
       document.querySelector('[data-catalog]').hidden = true;
       const script = document.createElement('script');
-      script.src = '/configurator/configure.js?v=custom-cut';
+      script.src = '/configurator/configure.js?v=steel-defaults';
       document.body.append(script);
     } else {
       if (category) breadcrumb.append(tile('All categories', {}));

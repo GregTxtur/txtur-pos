@@ -89,7 +89,7 @@ if (typeof document !== 'undefined') (() => {
   let showCustomerForm;
   let discountsButton;
   let clearCartButton;
-  let refreshCustomerLabel;
+  let refreshCustomerLabel, scheduleCartSync;
   let localStaffSession = sessionStorage.getItem('txtur-quote-staff') || '';
   let localQuote;
   try { localQuote = JSON.parse(sessionStorage.getItem('txtur-active-quote')); } catch {}
@@ -158,6 +158,7 @@ if (typeof document !== 'undefined') (() => {
     addressForm.reset();
     resetDelivery();
     refreshCustomerLabel?.();
+    scheduleCartSync?.();
   }
   if (staff) {
     const customerPanel = document.createElement('section');
@@ -238,6 +239,7 @@ if (typeof document !== 'undefined') (() => {
       customerButton.setAttribute('aria-expanded', 'false');
       customerButton.focus();
       render();
+      scheduleCartSync?.();
     });
     if (connectedStudy && !lanDemo) {
       const customerSearch = document.createElement('dialog');
@@ -361,6 +363,7 @@ if (typeof document !== 'undefined') (() => {
         const {shopifyId, ...details} = customer || {};
         customer = {...details,email};
         sessionStorage.setItem(customerKey,JSON.stringify(customer));
+        scheduleCartSync?.();
       }
       render();
     });
@@ -1066,6 +1069,7 @@ if (typeof document !== 'undefined') (() => {
     sessionStorage.removeItem(attemptKey);
     sessionStorage.removeItem(draftKey);
     render();
+    scheduleCartSync?.();
   }
   function open() { if (!dialog.open) dialog.showModal(); }
   const customTrigger = document.querySelector('[data-staff-custom]');
@@ -1225,6 +1229,66 @@ if (typeof document !== 'undefined') (() => {
       } catch (error) { discountForm.querySelector('[role=status]').textContent = error.message; }
     });
     const paymentKey = 'txtur-register-payment';
+    const ownerKey = 'txtur-register-cart-owner';
+    const versionKey = 'txtur-register-cart-version';
+    let workVersion=null, cartReady=false, syncTimer;
+    let pendingSync=Promise.resolve();
+    function workspace() {
+      return {cart:quoteCart(),quoteNumber:localQuote?.number,quoteRevision:localQuote?.revision,
+        addressInput:Object.fromEntries(new FormData(addressForm))};
+    }
+    function pushWorkspace(work) {
+      clearTimeout(syncTimer);
+      const session=localStaffSession;
+      const snapshot=JSON.parse(JSON.stringify(work));
+      const operation=pendingSync.then(async()=>{
+        if(!cartReady||session!==localStaffSession)throw Error('Sign in before saving your cart.');
+        const result=await post({posLookup:'quoteWorkSet',session,version:workVersion,work:snapshot});
+        workVersion=result.version;
+        sessionStorage.setItem(versionKey,workVersion);
+      });
+      pendingSync=operation.catch(()=>{});
+      return operation;
+    }
+    function activeWorkspace(){return lines.length||customer ? workspace() : null;}
+    scheduleCartSync=()=>{
+      if(!cartReady||!localStaff)return;
+      clearTimeout(syncTimer);
+      syncTimer=setTimeout(()=>pushWorkspace(activeWorkspace()).catch(error=>{status.textContent=error.message;}),350);
+    };
+    dialog.addEventListener('change',()=>scheduleCartSync());
+    async function secureRegisterCart() {
+      cartReady=false;
+      const previous=localStorage.getItem(ownerKey);
+      if(previous&&previous!==localStaff.id){
+        if(lines.length||customer)localStorage.setItem(ownerKey+'-recovery-'+previous,JSON.stringify(workspace()));
+        resetCart(true);
+        sessionStorage.removeItem(versionKey);
+      }
+      const {work,version}=await post({posLookup:'quoteWorkCurrent',session:localStaffSession});
+      const localVersion=sessionStorage.getItem(versionKey);
+      const recoveryKey=ownerKey+'-recovery-'+localStaff.id;
+      const recovery=JSON.parse(localStorage.getItem(recoveryKey)||'null');
+      const held=work||(!version&&!lines.length&&!customer ? recovery : null);
+      if(!held&&version&&localVersion!==version&&(lines.length||customer)){
+        resetCart(true);
+      }
+      if(held&&(!lines.length&&!customer||localVersion!==version)){
+        if(lines.length||customer)localStorage.setItem(recoveryKey,JSON.stringify(workspace()));
+        const reference=held.quoteNumber ? {number:held.quoteNumber,revision:held.quoteRevision,
+          cart:{sellingLocation:held.cart.sellingLocation}} : null;
+        restoreCart(held.cart,reference,held.addressInput);
+      }
+      workVersion=version;
+      if(version)sessionStorage.setItem(versionKey,version);
+      else sessionStorage.removeItem(versionKey);
+      localStorage.setItem(ownerKey,localStaff.id);
+      cartReady=true;
+      if(held===recovery&&recovery){
+        await pushWorkspace(activeWorkspace());
+        localStorage.removeItem(recoveryKey);
+      }
+    }
     function quoteCart() {
       return {customer,fulfillment:mode(),lines,discounts,sellingLocation:sellingLocation.value,
         ...(mode() === 'delivery' && {address:quote?.address,deliveryFee:quote?.fee,
@@ -1343,6 +1407,7 @@ if (typeof document !== 'undefined') (() => {
         login.querySelector('h2').textContent = setup ? 'Create register administrator' : 'Sales register';
         login.querySelector('button').textContent = setup ? 'Create administrator' : 'Sign in';
         if (localStaff) {
+          await secureRegisterCart();
           gate.close();
           unlockShowroom();
         } else {
@@ -1365,6 +1430,7 @@ if (typeof document !== 'undefined') (() => {
         localStaff = result.staff;
         localStaffSession = result.session;
         sessionStorage.setItem('txtur-quote-staff',localStaffSession);
+        await secureRegisterCart();
         login.reset();
         login.querySelector('[role=status]').textContent = '';
         gate.close();
@@ -1436,65 +1502,77 @@ if (typeof document !== 'undefined') (() => {
       } catch (error) { staffStatus.textContent = error.message; }
     });
     function switchStaff() {
+      cartReady=false;
+      clearTimeout(syncTimer);
+      sessionStorage.removeItem(versionKey);
       localStaffSession = '';
       window.TXTURStaffAuthenticated = false;
       localStaff = null;
       sessionStorage.removeItem('txtur-quote-staff');
+      sessionStorage.removeItem(paymentKey);
       loadStaff();
     }
-    tools.querySelector('[data-switch]').addEventListener('click', () => {
-      if (lines.length || customer) openClearCart(true);
-      else switchStaff();
+    tools.querySelector('[data-switch]').addEventListener('click',async event=>{
+      if(!cartReady||busy)return;
+      const button=event.currentTarget;
+      button.disabled=true;
+      try {
+        await pushWorkspace(activeWorkspace());
+        cartReady=false;
+        resetCart(true);
+        switchStaff();
+      }catch(error){quoteStatus.textContent=error.message;}
+      finally{button.disabled=false;}
     });
     loadStaff();
     clearCartButton = tools.querySelector('[data-clear-cart]');
     const clearCart = document.createElement('dialog');
     clearCart.className = 'txtur-cart';
     clearCart.setAttribute('aria-labelledby','staff-clear-title');
-    clearCart.innerHTML = '<h2 id="staff-clear-title">Clear cart?</h2><p data-clear-description></p><div class="staff-location-options"><button type="button" data-save-clear>Save draft and clear</button><button type="button" data-discard>Discard cart</button><button type="button" data-discard-all>Discard cart and customer</button><button type="button" data-cancel>Cancel</button></div><p role="status"></p>';
+    clearCart.innerHTML = '<h2 id="staff-clear-title">Clear cart?</h2><p>Discard the items, or clear both the items and customer.</p><div class="staff-location-options"><button type="button" data-save-clear>Save draft and clear</button><button type="button" data-discard>Discard cart</button><button type="button" data-discard-all>Discard cart and customer</button><button type="button" data-cancel>Cancel</button></div><p role="status"></p>';
     document.body.append(clearCart);
-    let switching = false;
-    function openClearCart(forSwitch = false) {
-      switching = forSwitch;
-      clearCart.querySelector('h2').textContent = switching ? 'Switch staff?' : 'Clear cart?';
-      clearCart.querySelector('[data-clear-description]').textContent = switching
-        ? 'Save the current sale or clear it and remove the customer before switching staff.'
-        : 'Discard the items, or clear both the items and customer.';
-      clearCart.querySelector('[role=status]').textContent = '';
-      clearCart.querySelector('[data-save-clear]').disabled = Boolean(quoteRequirement) || !localStaff;
-      clearCart.querySelector('[data-discard]').hidden = switching || !lines.length;
-      clearCart.querySelector('[data-discard-all]').hidden = !switching && !customer;
-      clearCart.querySelector('[data-discard-all]').textContent = lines.length ? 'Discard cart and customer' : 'Remove customer';
+    let clearing=false;
+    clearCart.addEventListener('cancel',event=>{if(clearing)event.preventDefault();});
+    clearCartButton.addEventListener('click',()=>{
+      clearCart.querySelector('[role=status]').textContent='';
+      clearCart.querySelector('[data-save-clear]').disabled=Boolean(quoteRequirement)||!localStaff;
+      clearCart.querySelector('[data-discard]').hidden=!lines.length;
+      clearCart.querySelector('[data-discard-all]').hidden=!customer;
       clearCart.showModal();
-    }
-    clearCartButton.addEventListener('click', () => openClearCart());
+    });
     function resetCart(removeCustomer) {
-      lines = [];
-      discounts = {};
-      if (removeCustomer) {
+      lines=[];discounts={};
+      if(removeCustomer){
         clearCustomer();
-        fulfillment.querySelector('[value=pickup]').checked = true;
+        fulfillment.querySelector('[value=pickup]').checked=true;
       }
       setLocalQuote(null);
       resetDelivery();
       save();
-      paintStaff();
       clearCart.close();
-      if (switching) switchStaff();
     }
-    clearCart.querySelector('[data-discard]').addEventListener('click', () => resetCart(false));
-    clearCart.querySelector('[data-discard-all]').addEventListener('click', () => resetCart(true));
-    clearCart.querySelector('[data-cancel]').addEventListener('click', () => clearCart.close());
-    clearCart.querySelector('[data-save-clear]').addEventListener('click', async event => {
-      const buttons = [...clearCart.querySelectorAll('button')];
-      for (const button of buttons) button.disabled = true;
-      try {
-        const {number} = await persistQuote();
-        resetCart(true);
-        quoteStatus.textContent = 'Saved in TXTUR · ' + number;
-      } catch (error) { clearCart.querySelector('[role=status]').textContent = error.message; }
-      finally { for (const button of buttons) button.disabled = false; }
-    });
+    async function clearWorkspace(removeCustomer,saveDraft=false){
+      if(clearing||busy)return;
+      clearing=true;
+      const buttons=[...clearCart.querySelectorAll('button')];
+      buttons.forEach(button=>button.disabled=true);
+      try{
+        const draft=saveDraft?await persistQuote():null;
+        const remaining=!removeCustomer&&customer ? {cart:{customer,fulfillment:mode(),
+          sellingLocation:sellingLocation.value,lines:[],discounts:{}},
+          addressInput:Object.fromEntries(new FormData(addressForm))} : null;
+        await pushWorkspace(remaining);
+        cartReady=false;
+        resetCart(removeCustomer);
+        cartReady=true;
+        if(draft)quoteStatus.textContent='Saved in TXTUR · '+draft.number;
+      }catch(error){clearCart.querySelector('[role=status]').textContent=error.message;}
+      finally{clearing=false;buttons.forEach(button=>button.disabled=false);}
+    }
+    clearCart.querySelector('[data-discard]').onclick=()=>clearWorkspace(false);
+    clearCart.querySelector('[data-discard-all]').onclick=()=>clearWorkspace(true);
+    clearCart.querySelector('[data-cancel]').onclick=()=>clearCart.close();
+    clearCart.querySelector('[data-save-clear]').onclick=()=>clearWorkspace(true,true);
     const searchForm = resume.querySelector('form');
     const searchInput = searchForm.elements.search;
     const results = resume.querySelector('ul');
@@ -1502,9 +1580,7 @@ if (typeof document !== 'undefined') (() => {
     const savedDate = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
     let searchVersion = 0;
     let searchTimer;
-    function reopenQuote(record) {
-      if ((lines.length || customer) && !confirm('Replace the current sale with this saved quote?')) return;
-      const saved = record.cart;
+    function restoreCart(saved,reference,addressInput) {
       lines = saved.lines;
       discounts = saved.discounts || {};
       customer = saved.customer;
@@ -1522,9 +1598,19 @@ if (typeof document !== 'undefined') (() => {
         }
         quote = {address:saved.address,fee:saved.deliveryFee,manual:saved.manualDelivery === true,automaticFee:saved.automaticDeliveryFee};
       }
-      setLocalQuote(record);
-      resume.close();
+      if(addressInput && saved.fulfillment==='delivery'){
+        for(const [name,value] of Object.entries(addressInput)){
+          const field=addressForm.elements.namedItem(name);
+          if(field)field.value=value;
+        }
+      }
+      setLocalQuote(reference);
       save();
+    }
+    function reopenQuote(record) {
+      if ((lines.length || customer) && !confirm('Replace the current sale with this saved quote?')) return;
+      restoreCart(record.cart,record);
+      resume.close();
       quoteStatus.textContent = `Opened ${record.number.slice(0,11)}.`;
       open();
     }
@@ -1557,6 +1643,17 @@ if (typeof document !== 'undefined') (() => {
           choice.append(copy,amount);
           choice.addEventListener('click',()=>reopenQuote(record));
           row.append(choice);
+          if(record.activity?.length){
+            const details=document.createElement('details'),summary=document.createElement('summary'),events=document.createElement('ul');
+            summary.textContent='Staff activity';
+            for(const event of record.activity){
+              const entry=document.createElement('li');
+              entry.textContent=[event.action,event.staff?.name||'Online checkout',
+                event.at && savedDate.format(new Date(event.at)),event.order].filter(Boolean).join(' · ');
+              events.append(entry);
+            }
+            details.append(summary,events);row.append(details);
+          }
           results.append(row);
         }
       } catch (error) {

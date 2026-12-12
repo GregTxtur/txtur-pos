@@ -2,7 +2,7 @@
   const panel = document.querySelector('[data-config]');
   if (!panel) return;
   async function loadPricing() {
-    const response = await fetch('/configurator/matrix.json?v=coffee-48');
+    const response = await fetch('/configurator/matrix.json?v=steel-defaults');
     if (!response.ok) throw new Error('Pricing data unavailable');
     return response.json();
   }
@@ -25,7 +25,7 @@
   if (!catalogProduct || catalogProduct.shopHidden || panel.closest('[data-txtur-unavailable]')) return;
   const staffMode = document.body.hasAttribute('data-staff-register');
   let product = catalogProduct;
-  if (!staffMode && catalogProduct.tableVariants) {
+  if (catalogProduct.tableVariants && (!staffMode || catalogProduct.default.leg === 'steel')) {
     const existing = catalogProduct.tableVariants.map(build => ({...build, leg:build.leg || 'wood'}));
     const alternatives = [...new Set(existing.map(build => build.size))].flatMap(size => {
       const builds = existing.filter(build => build.size === size);
@@ -41,7 +41,7 @@
     ['lvl','Beech LVL'],
     ['white-oak','White Oak'],
   ];
-  const tableFamily = !staffMode && panel.dataset.config.match(
+  const tableFamily = panel.dataset.config.match(
     /^custom-(?:beech|lvl|white-oak)-(dining-table|coffee-table|side-table|desk)$/);
   const tableTransfer = tableFamily ? new URLSearchParams(location.search) : null;
 
@@ -208,36 +208,6 @@
     material.textContent = 'Tabletop · ' + tabletopMaterial;
     controls.before(material);
   }
-  if (tableFamily) {
-    const nav = document.createElement('nav');
-    nav.className = 'txtur-arm-switch txtur-table-wood-switch';
-    nav.setAttribute('aria-label','Tabletop wood');
-    const title = document.createElement('h2');
-    title.textContent = 'Tabletop Wood';
-    const links = document.createElement('div');
-    function updateWoodLinks() {
-      for (const link of links.children) {
-        const url = new URL(link.dataset.path,location.origin);
-        if (!link.hasAttribute('aria-current')) {
-          url.searchParams.set('tabletop',fields.top.value);
-          if (fields.tableLeg) url.searchParams.set('tableLeg',fields.tableLeg.value);
-        }
-        link.href = url.pathname + url.search;
-      }
-    }
-    for (const [wood, label] of tableMaterials) {
-      const key = 'custom-' + wood + '-' + tableFamily[1];
-      const link = document.createElement('a');
-      link.dataset.path = '/collections/' + key + '/';
-      if (key === panel.dataset.config) link.setAttribute('aria-current','page');
-      link.textContent = label;
-      links.append(link);
-    }
-    nav.append(title,links);
-    panel.before(nav);
-    controls.addEventListener('change',updateWoodLinks);
-    updateWoodLinks();
-  }
   if (product.tableSizes) {
     add('top','Tabletop',product.tableSizes.map(({name}) => [name,name]));
   }
@@ -302,6 +272,63 @@
       refresh();
     });
     section.addEventListener('input', refresh);
+    if (staffMode && tableTransfer?.has('cutLength') && tableTransfer.has('cutWidth')) {
+      const dimensions={width:Number(tableTransfer.get('cutLength')),depth:Number(tableTransfer.get('cutWidth'))};
+      const selections={top:fields.top.value,tableLeg:fields.tableLeg?.value,customCut:dimensions};
+      if (window.TXTURPricing.quote(product,pricing,selections).customCut) {
+        length.value=dimensions.width;
+        width.value=dimensions.depth;
+        section.open=true;
+      }
+    }
+  }
+  if (tableFamily) {
+    const nav = document.createElement('nav');
+    nav.className = 'txtur-arm-switch txtur-table-wood-switch';
+    nav.setAttribute('aria-label','Tabletop wood');
+    const title = document.createElement('h2');
+    title.textContent = 'Tabletop Wood';
+    const links = document.createElement('div');
+    function updateWoodLinks() {
+      for (const link of links.children) {
+        const url = new URL(staffMode ? location.href : link.dataset.path, location.origin);
+        if (staffMode) {
+          url.hash = '';
+          url.searchParams.set('product',link.dataset.path);
+          for (const key of ['tabletop','tableLeg','cutLength','cutWidth']) url.searchParams.delete(key);
+        }
+        if (!link.hasAttribute('aria-current')) {
+          url.searchParams.set('tabletop',fields.top.value);
+          if (fields.tableLeg) url.searchParams.set('tableLeg',fields.tableLeg.value);
+          if (staffMode && customCutControls?.section.open) {
+            const {length,width}=customCutControls;
+            if (length.value && width.value) {
+              url.searchParams.set('cutLength',length.value);
+              url.searchParams.set('cutWidth',width.value);
+            }
+          }
+        }
+        link.href = url.pathname + url.search;
+      }
+    }
+    for (const [wood, label] of tableMaterials) {
+      const key = 'custom-' + wood + '-' + tableFamily[1];
+      if (!products[key] || products[key].shopHidden) continue;
+      const link = document.createElement('a');
+      link.dataset.path = '/collections/' + key + '/';
+      if (key === panel.dataset.config) link.setAttribute('aria-current','page');
+      link.textContent = label;
+      links.append(link);
+    }
+    nav.append(title,links);
+    if (staffMode) controls.before(nav);
+    else panel.before(nav);
+    controls.addEventListener('change',updateWoodLinks);
+    if (staffMode) {
+      controls.addEventListener('input',updateWoodLinks);
+      customCutControls?.section.addEventListener('toggle',updateWoodLinks);
+    }
+    updateWoodLinks();
   }
   if (!staffMode && product.tableVariants && ['German Beech','White Oak'].includes(tabletopMaterial)) {
     add('tableVarnish','Tabletop Varnish',woodFinishes.map(finish => [finish,finish]));
@@ -691,7 +718,7 @@
     window.TXTURCart.add({
       ...cartLine,
       quantity:cartQuantity.valueAsNumber,
-      photo: photo?.currentSrc || photo?.src,
+      photo: photo?.classList.contains('phase-one-hero') ? photo.src : photo?.currentSrc || photo?.src,
       thumbnails,
       details: printBuild?.dimensionsText
         ? [...cartLine.details, ['Overall dimensions',printBuild.dimensionsText]]
@@ -717,29 +744,35 @@
     return image;
   }
 
-  const tableScale = product.tableVariants && Math.max(...product.tableVariants.map(
-    ({dimensions}) => Math.max(dimensions.width, dimensions.depth)));
-  const tableMaxDepth = product.tableVariants && Math.max(...product.tableVariants.map(
-    ({dimensions}) => dimensions.depth));
-  function updateTableIllustrations(variant, varnish) {
-    if (!product.tableVariants) return;
+  const tableSizes = product.tableVariants || product.tableSizes;
+  const cutBlanks = staffMode && tableSizes ? window.TXTURPricing.tabletopCutOptions(product, pricing) : [];
+  const tableDimensions = [...(tableSizes || []).map(build => build.dimensions), ...cutBlanks];
+  const tableScale = Math.max(...tableDimensions.map(({width,depth}) => Math.max(width,depth)));
+  const tableMaxDepth = Math.max(...tableDimensions.map(({depth}) => depth));
+  function updateTableIllustrations(variant, varnish, customCut) {
     layout.hidden = legSpec.hidden = !variant;
     layout.replaceChildren();
     legSpec.replaceChildren();
     if (!variant) return;
-    const shape = variant.size.match(/\b(round|oval|square)\b/i)?.[0].toLowerCase() || 'rectangular';
+    const name = variant.size || variant.name;
+    const shape = name.match(/\b(round|oval|square)\b/i)?.[0].toLowerCase() || 'rectangular';
     const {width, depth} = variant.dimensions;
     const footprint = document.createElement('div');
     footprint.className = 'txtur-table-footprint';
     Object.assign(footprint.dataset, {shape, width, depth, scale:tableScale, maxDepth:tableMaxDepth});
     const topCaption = document.createElement('figcaption');
-    topCaption.textContent = [variant.size, tabletopMaterial, varnish].filter(Boolean).join(' · ');
+    topCaption.textContent = [customCut ? window.TXTURPricing.formatTabletopCut(customCut) : name, tabletopMaterial, varnish].filter(Boolean).join(' · ');
     const top = document.createElement('div');
     top.className = 'txtur-leg-visuals';
     const surface = tableSwatch(tabletopMaterial, varnish);
     top.append(footprint);
     if (surface) top.append(surface);
     layout.append(top, topCaption);
+    if (staffMode) window.TXTURSpecIllustrations?.tabletop?.(footprint);
+    if (!product.tableVariants) {
+      legSpec.hidden = true;
+      return;
+    }
     const supports = document.createElement('span');
     supports.className = 'txtur-table-supports';
     supports.dataset.leg = variant.leg;
@@ -752,6 +785,7 @@
     const caption = document.createElement('figcaption');
     caption.textContent = variant.leg === 'steel' ? style : `Wood · ${style}`;
     legSpec.append(visuals, caption);
+    if (staffMode) window.TXTURSpecIllustrations?.tableSupport?.(supports);
   }
 
   const artworkConfig = artwork[panel.dataset.config];
@@ -761,12 +795,14 @@
   function updateArtwork(sku, variant, selections) {
     if (!galleryArtwork) return;
     const availableArtwork = galleryArtwork.bySku[sku];
-    const entry = !staffMode && galleryArtwork.byTable
-      ? galleryArtwork.byTable[product.tableSizes
-        ? selections.top + '|' + selections.finish
-        : variant ? variant.size + '|' + variant.leg : ''] ||
-        (variant?.leg === 'wood' ? galleryArtwork.byTable[variant.size + '|'] : undefined)
-      : (staffMode && availableArtwork?.websiteOnly && !availableArtwork.posPrimary ? null : availableArtwork);
+    const tableArtwork = galleryArtwork.byTable;
+    const bySize = tableArtwork && (product.tableSizes
+      ? tableArtwork[selections.top + '|' + selections.finish]
+      : variant && (tableArtwork[variant.size + '|' + (variant.leg || '')] ||
+        (variant.leg === 'wood' ? tableArtwork[variant.size + '|'] : undefined)));
+    const skuArtwork = staffMode && availableArtwork?.websiteOnly && !availableArtwork.posPrimary
+      ? null : availableArtwork;
+    const entry = tableArtwork ? bySize || (staffMode ? skuArtwork : null) : skuArtwork;
     if (entry === lastArtwork) return;
     lastArtwork = entry;
     if (!entry) {
@@ -796,7 +832,7 @@
       hero.after(artworkButtons);
     }
     gallery.dataset.phaseOneRatio = entry.ratio;
-    const views = [[(staffMode && entry.posPrimary) || (websiteGallery && entry.pagePrimary) || entry.primary, entry.secondary ? 'Closed sleeper' : entry.label || 'Product view']];
+    const views = [[(staffMode && entry.posPrimary) || ((websiteGallery || staffMode && bySize) && entry.pagePrimary) || entry.primary, entry.secondary ? 'Closed sleeper' : entry.label || 'Product view']];
     if (entry.secondary) views.push([(staffMode && entry.posSecondary) || entry.secondary, 'Mattress deployed']);
     if (galleryArtwork.openTray) views.push([galleryArtwork.openTray, 'Tray open']);
     const buttons = views.map(([url,label]) => {
@@ -915,14 +951,17 @@
     updateArtwork(chaiseReference?.sku || variant?.sku ||
       ((product.variants?.length ?? 0) <= 1 ? start.sku || 'fixed-route' : null), variant, selections);
     panel.dataset.factorySku = premium ? '' : (deep ? variant?.deepSku || '' : variant?.sku || '');
-    if (product.tableVariants) updateTableIllustrations(variant, lvlTable ? (selections.finish==='white'?'Osmo White':'Osmo Clear') : selections.tableVarnish);
-    else if (variant) updateLayout(variant,deep);
     const selectedTableSize = product.tableSizes?.find(option => option.name === selections.top)
       ?? product.tableSizes?.[0];
     const displayBuild = selectedTableSize ?? variant;
     const finishedBuild = customCut && displayBuild ? {...displayBuild,dimensions:{
       ...displayBuild.dimensions,width:customCut.width,depth:customCut.depth,
     }} : displayBuild;
+    if (product.tableVariants || (staffMode && product.tableSizes)) {
+      updateTableIllustrations(staffMode ? finishedBuild : variant,
+        lvlTable ? (selections.finish==='white'?'Osmo White':'Osmo Clear') : selections.tableVarnish,
+        staffMode ? customCut : null);
+    } else if (variant) updateLayout(variant,deep);
     updateDimensions(finishedBuild,deep);
     specs.replaceChildren();
     for (const [key, label] of Object.entries({...variantFields, top:'Tabletop', tableLeg:'Leg Style', tableVarnish:'Tabletop Varnish', finish:'Finish', kickplate:'Kickplate', belt:'Belt color', material:'Upholstery'})) {

@@ -28,7 +28,7 @@ if staff_origin:
         raise SystemExit('Set TXTUR_POS_ORIGIN to the HTTPS register origin.')
     allowed_origins.add(staff_origin)
 demo_quote_actions = {"quoteStaffStatus", "quoteStaffAdd", "quoteStaffSignIn", "quoteStaffList",
-                      "quoteFind", "quoteSave", "quoteReview", "quoteShare"}
+                      "quoteFind", "quoteSave", "quoteReview", "quoteShare", "quoteWorkCurrent", "quoteWorkSet"}
 shopify_credentials = None
 matrixify_token = None
 matrixify_attempts = {}

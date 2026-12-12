@@ -50,7 +50,7 @@
     `);
   }
 
-  window.TXTURSpecIllustrations = {insert, leg};
+  window.TXTURSpecIllustrations = {insert, leg, tabletop, tableSupport};
 
   const product = document.querySelector('.txtur-product-review .product');
   if (!product) return;
