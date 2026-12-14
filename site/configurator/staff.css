@@ -879,3 +879,11 @@ a { color: inherit; }
   .staff-register-context .staff-quote-dashboard {grid-column:1 / -1;grid-row:2}
   .staff-review-primary {grid-column:2;grid-row:1}
 }
+
+.staff-app-wordmark { display: block; width: 5.8rem; height: auto; }
+@media print {
+  .staff-header:has(.staff-app-wordmark) { display: none; }
+}
+.pos-pin-brand { display: grid; justify-items: center; gap: .4rem; }
+.pos-pin-wordmark { display: block; width: 8rem; max-width: 100%; height: auto; }
+.pos-pin-brand p { margin: 0; color: var(--staff-muted,#4e5e54); font-size: .78rem; font-weight: 600; }
