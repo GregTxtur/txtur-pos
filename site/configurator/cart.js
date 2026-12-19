@@ -2102,6 +2102,7 @@ if (typeof document !== 'undefined') (() => {
     return recipients.filter(({email}) => email.toLowerCase() !== customerEmail?.trim().toLowerCase());
   }
   window.TXTURCart = {
+    inventoryLines:()=>lines.map(({product,selections,sectional,quantity,inventoryRequirement})=>({product,selections,sectional,quantity,inventoryRequirement})),
     emailQuoteCustomer: id => {
       if (!dialog.emailQuoteCustomer) throw Error('Open the connected Spec beta to start an email quote.');
       return dialog.emailQuoteCustomer(id);

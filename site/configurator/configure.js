@@ -974,7 +974,7 @@
     show(...views[0],buttons[0]);
   }
 
-  let swatchButton, customUpholstery;
+  let swatchButton, customUpholstery, inventoryBuild;
   const selectedSwatches = {};
   function refresh() {
     const selections = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]));
@@ -1010,6 +1010,7 @@
     }
     const {amount, detail, variant, deep, leather, wood, premium, factoryPending, customCut} =
       window.TXTURPricing.quote(product, pricing, selections);
+    inventoryBuild={variant,deep};
     if (staffUpholstery) {
       staffUpholstery.hidden = belted || !variant;
       const modules = product.modulePricing;
@@ -1440,7 +1441,16 @@
           ...(library === 'carroll' && {carrollFile:swatch.file}),
         };
         refresh();
-      },{burch:true,carroll:true});
+      },{burch:true,carroll:true,...(staffMode&&{inventoryContext:library=>{
+        const variant=inventoryBuild?.variant,deep=inventoryBuild?.deep;
+        const modules=product.modulePricing;
+        const leather=['leather','carroll'].includes(library);
+        const key=leather?'leatherArea':'fabricYards';
+        const perUnit=modules?.codes.length>1
+          ? modules[key]+(deep?(leather?modules.deepLeatherDelta:modules.deepFabricYardsDelta):0)
+          : variant?.[deep?(leather?'deepLeatherArea':'deepFabricYards'):key];
+        return {perUnit,quantity:cartQuantity?.valueAsNumber??1,pricing,quote:window.TXTURPricing.quote};
+      }})});
   }
   if (armSwitch) {
     for (const photo of gallery?.querySelectorAll('img.main, .study-photo-sequence > img') || []) {

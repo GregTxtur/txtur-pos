@@ -742,3 +742,7 @@
   object-fit: contain;
   aspect-ratio: 1;
 }
+
+.txtur-fabric-filters .txtur-inventory-filter {display:flex;align-items:center;gap:.5rem;align-self:end;white-space:nowrap;}
+.txtur-fabric-filters .txtur-inventory-filter input {width:auto;accent-color:#456457;}
+.txtur-bolt-availability {display:block;padding:.4rem .3rem;font-size:.75rem;line-height:1.4;overflow-wrap:anywhere;}

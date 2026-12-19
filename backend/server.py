@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 from threading import Lock
 import sys
+from material_inventory import InventoryReader
 
 site = Path(sys.argv[1])
 port = int(sys.argv[2]) if len(sys.argv) > 2 else 60444
@@ -33,6 +34,7 @@ shopify_credentials = None
 matrixify_token = None
 matrixify_attempts = {}
 matrixify_lock = Lock()
+inventory = InventoryReader(site / "configurator")
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
@@ -54,6 +56,11 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         return self.send_error(404)
 
     def do_GET(self):
+        if self.path == "/api/material-inventory":
+            try:
+                return self.send_json(200, inventory.read())
+            except (OSError, ValueError, KeyError):
+                return self.send_json(503, {"error": "Plant inventory is temporarily unavailable."})
         if browser_setup and self.path == '/shopify-setup':
             body = Path(__file__).with_name('shopify-setup.html').read_bytes()
             self.send_response(200)

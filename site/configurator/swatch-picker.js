@@ -22,10 +22,10 @@ window.TXTURViewSwatch = function (image, name, trigger) {
   dialog.showModal();
 };
 
-window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch = false, carroll = false} = {}) {
+window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch = false, carroll = false, inventoryContext} = {}) {
     const dialogs = {};
     async function openLibrary(library) {
-      if (dialogs[library]) { dialogs[library].showModal(); return; }
+      if (dialogs[library]) { dialogs[library].showModal(); dialogs[library].refreshInventory?.(); return; }
       swatchButton.disabled = true;
       try {
         const isCarroll = library === 'carroll';
@@ -65,6 +65,54 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
         const search = dialog.querySelector('input');
         const colors = dialog.querySelector('select');
         const status = dialog.querySelector('.txtur-filter-status');
+        let filterInventory, inventoryData, inventoryModule, sectionalCatalog, inventoryOptions=new Map(), inventoryLoading=false, inventoryError='';
+        let inventoryGeneration=0;
+        const inventoryStatus=document.createElement('p');
+        inventoryStatus.className='txtur-filter-status txtur-inventory-status';
+        inventoryStatus.setAttribute('aria-live','polite');
+        if(inventoryContext&&document.body.hasAttribute('data-staff-register')) {
+          const label=document.createElement('label');
+          label.className='txtur-inventory-filter';
+          filterInventory=document.createElement('input');filterInventory.type='checkbox';
+          label.append(filterInventory,' In stock at plant');
+          dialog.querySelector('.txtur-fabric-filters').append(label);
+          status.after(inventoryStatus);
+          filterInventory.addEventListener('change',()=>{if(filterInventory.checked)refreshInventory();else{inventoryGeneration++;inventoryLoading=false;inventoryStatus.textContent='';render();}});
+          dialog.refreshInventory=()=>{if(filterInventory.checked)refreshInventory();};
+        }
+        async function refreshInventory(){
+          const generation=++inventoryGeneration;
+          inventoryLoading=true;inventoryError='';inventoryData=undefined;inventoryOptions=new Map();
+          inventoryStatus.textContent='Checking plant inventory…';render();
+          try {
+            const response=await fetch('/api/material-inventory',{cache:'no-store'});
+            if(!response.ok)throw Error('Plant inventory is unavailable.');
+            const [data,module,components]=await Promise.all([response.json(),import('/configurator/material-inventory.mjs'),
+              fetch('/configurator/sectional-components.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
+            if(generation!==inventoryGeneration||!filterInventory.checked)return;
+            inventoryData=data;inventoryModule=module;sectionalCatalog=components;
+          }catch(error){if(generation===inventoryGeneration)inventoryError='Plant inventory is unavailable. Try again or turn off the inventory filter.';}
+          finally{if(generation===inventoryGeneration){inventoryLoading=false;render();}}
+        }
+        function updateAvailability(){
+          inventoryOptions=new Map();
+          if(!filterInventory?.checked||!inventoryData||!inventoryModule)return;
+          const {perUnit,quantity,pricing,quote}=inventoryContext(library);
+          const required=perUnit*quantity;
+          if(!Number.isFinite(perUnit)||perUnit<=0||!Number.isInteger(quantity)||quantity<=0){
+            inventoryStatus.textContent='Material requirement unavailable for this configuration.';return;
+          }
+          const cart=inventoryModule.cartDemands(window.TXTURCart?.inventoryLines?.()||[],pricing,quote,sectionalCatalog);
+          for(const swatch of swatches) {
+            const key=inventoryModule.swatchKey(library,swatch.file);
+            const bolts=inventoryData.materials[key]||[];
+            const matches=inventoryModule.qualifyingBolts(bolts,required,cart.get(key)||[]);
+            if(matches.length)inventoryOptions.set(swatch.file,matches);
+          }
+          const refreshTime=new Date(inventoryData.checkedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+          inventoryStatus.textContent=`This item requires ${required.toFixed(2).replace(/\.?0+$/,'')} ${inventoryModule.unitFor(library)}. Cart included · checked ${refreshTime}. Availability is an estimate until allocated.`;
+        }
+
         for (const name of ['All colors','Blue','Green','Red','Pink & purple','Yellow & orange','Brown','Beige','White','Gray & black'])
           colors.add(new Option(name,name));
         const imagePath = swatch => (isCarroll ? '/configurator/carroll/' : isLeather ? '/configurator/leathers/' : isBurch ? '/configurator/burch/' : '/configurator/fabrics/')+swatch.file.split('/').map(encodeURIComponent).join('/');
@@ -91,6 +139,13 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
           detail.setAttribute('aria-haspopup', 'dialog');
           detail.addEventListener('click', () => window.TXTURViewSwatch(image, name, detail));
           card.append(button, detail);
+          if(filterInventory?.checked){
+            const options=inventoryOptions.get(swatch.file)||[];
+            const availability=document.createElement('small');
+            availability.className='txtur-bolt-availability';
+            availability.textContent=options.map(bolt=>`${bolt.tu}: ${bolt.available} ${bolt.unit} · ${Number(bolt.remaining.toFixed(2))} after cart + item${bolt.sameBolt?'':' · separate bolt for other cart pieces'}`).join(' | ');
+            card.append(availability);
+          }
           return card;
         }
         const colorCache = new Map();
@@ -140,9 +195,18 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
             await classification;
           }
           if (current !== generation) return;
+          if(filterInventory?.checked){
+            if(inventoryLoading||inventoryError||!inventoryData){
+              list.replaceChildren();status.textContent=inventoryLoading?'Checking available bolts…':'No availability result.';
+              if(inventoryError)inventoryStatus.textContent=inventoryError;
+              return;
+            }
+            updateAvailability();
+          }
           const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
           const matches = swatches.filter(swatch => (color === 'All colors' || colorCache.get(swatch.file) === color) &&
-            terms.every(term => `${swatch.pattern} ${swatch.color}`.toLowerCase().includes(term)));
+            terms.every(term => `${swatch.pattern} ${swatch.color}`.toLowerCase().includes(term)) &&
+            (!filterInventory?.checked||inventoryOptions.has(swatch.file)));
           list.replaceChildren();
           status.textContent = matches.length ? `${matches.length} swatches` : 'No matching swatches.';
           const families = new Map();
@@ -166,7 +230,7 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
             };
             group.append(summary,grid);
             group.addEventListener('toggle',populate);
-            group.open = families.size === 1 || color !== 'All colors';
+            group.open = families.size === 1 || color !== 'All colors' || Boolean(filterInventory?.checked);
             populate();
             list.append(group);
           }

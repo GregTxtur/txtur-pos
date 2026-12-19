@@ -3,6 +3,7 @@ import {assemble,fitSectional} from './sectional-engine.mjs';
 import {assembleBlock,blockRunKey,blockRunUnits,editBlockRun,fitBlockSectional} from './sectional-block.mjs';
 import {sectionalQuote} from './sectional-order.mjs';
 import {materialPrice} from './sectional-materials.mjs';
+import {sectionalRequirement} from './material-inventory.mjs';
 
 const app = document.querySelector('[data-sectionals]');
 const form = app.querySelector('[data-builder]');
@@ -456,7 +457,7 @@ function updateMaterialPrice() {
           :'Price is based on the modules in this layout.';
       }
       if (!reviewing && swatch && window.TXTURCart) {
-        cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional};
+        cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional,inventoryRequirement:{perUnit:sectionalRequirement(catalog,result,opt.block,pricedCover)}};
         addSectional.disabled=false;
       }
     }
@@ -524,7 +525,10 @@ function refreshFinishSpecs(opt,cover,insert,wood,reviewing) {
 window.TXTURSwatchPicker(upholsteryButton,upholsteryLibrary,(library,swatch,name,image)=>{
   swatchChoices.set(library==='burch'?'fabric':library==='carroll'?'leather':library,{name,src:image.src,file:swatch.file,library});
   updateMaterialPrice();
-},{burch:document.body.hasAttribute('data-staff-register'),carroll:document.body.hasAttribute('data-staff-register')});
+},{burch:document.body.hasAttribute('data-staff-register'),carroll:document.body.hasAttribute('data-staff-register'),inventoryContext:library=>({
+  perUnit:sectionalRequirement(catalog,current?.result,current?.opt?.block,library),quantity:cartQuantity?.valueAsNumber??1,
+  pricing:pricingMatrix,quote:window.TXTURPricing.quote
+})});
 
 const varnishDialog=element('dialog','',{class:'txtur-swatches','aria-label':'Varnish Options'});
 varnishDialog.innerHTML='<header><h2>Varnish Options</h2><button type="button">Close</button></header><div class="txtur-swatch-grid"></div>';
