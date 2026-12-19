@@ -143,6 +143,12 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     return {link:linkFor(read(file))};
   }
   if (request.posLookup === 'quoteStaffStatus') return {setup:!hasStaff, staff:user ? profile(user) : null};
+  if (request.posLookup === 'quoteStaffEmailRecipients') {
+    if (!user) throw Error('Sign in to view sales email recipients.');
+    const sender = user.email?.toLowerCase();
+    return {recipients:staff.users.filter(person => !person.disabled && person.email && person.email.toLowerCase() !== sender)
+      .map(({name,email}) => ({name,email}))};
+  }
   if (request.posLookup === 'quoteStaffList') {
     if (!user?.admin) throw Error('Sign in as a register administrator.');
     return {users:staff.users.map(profile)};
@@ -215,6 +221,33 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     save(file,next);
     return {version:next.version};
   }
+  if (request.posLookup === 'quotePlanSave') {
+    const {lines} = request;
+    if (!Array.isArray(lines) || !lines.length || lines.length > 100 || lines.some(line =>
+      !/^\/collections\/[a-z0-9-]+\/$/.test(line.route) || typeof line.name !== 'string' ||
+      !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99 ||
+      ![line.width,line.depth].every(value => Number.isFinite(value) && value > 0)
+    )) throw Error('Choose valid products and quantities before opening the POS.');
+    const email = String(request.email || '').trim().slice(0,254);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Error('Enter a valid customer email.');
+    const id = randomUUID();
+    save('PLAN-'+id+'.json',{
+      id, owner:user.id, title:String(request.title || '').slice(0,150),
+      customer:{name:String(request.client || '').trim().slice(0,120), email},
+      lines:lines.map(({route,name,size,width,depth,quantity,orientation,layout,chaiseExtension},index)=>({
+        id:index,route,name,size,width,depth,quantity,orientation,layout,chaiseExtension,
+      })),
+    });
+    return {id};
+  }
+  if (request.posLookup === 'quotePlanOpen') {
+    if (!/^[a-f0-9-]{36}$/.test(request.id || '')) throw Error('Invalid planner handoff.');
+    const file = 'PLAN-'+request.id+'.json';
+    const record = fs.existsSync(join(root,file)) && read(file);
+    if (!record || record.owner !== user.id) throw Error('Sign in as the rep who prepared this plan.');
+    const {owner,...plan} = record;
+    return {plan};
+  }
   if (request.posLookup === 'quoteFind') {
     const term = String(request.search || '').trim().toLowerCase();
     return {quotes:fs.readdirSync(root)
@@ -245,6 +278,9 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
   }
   try {
     const previous = request.id ? read(quoteFile(request.id)) : null;
+    if (cart.salesOpportunityId && !/^SALE-[a-zA-Z0-9_-]{1,90}$/.test(cart.salesOpportunityId)) throw Error('Invalid Sales opportunity.');
+    if (previous?.cart.salesOpportunityId && previous.cart.salesOpportunityId !== cart.salesOpportunityId)
+      throw Error('This draft is linked to another Sales opportunity. Start a new draft to change projects.');
     if (previous && previous.revision !== request.revision) throw Error('This quote changed. Reopen it before saving.');
     const location = previous?.cart.sellingLocation || (user.showroom === 'both' ? cart.sellingLocation : user.showroom);
     if (!['roanoke','richmond'].includes(location)) throw Error('Choose a selling showroom.');

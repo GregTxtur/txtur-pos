@@ -250,7 +250,8 @@
           : variant.verifiedChaiseExtension !== extension;
         if (factoryPending) {
           if (!chaisePricing) amount = null;
-          if (Number.isFinite(amount)) detail = 'Price shown. Ordering awaits factory SKU confirmation.';
+          if (Number.isFinite(amount) && !product.allowManualFactoryIdentification)
+            detail = 'Price shown. Ordering awaits factory SKU confirmation.';
           variant = {...variant, sku:null, deepSku:null};
         }
       }

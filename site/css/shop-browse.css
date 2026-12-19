@@ -220,6 +220,8 @@
   .shop-spotlight a {font-size:.82rem}
 }
 
+#console-tables,#dining-tables {scroll-margin-top:var(--shop-anchor-offset,6rem)}
+
 /* The wide studio originals have more surrounding space than the browse renders. */
 .table-card-preview { display:block; overflow:hidden; background:#fff; }
 .table-card-preview img { display:block; }

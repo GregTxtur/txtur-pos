@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Configure Your LVL Bridge Console — TXTUR</title>
+<link href="/img/txtur-favicon__76cb01.png" rel="icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&amp;family=Open+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="/css/site.css?v=202612071353" rel="stylesheet"/>
+<meta content="Txtur" property="og:site_name"/>
+<link href="/configurator/cart.css" rel="stylesheet"/>
+<script defer="" src="/configurator/pricing.js?v=divided-sectional-defaults"></script>
+<script defer="" src="/configurator/cart.js"></script>
+<meta name="description" content="Build an LVL Bridge Console to your dimensions, with up to four shelves and a choice of two Osmo finishes.">
+<link rel="stylesheet" href="/css/bridge-console.css">
+<link rel="stylesheet" href="/configurator/configure.css?v=osmo-swatches">
+<link rel="stylesheet" href="/configurator/sectional.css?v=console-controls">
+<script src="/configurator/quote-visuals.js?v=custom-drawings" defer></script>
+<script type="module" src="/configurator/console-builder.mjs?v=half-board"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" id="top">
+<div class="wrap header-row">
+<a aria-label="TXTUR home" class="wordmark" href="/"><img alt="" height="1183" src="/img/txtur-wordmark.svg" width="3857"/></a>
+<nav aria-label="Primary" class="nav">
+<a aria-current="page" href="/collections/">Shop</a>
+<a href="/showrooms/">Showrooms</a>
+<a href="/about/">Our Story</a>
+<a href="/trade/">Trade</a>
+<a class="header-commercial" href="/commercial/">Commercial</a>
+</nav>
+<button aria-label="Search" class="search-toggle" data-search-open="" title="Search (press /)" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewbox="0 0 24 24" width="20"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg></button>
+<a class="header-talk btn btn-small" href="/contact/">Talk to us</a><div class="header-destinations"><div class="nav-brand-pair"><span class="nav-hospitality-label">Bistro &amp; Hotel</span><a aria-label="Stock Bistro" class="nav-stock" href="/stock/"><span aria-hidden="true" class="nav-stock-mark"></span></a><a aria-label="Fire Station One Hotel" class="nav-fire-station" href="https://firestationone.com/"><img alt="" height="26" src="/img/fire-station-one-white.png" width="26"/></a></div></div>
+<button aria-controls="mobile-nav" aria-expanded="false" aria-label="Menu" class="menu-toggle"><span></span><span></span><span></span></button>
+</div>
+<nav aria-label="Mobile" class="mobile-nav" hidden="" id="mobile-nav">
+<a aria-current="page" href="/collections/">Shop</a>
+<a href="/showrooms/">Showrooms</a>
+<a href="/about/">Our Story</a>
+<a href="/trade/">Trade</a>
+<a class="mobile-commercial" href="/commercial/">Commercial</a><div class="nav-brand-pair"><span class="nav-hospitality-label">Bistro &amp; Hotel</span><a aria-label="Stock Bistro" class="nav-stock" href="/stock/"><span aria-hidden="true" class="nav-stock-mark"></span></a><a aria-label="Fire Station One Hotel" class="nav-fire-station" href="https://firestationone.com/"><img alt="" height="26" src="/img/fire-station-one-white.png" width="26"/></a></div>
+<a href="/showrooms/">Visit a showroom</a>
+</nav>
+</header>
+<main id="main" class="wrap bridge-builder">
+  <a href="/collections/lvl-bridge-console/">Back to LVL Bridge Console</a>
+<section class="sectional sectional-console">
+  <header class="sectional-heading"><p class="sectional-eyebrow">Design Studio</p><h1>Build an LVL Bridge Console</h1></header>
+  <div class="sectional-grid">
+    <section class="sectional-preview" aria-label="Console elevation and price">
+      <div class="sectional-summary">
+        <div><h2>Your console</h2><p data-console-size></p></div>
+        <div><span>Estimated price</span><strong data-console-price aria-live="polite">—</strong></div>
+      </div>
+      <p data-console-status class="sectional-note" role="status"></p>
+      <div class="sectional-drawing" data-console-drawing></div>
+      <p data-console-openings class="sectional-note" aria-live="polite"></p>
+    </section>
+    <form class="sectional-controls" data-console-form>
+      <h2 class="sectional-stage-title">Build your console</h2>
+      <fieldset><legend>Dimensions</legend>
+      <div class="sectional-fields console-dimensions">
+        <label>Depth<select name="depth" required></select></label>
+        <label>Height<select name="height" required></select></label>
+        <label>Width<select name="width" required></select></label>
+      </div>
+      <p class="sectional-note">German Beech LVL · 1½″ boards</p>
+      </fieldset>
+      <fieldset>
+        <legend>Shelves</legend>
+        <div class="console-shelf-toolbar">
+          <div class="console-shelf-stepper" role="group" aria-label="Shelf count">
+            <button type="button" aria-label="Remove shelf" data-console-remove-shelf disabled>−</button>
+            <output data-console-count aria-live="polite">0 shelves</output>
+            <button type="button" aria-label="Add shelf" data-console-add-shelf disabled>+</button>
+          </div>
+          <button type="button" class="sectional-quiet" data-console-space-evenly disabled>Space Evenly</button>
+        </div>
+        <div class="console-shelf-positions" data-console-shelves></div>
+      </fieldset>
+      <fieldset>
+        <legend>Finish</legend>
+        <div class="sectional-pills">
+          <label><input type="radio" name="finish" value="clear" checked><span><img class="txtur-osmo-swatch" src="/configurator/woods/Osmo%20Clear%20LVL.JPG" alt="">Osmo Clear</span></label>
+          <label><input type="radio" name="finish" value="white"><span><img class="txtur-osmo-swatch" src="/configurator/woods/Osmo%20White%20LVL.JPG" alt="">Osmo White</span></label>
+        </div>
+      </fieldset>
+      <button type="button" class="txtur-add-cart sectional-next" data-console-cart disabled>Add console to cart</button>
+    </form>
+  </div>
+</section></main>
+<footer class="site-footer">
+<div class="wrap footer-grid">
+<div class="footer-brand">
+<a aria-label="TXTUR home" class="wordmark footer-wordmark" href="/"><img alt="" height="1183" src="/img/txtur-wordmark.svg" width="3857"/></a>
+<p>Furniture built to order in Roanoke, Virginia. Sold direct from the people who make it.</p>
+<p class="small">540-305-3039 · <a href="mailto:info@txtur.com">info@txtur.com</a></p>
+</div>
+<div>
+<h4>Galleries</h4>
+<p><strong>Roanoke</strong><br/>13 Church Ave SE<br/>Roanoke, VA 24011<br/><a href="tel:5403053039">540-305-3039</a></p><p><strong>Richmond</strong><br/>604 Hull St<br/>Richmond, VA 23224<br/><a href="tel:8046533424">804-653-3424</a></p>
+</div>
+<div>
+<h4>Explore</h4>
+<ul>
+<li><a href="/collections/">Collections</a></li>
+<li><a href="/showrooms/">Showrooms</a></li>
+<li><a href="/about/">Our story</a></li>
+<li><a href="/upcycle/">Upcycle</a></li>
+<li><a href="/trade/">Trade program</a></li>
+<li><a href="/commercial/">Commercial &amp; B2B</a></li>
+<li><a href="/stock/">Stock Bistro &amp; Bar</a></li>
+<li><a href="/gift-cards/">Gift cards</a></li>
+<li><a href="/events/">Events &amp; large parties</a></li>
+<li><a href="https://firestationone.com/" rel="noopener">Fire Station One Hotel</a></li>
+</ul>
+</div>
+<div>
+<h4>Help</h4>
+<ul>
+<li><a href="/contact/">Contact &amp; support</a></li>
+<li><a href="/shipping/">Delivery</a></li>
+<li><a href="/care/">Care guides</a></li>
+<li><a href="/policies/returns/">Returns &amp; warranty</a></li>
+<li><a href="/policies/privacy/">Privacy</a></li>
+<li><a href="/policies/terms/">Terms</a></li>
+</ul>
+<form class="newsletter" data-form="newsletter" novalidate="">
+<input name="form" type="hidden" value="newsletter"/>
+<label for="nl-email">Occasional news, no noise</label>
+<div class="inline">
+<input id="nl-email" name="email" placeholder="you@example.com" required="" type="email"/>
+<button class="btn btn-small" type="submit">Join</button>
+</div>
+<label class="hp">Website<input autocomplete="off" name="website" tabindex="-1"/></label>
+<p aria-live="polite" class="form-status"></p>
+</form>
+</div>
+</div>
+<div class="wrap footer-bottom">
+<p>© 2026 Txtur. Made in Roanoke, Virginia.</p>
+<p><a href="https://www.instagram.com/txtur/" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/txturliving/" rel="noopener">Facebook</a></p>
+</div>
+</footer>
+<script>
+window.TXTUR = { crm: "https://txturtools.com/crm/webhooks/website", token: "8SJ-Lc-coq7BYFsVCkfCOCpcGAvv8FJa" };
+</script>
+<script defer="" src="/js/site.js?v=shop-availability"></script>
+<script>(function(d,t){var BASE_URL="https://chat.txturtools.com";var g=d.createElement(t),s=d.getElementsByTagName(t)[0];g.src=BASE_URL+"/packs/js/sdk.js";g.defer=true;g.async=true;s.parentNode.insertBefore(g,s);g.onload=function(){window.chatwootSettings={position:"right",type:"standard",launcherTitle:"Talk to us"};window.chatwootSDK.run({websiteToken:"FoquJHb2Zs8Fo8wunYWMPFWe",baseUrl:BASE_URL})}})(document,"script");</script>
+</body>
+</html>

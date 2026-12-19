@@ -1,0 +1,14 @@
+.bridge-product,.bridge-builder {padding-block:clamp(1.5rem,4vw,3rem)}
+.bridge-intro {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem 2rem;
+  margin-block:1.25rem 2rem;
+}
+.bridge-intro h1 {margin:0}
+.bridge-intro .lede {max-width:55ch;margin:.7rem 0 0}
+.bridge-studio {margin:0}
+.bridge-studio img {display:block;width:100%;height:auto}
+.bridge-studio figcaption {margin-top:.65rem;font-size:.85rem;color:var(--brand-muted,#53615b)}

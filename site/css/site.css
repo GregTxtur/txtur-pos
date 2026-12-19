@@ -599,3 +599,15 @@ body.home .nav-brand-pair :is(.nav-stock,.nav-fire-station):is(:hover,:focus-vis
 #talk .btn-outline-light:hover {background:#fff;color:var(--brand-charcoal)}
 #talk .form-status.ok {color:var(--talk-ink)}
 #talk .form-status.err {color:#3e1714}
+
+/* Shared render-led sofa family cover. */
+.hero.family-render-hero{min-height:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);align-items:center;color:var(--ink,#252b28);background:#fff}
+.hero.family-render-hero::after{content:none}
+.hero.family-render-hero img.bg{position:static;grid-column:2;grid-row:1;z-index:auto;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.hero.family-render-hero .wrap{grid-column:1;grid-row:1;padding-block:2rem;color:inherit;text-shadow:none}
+.hero.family-render-hero :is(h1,.lede,.eyebrow){color:inherit}
+@media(max-width:650px){
+ .hero.family-render-hero{grid-template-columns:1fr}
+ .hero.family-render-hero .wrap{grid-column:1;grid-row:1;padding-bottom:0}
+ .hero.family-render-hero img.bg{grid-column:1;grid-row:2}
+}

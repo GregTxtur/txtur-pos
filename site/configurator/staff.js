@@ -5,6 +5,10 @@
   const search = document.querySelector('[data-search]');
   const current = new URL(location.href);
   const params = current.searchParams;
+  if(params.has('plan')){
+    await window.TXTURCart?.plannerReady;
+    if(!window.TXTURCart?.plannerLine())return;
+  }
   if (params.has('product') && current.hash.startsWith('#showroom=') && !window.TXTURStaffAuthenticated) {
     const main = document.querySelector('.staff-main');
     main.hidden = true;
@@ -18,7 +22,7 @@
     for (const [key, value] of Object.entries(values)) if (value) url.searchParams.set(key, value);
     return url.href;
   }
-  function tile(name, values, photo, price, photoUnavailable) {
+  function tile(name, values, photo, price, photoMockup) {
     const card = document.createElement('a');
     card.href = link(values);
     if (photo) {
@@ -37,10 +41,10 @@
         card.append(image);
       }
     }
-    if (photoUnavailable) card.append(unavailablePhoto());
     const title = document.createElement('strong');
     title.textContent = name;
     card.append(title);
+    if (photoMockup) card.append(mockupNote());
     if (price) {
       const detail = document.createElement('span');
       detail.textContent = price;
@@ -48,11 +52,10 @@
     }
     return card;
   }
-  function unavailablePhoto() {
-    const element = document.createElement('div');
-    element.className = 'product-image-pending staff-photo-unavailable';
-    element.textContent = 'Image not available';
-    return element;
+  function mockupNote() {
+    const note = document.createElement('small');
+    note.textContent = 'Product mockup · Final render pending';
+    return note;
   }
   const categoryArt = {
     sofas: '<path d="M25 43V27h110v16M80 27v25M25 62V43l-8 4v29h126V47l-8-4v19M25 62h110M29 76l-1 9m103-9 1 9"/><path d="M28 62v-4q0-6 8-6h88q8 0 8 6v4m-52-9v9"/>',
@@ -124,7 +127,10 @@
         const title = item.querySelector('h4').textContent.trim();
         catalog.push({
           path:item.getAttribute('href'), title, category, family:family || categories.get(category),
+          width:Number(item.dataset.width) || undefined,
           photo:item.querySelector('img')?.getAttribute('src'),
+          photoMockup:Boolean(item.querySelector('[data-photo-mockup]')),
+          productPhoto:item.querySelector('img')?.dataset.productPhoto,
           price:item.querySelector('.price')?.textContent,
         });
       }
@@ -139,6 +145,7 @@
       betaJson('/configurator/phase-one-artwork.json'),
       betaJson('/configurator/matrix.json?v=steel-defaults'),
     ]);
+    const loungeWidth = item => item.width ?? matrix.products?.[item.config]?.default?.dimensions?.width ?? Infinity;
     const byRoute = new Map();
     for (const [config, entry] of Object.entries(artwork)) {
       const sku = matrix.products?.[config]?.default?.sku || 'fixed-route';
@@ -149,8 +156,14 @@
       if (photo) for (const route of entry.routes) byRoute.set(route, photo);
     }
     for (const item of catalog) if (byRoute.has(item.path)) item.photo = byRoute.get(item.path);
+    const bridgeConsole = catalog.find(item => item.path === '/collections/lvl-bridge-console/');
+    if (bridgeConsole && !bridgeConsole.photo) bridgeConsole.photo = '/img/bridge-console/catalog.webp';
 
     if (!catalog.length) throw Error('The product catalog is empty.');
+    if (window.TXTUREmailQuote?.active) {
+      const ready=await window.TXTUREmailQuote.mount(catalog,matrix.products || {},artwork);
+      if (!ready || !params.has('product')) { status.textContent=''; return; }
+    }
     const category = params.get('category');
     const family = params.get('family');
     const product = catalog.find(item => item.path === params.get('product'));
@@ -168,14 +181,14 @@
       content.className = 'staff-build';
       const gallery = document.createElement('div');
       gallery.className = 'gallery';
-      if (product.photo) {
+      if (product.productPhoto || product.photo) {
         const photo = document.createElement('img');
         photo.className = 'main';
-        photo.src = product.photo;
+        photo.src = product.productPhoto || product.photo;
         photo.alt = product.title;
         gallery.append(photo);
       }
-      if (product.photoUnavailable) gallery.append(unavailablePhoto());
+      if (product.photoMockup) gallery.append(mockupNote());
       const panel = document.createElement('section');
       panel.className = 'txtur-config';
       panel.dataset.config = config;
@@ -215,7 +228,7 @@
       view.hidden = false;
       document.querySelector('[data-catalog]').hidden = true;
       const script = document.createElement('script');
-      script.src = '/configurator/configure.js?v=steel-defaults';
+      script.src = '/configurator/configure.js?v=staff-upholstery';
       document.body.append(script);
     } else {
       if (category) breadcrumb.append(tile('All categories', {}));
@@ -228,8 +241,11 @@
         const categoryHasGroups = inCategory.some(item => item.family !== categories.get(category));
         if (words.length || family || (category && !categoryHasGroups)) {
           const visible = words.length ? matches : inCategory.filter(item => !family || item.family === family);
+          if (category === 'lounge' && family && !words.length) {
+            visible.sort((first, second) => loungeWidth(first) - loungeWidth(second));
+          }
           cards = [...new Map(visible.map(item => [item.path,item])).values()].map(item =>
-            tile(item.title, {product:item.path, category:item.category, family:item.family}, item.photo, item.price, item.photoUnavailable));
+            tile(item.title, {product:item.path, category:item.category, family:item.family}, item.photo, item.price, item.photoMockup));
         } else if (category) {
           const families = new Map();
           for (const item of catalog.filter(item => item.category === category)) {

@@ -4,9 +4,10 @@ window.TXTURIntroduction = function (categories, catalog) {
   const dialog = document.createElement('dialog');
   dialog.className = 'staff-introduction';
   dialog.setAttribute('aria-labelledby','staff-introduction-title');
-  dialog.innerHTML = `<header><h2 id="staff-introduction-title">Introduction</h2><button type="button" data-close>Close</button></header>
+  dialog.innerHTML = `<header><h2 id="staff-introduction-title">Introduction Email</h2><button type="button" data-close>Close</button></header>
     <p data-recipient></p>
     <form class="staff-custom-form">
+      <div class="staff-introduction-context">
       <fieldset><legend>Interests</legend>
         <label>Category<select name="category"></select></label>
         <label>Family<select name="family"></select></label>
@@ -18,6 +19,8 @@ window.TXTURIntroduction = function (categories, catalog) {
         <option value="showroom">Visit the showroom</option>
         <option value="reply">Reply with questions</option>
       </select></label>
+      </div>
+      <label>Cc (optional)<select name="cc"><option value="">No one</option></select></label>
       <label>Subject<input name="subject" maxlength="150" required></label>
       <label>Message<textarea name="message" rows="8" maxlength="3000" required></textarea></label>
       <button type="button" data-reset-message>Use Suggested Message</button>
@@ -27,7 +30,8 @@ window.TXTURIntroduction = function (categories, catalog) {
         <button type="submit" class="txtur-add-cart">Preview Email</button>
       </div>
     </form>
-    <section data-preview hidden><h3>Email Preview</h3><p data-addresses></p><strong data-subject></strong><p data-message></p>
+    <section data-preview hidden aria-labelledby="staff-introduction-preview-title">
+      <article class="staff-introduction-email"><h3 id="staff-introduction-preview-title" data-subject></h3><p data-addresses></p><p data-message></p></article>
       <div class="staff-introduction-actions"><button type="button" data-edit>Edit</button><a data-email>Open Email Draft</a></div>
     </section>
     <p role="status"></p>`;
@@ -77,7 +81,7 @@ window.TXTURIntroduction = function (categories, catalog) {
     if (canReplace) fields.message.value = suggested;
   }
   const showPreview = show => { form.hidden = show; preview.hidden = !show; };
-  trigger.addEventListener('click', () => {
+  trigger.addEventListener('click', async () => {
     context = window.TXTURCart.introductionContext();
     status.textContent = '';
     const email = context.customer?.email;
@@ -98,6 +102,17 @@ window.TXTURIntroduction = function (categories, catalog) {
       fields.subject.value = saved?.subject ?? defaultSubject;
       fields.message.value = saved?.message ?? suggested;
       fields.notes.value = saved?.notes ?? '';
+      fields.cc.replaceChildren(new Option('No one',''));
+      fields.cc.disabled = true;
+      const openedContext = context;
+      window.TXTURCart.salesEmailRecipients(email).then(recipients => {
+        if (context !== openedContext) return;
+        for (const {name,email:address} of recipients) fields.cc.add(new Option(name || address,address));
+        fields.cc.value = recipients.some(({email:address}) => address === saved?.cc) ? saved.cc : '';
+        fields.cc.disabled = false;
+      }).catch(() => {
+        if (context === openedContext) status.textContent = 'Sales contacts are unavailable. You can still prepare the email.';
+      });
     }
     dialog.showModal();
   });
@@ -118,17 +133,43 @@ window.TXTURIntroduction = function (categories, catalog) {
   });
   form.addEventListener('submit',event=>{
     event.preventDefault();
-    const {customer,rep} = context;
-    dialog.querySelector('[data-addresses]').textContent = `To ${customer.email}${rep?.email ? ' · Cc '+rep.email : ''}`;
+    const {customer} = context;
+    const cc = fields.cc.disabled ? '' : fields.cc.value;
+    dialog.querySelector('[data-addresses]').textContent = `To ${customer.email}${cc ? ' · Cc '+cc : ''}`;
     dialog.querySelector('[data-subject]').textContent = fields.subject.value;
     dialog.querySelector('[data-message]').textContent = fields.message.value;
-    const query = [rep?.email && `cc=${encodeURIComponent(rep.email)}`,
+    const query = [cc && `cc=${encodeURIComponent(cc)}`,
       `subject=${encodeURIComponent(fields.subject.value)}`,`body=${encodeURIComponent(fields.message.value)}`].filter(Boolean);
     dialog.querySelector('[data-email]').href = `mailto:${encodeURIComponent(customer.email).replaceAll('%40','@')}?${query.join('&')}`;
     status.textContent = '';
     showPreview(true);
     dialog.querySelector('[data-edit]').focus();
   });
+  const recordIntroduction=window.TXTURCart?.recordSalesIntroduction;
+  if(recordIntroduction){
+    const action=document.createElement('button');
+    action.type='button';action.textContent='Record sent introduction in Sales';
+    const result=document.createElement('p');result.setAttribute('role','status');
+    dialog.querySelector('[data-preview]').append(action,result);
+    const attempts=new Map();
+    action.onclick=async()=>{
+      const customer=context?.customer;
+      if(!customer?.email)return;
+      const key=customer.email.toLowerCase();
+      let id=attempts.get(key);
+      if(!id){
+        id='SALE-'+crypto.randomUUID();
+        attempts.set(key,id);
+      }
+      action.disabled=true;
+      try{
+        const {opportunity}=await recordIntroduction({id,email:customer.email,customer:customer.name||'',
+          title:customer.name?'Introduction · '+customer.name:'Furniture introduction'});
+        result.textContent='Recorded in Sales · '+opportunity.title;
+      }catch(error){result.textContent=error.message;}
+      finally{action.disabled=false;}
+    };
+  }
   dialog.querySelector('[data-edit]').addEventListener('click',()=>{showPreview(false);fields.message.focus();});
 };
 

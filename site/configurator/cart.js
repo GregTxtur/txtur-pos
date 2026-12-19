@@ -66,8 +66,7 @@ if (typeof document !== 'undefined') (() => {
   const study = document.body.hasAttribute('data-staff-study');
   const oldLanPreview = study && location.port === '60446';
   const lanDemo = oldLanPreview || (study && location.port === '60448');
-  const connectedStudy = lanDemo || (study && (document.body.hasAttribute('data-staff-hosted') ||
-    (['127.0.0.1', 'localhost'].includes(location.hostname) && location.port === '60445')));
+  const connectedStudy = lanDemo || (study && ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456'].includes(location.port));
   if (lanDemo) {
     const banner = document.querySelector('.staff-preview-note');
     if (banner) {
@@ -1124,7 +1123,7 @@ if (typeof document !== 'undefined') (() => {
     const gate = document.createElement('dialog');
     gate.className = 'txtur-cart pos-pin-gate';
     gate.setAttribute('aria-labelledby','pos-pin-title');
-    gate.innerHTML = '<form><div class="pos-pin-brand"><img class="pos-pin-wordmark" src="/configurator/spec-wordmark.svg" width="274" height="101" alt="Spec"><p>Furniture Configurator</p></div><h2 id="pos-pin-title">Sales register</h2><div data-bootstrap hidden><label>First name<input name="firstName" maxlength="80"></label><label>Last name<input name="lastName" maxlength="80"></label><label>Company email<input name="email" type="email"></label><label>Showroom<select name="showroom"><option value="roanoke">Roanoke</option><option value="richmond">Richmond</option></select></label></div><label class="pos-pin-field">PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="txtur-add-cart">Sign in</button><p role="status"></p></form>';
+    gate.innerHTML = '<form><div class="pos-pin-brand"><img class="pos-pin-wordmark" src="/configurator/spec-wordmark.svg" width="274" height="101" alt="Spec"><p>Furniture Configurator</p></div><h2 id="pos-pin-title">Sign in</h2><div data-bootstrap hidden><label>First name<input name="firstName" maxlength="80"></label><label>Last name<input name="lastName" maxlength="80"></label><label>Company email<input name="email" type="email"></label><label>Showroom<select name="showroom"><option value="roanoke">Roanoke</option><option value="richmond">Richmond</option></select></label></div><label class="pos-pin-field">PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="txtur-add-cart">Sign in</button><p role="status"></p></form>';
     gate.addEventListener('cancel', event => event.preventDefault());
     const staffDialog = document.createElement('dialog');
     staffDialog.className = 'txtur-cart pos-staff-dialog';
@@ -1281,6 +1280,10 @@ if (typeof document !== 'undefined') (() => {
           cart:{sellingLocation:held.cart.sellingLocation}} : null;
         restoreCart(held.cart,reference,held.addressInput);
       }
+      if (held?.cart.salesOpportunityId && customer?.email === held.cart.customer?.email) {
+        salesId=held.cart.salesOpportunityId;
+        linkedEmail=customer.email.toLowerCase();
+      }
       workVersion=version;
       if(version)sessionStorage.setItem(versionKey,version);
       else sessionStorage.removeItem(versionKey);
@@ -1291,8 +1294,54 @@ if (typeof document !== 'undefined') (() => {
         localStorage.removeItem(recoveryKey);
       }
     }
+    const salesBridge=window.TXTURSalesLink;
+    let salesId='',linkedEmail='',pendingSalesId=salesBridge?.incoming||'';
+    if(salesBridge)salesBridge.proxy=request=>post({posLookup:'quoteSalesBridge',session:localStaffSession,request});
+    async function emailQuoteCustomer(id) {
+      if (!cartReady || !salesBridge) throw Error('Sign in to Spec to open this quote.');
+      const staffSession=localStaffSession;
+      const {opportunity}=await salesBridge.request('get',{id});
+      if (!cartReady || staffSession!==localStaffSession) throw Error('Sign in to Spec to open this quote.');
+      const alreadyLinked=salesId===id && customer?.email?.toLowerCase()===opportunity.email;
+      const sameCustomer=customer?.email?.toLowerCase()===opportunity.email;
+      if (!alreadyLinked && (lines.length || localQuote || (customer && !sameCustomer))) {
+        throw Error('Save or clear your current sale, then reopen this email quote.');
+      }
+      if (!alreadyLinked) {
+        if (!customer) {
+          customer={name:opportunity.customer || opportunity.email,email:opportunity.email};
+          sessionStorage.setItem(customerKey,JSON.stringify(customer));
+          refreshCustomerLabel?.();
+        }
+        salesId=id;linkedEmail=opportunity.email;pendingSalesId='';
+        save();
+        await pushWorkspace(workspace());
+      }
+      return opportunity;
+    }
+    dialog.emailQuoteCustomer=emailQuoteCustomer;
+    dialog.syncEmailQuoteCart=()=>pushWorkspace(workspace());
+    const linkSales=document.createElement('button');
+    linkSales.type='button';linkSales.textContent='Link Sales opportunity';
+    linkSales.hidden=!salesBridge;
+    saveDraftButton.after(linkSales);
+    linkSales.onclick=async()=>{
+      try{
+        if(!customer?.email){showCustomerForm?.();return;}
+        const opportunity=await salesBridge.choose({email:customer.email,customer:customer.name||''});
+        salesId=opportunity.id;linkedEmail=opportunity.email;pendingSalesId='';
+        status.textContent='Sales opportunity: '+opportunity.title+'. Save the draft to link it.';
+      }catch(error){status.textContent=error.message;}
+    };
+    async function selectIncomingSales(){
+      if(!pendingSalesId)return;
+      const {opportunity}=await salesBridge.request('get',{id:pendingSalesId});
+      if(customer.email.toLowerCase()!==opportunity.email)throw Error('Choose the customer linked to this Sales opportunity.');
+      salesId=opportunity.id;linkedEmail=opportunity.email;pendingSalesId='';
+    }
     function quoteCart() {
       return {customer,fulfillment:mode(),lines,discounts,sellingLocation:sellingLocation.value,
+        ...(salesId&&customer?.email?.toLowerCase()===linkedEmail&&{salesOpportunityId:salesId}),
         ...(mode() === 'delivery' && {address:quote?.address,deliveryFee:quote?.fee,
           ...(quote?.manual && {manualDelivery:true,automaticDeliveryFee:quote.automaticFee})})};
     }
@@ -1303,10 +1352,15 @@ if (typeof document !== 'undefined') (() => {
       busy = true;
       render();
       try {
+        await selectIncomingSales();
         const cart = quoteCart();
         const {quote:record,link} = await post({posLookup:'quoteSave',session:localStaffSession,
           id:localQuote?.number,revision:localQuote?.revision,cart});
         setLocalQuote(record);
+        if(cart.salesOpportunityId){
+          try{await salesBridge.request('link',{id:cart.salesOpportunityId,app:'Spec',record:record.number,title:record.number.slice(0,11)});}
+          catch(error){throw Error('Draft saved. '+error.message+' Save again to retry the Sales link.');}
+        }
         return {number:record.number.slice(0,11),link};
       } finally {
         busy = false;
@@ -1390,6 +1444,23 @@ if (typeof document !== 'undefined') (() => {
       window.TXTURStaffAuthenticated = true;
       document.dispatchEvent(new Event('txtur:staff-authenticated'));
     }
+    if(pendingSalesId){
+      document.addEventListener('txtur:staff-authenticated',async()=>{
+        try{
+          const {opportunity}=await salesBridge.request('get',{id:pendingSalesId});
+          if(!customer&&!lines.length&&!localQuote){
+            customer={name:opportunity.customer,email:opportunity.email};
+            sessionStorage.setItem(customerKey,JSON.stringify(customer));
+            refreshCustomerLabel?.();
+            save();
+          }
+          if(customer?.email?.toLowerCase()===opportunity.email){
+            salesId=opportunity.id;linkedEmail=opportunity.email;pendingSalesId='';
+            status.textContent='Sales opportunity: '+opportunity.title+'.';
+          }else status.textContent='Choose the customer for '+opportunity.title+' before saving.';
+        }catch(error){status.textContent=error.message;}
+      },{once:true});
+    }
     let setup = false;
     async function loadStaff() {
       if (!localStaffSession && !gate.open) gate.showModal();
@@ -1406,7 +1477,7 @@ if (typeof document !== 'undefined') (() => {
         gate.querySelector('[data-bootstrap]').hidden = !setup;
         for (const field of ['firstName','lastName','email']) login.elements[field].required = setup;
         login.elements.pin.pattern = setup ? '[0-9]{4}' : '[0-9]{4}|[0-9]{6,12}';
-        login.querySelector('h2').textContent = setup ? 'Create register administrator' : 'Sales register';
+        login.querySelector('h2').textContent = setup ? 'Create register administrator' : 'Sign in';
         login.querySelector('button').textContent = setup ? 'Create administrator' : 'Sign in';
         if (localStaff) {
           await secureRegisterCart();
@@ -1543,7 +1614,7 @@ if (typeof document !== 'undefined') (() => {
       clearCart.showModal();
     });
     function resetCart(removeCustomer) {
-      lines=[];discounts={};
+      lines=[];discounts={};salesId='';linkedEmail='';
       if(removeCustomer){
         clearCustomer();
         fulfillment.querySelector('[value=pickup]').checked=true;
@@ -1586,6 +1657,7 @@ if (typeof document !== 'undefined') (() => {
       lines = saved.lines;
       discounts = saved.discounts || {};
       customer = saved.customer;
+      if(salesBridge){salesId=saved.salesOpportunityId||'';linkedEmail=customer?.email?.toLowerCase()||'';}
       refreshCustomerLabel?.();
       sessionStorage.setItem(customerKey,JSON.stringify(customer));
       sellingLocation.value = saved.sellingLocation;
@@ -1615,6 +1687,17 @@ if (typeof document !== 'undefined') (() => {
       resume.close();
       quoteStatus.textContent = `Opened ${record.number.slice(0,11)}.`;
       open();
+    }
+    const incomingSalesQuote=new URLSearchParams(location.search).get('salesQuote');
+    if(incomingSalesQuote&&/^QT-[0-9a-f-]{36}$/.test(incomingSalesQuote)){
+      document.addEventListener('txtur:staff-authenticated',async()=>{
+        try{
+          const {quotes}=await post({posLookup:'quoteFind',session:localStaffSession,search:incomingSalesQuote});
+          const record=quotes.find(item=>item.number===incomingSalesQuote);
+          if(!record)throw Error('This linked Spec draft could not be opened.');
+          reopenQuote(record);
+        }catch(error){quoteStatus.textContent=error.message;}
+      },{once:true});
     }
     async function searchQuotes() {
       const version = ++searchVersion;
@@ -1746,6 +1829,16 @@ if (typeof document !== 'undefined') (() => {
         print.className = 'txtur-add-cart';
         const emailField = quoteEmailField();
         const quoteEmail = emailField.querySelector('input');
+        const ccField = document.createElement('label');
+        ccField.textContent = 'Cc (optional)';
+        const cc = document.createElement('select');
+        cc.append(new Option('No one',''));
+        ccField.append(cc);
+        ccField.hidden = true;
+        salesEmailRecipients().then(recipients => {
+          for (const {name,email} of recipients) cc.add(new Option(name || email,email));
+          ccField.hidden = recipients.length === 0;
+        }).catch(() => {});
         const emailDraft = document.createElement('a');
         emailDraft.textContent = 'Open email draft';
         const attachHelp = document.createElement('p');
@@ -1821,9 +1914,7 @@ if (typeof document !== 'undefined') (() => {
             review.hash = new URLSearchParams({quote:link}).toString();
             customerCopy.href = review.href;
             customerCopy.hidden = false;
-            emailDraft.href = 'mailto:' + encodeURIComponent(customer.email).replaceAll('%40','@') +
-              '?subject=' + encodeURIComponent('Your TXTUR furniture quote') +
-              '&body=' + encodeURIComponent(`Please find your itemized TXTUR quote attached. Review it here: ${review.href}\n\nOnly continue to Shopify payment when you’re ready to pay.`);
+            updateEmailDraft();
             emailDraft.hidden = false;
             shareStatus.textContent = 'Save the customer copy as a PDF and attach it to the draft.'+
               (lines.some(line=>line.customDrawing)?' Download and attach each configured drawing as well.':'')+
@@ -1832,6 +1923,13 @@ if (typeof document !== 'undefined') (() => {
           finally { prepare.disabled = false; }
         });
         emailDraft.hidden = true;
+        function updateEmailDraft() {
+          emailDraft.href = 'mailto:' + encodeURIComponent(customer.email).replaceAll('%40','@') +
+            '?subject=' + encodeURIComponent('Your TXTUR furniture quote') +
+            (cc.value && cc.value.toLowerCase() !== customer.email.toLowerCase() ? '&cc=' + encodeURIComponent(cc.value) : '') +
+            '&body=' + encodeURIComponent(`Please find your itemized TXTUR quote attached. Review it here: ${customerCopy.href}\n\nOnly continue to Shopify payment when you’re ready to pay.`);
+        }
+        cc.addEventListener('change',()=>{if (!emailDraft.hidden) updateEmailDraft();});
         quoteEmail.addEventListener('input',()=>{
           contactLine.textContent = [customer?.name,customer?.email,customer?.phone].filter(Boolean).join(' · ');
           emailDraft.hidden = true;
@@ -1851,7 +1949,7 @@ if (typeof document !== 'undefined') (() => {
           });
           actions.append(download);
         }
-        footer.append(emailField,actions,attachHelp,shareStatus);
+        footer.append(emailField,ccField,actions,attachHelp,shareStatus);
         invoice.classList.add('txtur-print-quote');
         invoice.replaceChildren(heading,information,items,totals,footer);
         dialog.close();
@@ -1904,8 +2002,119 @@ if (typeof document !== 'undefined') (() => {
       render();
     }
   });
+  const planParams = new URLSearchParams(location.search);
+  const plannerId = connectedStudy && !lanDemo ? planParams.get('plan') : null;
+  let plannerRecord, plannerLine;
+  const plannerUrl = line => {
+    const url = new URL(location.pathname,location.origin);
+    url.searchParams.set('plan',plannerId);
+    if (line) {
+      url.searchParams.set('planLine',line.id);
+      url.searchParams.set('product',line.route);
+    }
+    return url.href;
+  };
+  const planLineAdded = id => lines.some(line => line.plannerId === plannerId && line.plannerLine === id);
+  function availablePlannerCart() {
+    const activePlannerCart=lines.length>0 && lines.every(line=>line.plannerId===plannerId);
+    const email=plannerRecord.customer.email.toLowerCase();
+    return (!localQuote||activePlannerCart) && (!lines.length||activePlannerCart) &&
+      (!customer || (customer.email||'').toLowerCase()===email || (activePlannerCart&&!email));
+  }
+  async function openPlannerSale() {
+    if(!plannerId)return;
+    const section=document.createElement('section');
+    section.className='staff-plan-handoff';
+    const heading=document.createElement('h2');
+    heading.textContent='Planner Sale';
+    const message=document.createElement('p');
+    message.setAttribute('role','status');
+    section.append(heading,message);
+    document.querySelector('.staff-tools').after(section);
+    try {
+      ({plan:plannerRecord}=await post({posLookup:'quotePlanOpen',session:localStaffSession,id:plannerId}));
+      if(!availablePlannerCart()){
+        const originalId=lines[0]?.plannerId;
+        if(originalId&&originalId!==plannerId&&lines.every(line=>line.plannerId===originalId)){
+          const {plan:original}=await post({posLookup:'quotePlanOpen',session:localStaffSession,id:originalId});
+          const sameItems=plan=>plan.lines.map(({route,size,width,depth,quantity,orientation})=>
+            JSON.stringify([route,size,width,depth,quantity,orientation])).sort().join('\n');
+          if(original.title===plannerRecord.title && original.customer.email===plannerRecord.customer.email &&
+             original.customer.name===plannerRecord.customer.name && sameItems(original)===sameItems(plannerRecord)){
+            const resume=new URL(plannerUrl());resume.searchParams.set('plan',originalId);
+            location.replace(resume.href);return;
+          }
+        }
+        throw Error('Finish or clear the current sale before opening this plan.');
+      }
+      if(!customer&&lines.length&&plannerRecord.customer.email){
+        customer={...plannerRecord.customer};
+        sessionStorage.setItem(customerKey,JSON.stringify(customer));
+        refreshCustomerLabel?.();
+        render();
+      }
+      const requested=planParams.get('planLine');
+      if(requested!==null){
+        plannerLine=plannerRecord.lines.find(line=>String(line.id)===requested);
+        if(!plannerLine||planParams.get('product')!==plannerLine.route||planLineAdded(plannerLine.id)){
+          location.replace(plannerUrl());return;
+        }
+        const back=document.createElement('a');
+        back.href=plannerUrl();
+        back.textContent='Back to planned products';
+        section.append(back);
+        message.textContent=`Choose options for ${plannerLine.name}${plannerLine.orientation?' · '+plannerLine.orientation:''} · ${plannerLine.width}″ × ${plannerLine.depth}″ · Qty ${plannerLine.quantity}`;
+        return;
+      }
+      message.textContent=[plannerRecord.title,plannerRecord.customer.name].filter(Boolean).join(' · ');
+      const list=document.createElement('ul');
+      for(const line of plannerRecord.lines){
+        const item=document.createElement('li');
+        const description=`${line.name}${line.orientation?' · '+line.orientation:''} · ${line.width}″ × ${line.depth}″ · Qty ${line.quantity}`;
+        if(planLineAdded(line.id))item.textContent=description+' · In sale';
+        else {
+          const link=document.createElement('a');
+          link.href=plannerUrl(line);link.textContent=description+' · Choose options';
+          item.append(link);
+        }
+        list.append(item);
+      }
+      section.append(list);
+      const catalog=document.querySelector('[data-catalog]');
+      catalog.hidden=true;
+      if(lines.length){
+        const review=document.createElement('button');
+        review.type='button';review.textContent='Review Sale';
+        review.onclick=()=>reviewSale.click();
+        section.append(review);
+      }
+    } catch(error){message.textContent=error.message;}
+  }
+  const plannerReady = plannerId
+    ? new Promise(resolve=>{
+        if(window.TXTURStaffAuthenticated)resolve();
+        else document.addEventListener('txtur:staff-authenticated',resolve,{once:true});
+      }).then(openPlannerSale)
+    : Promise.resolve();
+  async function salesEmailRecipients(customerEmail) {
+    if (!connectedStudy || !localStaffSession) return [];
+    const {recipients} = await post({posLookup:'quoteStaffEmailRecipients',session:localStaffSession});
+    return recipients.filter(({email}) => email.toLowerCase() !== customerEmail?.trim().toLowerCase());
+  }
   window.TXTURCart = {
-    ...(study && {introductionContext: () => ({
+    emailQuoteCustomer: id => {
+      if (!dialog.emailQuoteCustomer) throw Error('Open the connected Spec beta to start an email quote.');
+      return dialog.emailQuoteCustomer(id);
+    },
+    syncEmailQuoteCart: () => dialog.syncEmailQuoteCart(),
+    plannerReady,
+    plannerLine:()=>plannerLine,
+    ...(connectedStudy&&!lanDemo&&window.TXTURSalesLink&&{
+      recordSalesIntroduction: context=>post({posLookup:'quoteSalesBridge',session:localStaffSession,request:{
+        action:'create',id:context.id,title:context.title,email:context.email,customer:context.customer
+      }})
+    }),
+    ...(study && {salesEmailRecipients,introductionContext: () => ({
       customer: customer && {name:customer.name,email:customer.email},
       rep: localStaff && {name:localStaff.name,email:localStaff.email},
     })}),
@@ -1926,10 +2135,23 @@ if (typeof document !== 'undefined') (() => {
     return input;
   }, add(line, note) {
     if (busy || !line || !Number.isFinite(line.amount)) return;
+    if(plannerId){
+      if(!plannerLine || line.productPath!==plannerLine.route ||
+         (plannerLine.orientation&&line.selections?.orientation!==plannerLine.orientation) ||
+         planLineAdded(plannerLine.id) || !availablePlannerCart())return;
+      line={...line,plannerId,plannerLine:plannerLine.id};
+      if(!customer&&plannerRecord.customer.email){
+        customer={...plannerRecord.customer};
+        sessionStorage.setItem(customerKey,JSON.stringify(customer));
+        refreshCustomerLabel?.();
+      }
+    }
     const value = study ? note?.value.trim() : '';
     lines.push(value ? {...line, details:[...line.details, ['Item note', value]]} : line);
     save();
-    if (!reviewSale) open();
+    if(plannerLine)location.assign(plannerUrl());
+    else if (!reviewSale) open();
+    return true;
   }};
   render();
   if ((recovery === 'canceled' || incomingDraft) && lines.length) open();

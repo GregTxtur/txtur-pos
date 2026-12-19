@@ -34,7 +34,6 @@ function draftInput(configPath, cart, delivery) {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) throw Error('Enter a quantity from 1 to 999.');
     const pricedLine = (title, amount, attributes) => draftLine(title,amount,line.amount,attributes,quantity);
     if (line.consoleBuild) {
-      if (!staffDraft) throw Error('Build a console through the sales register.');
       const {consoleQuote}=require(resolve(configPath,'console-model.mjs'));
       const prices=JSON.parse(readFileSync(join(configPath,'console-prices.json')));
       const built=consoleQuote(prices,line.consoleBuild);
@@ -89,7 +88,8 @@ function draftInput(configPath, cart, delivery) {
     if (burch && (options.material !== 'crypton' || !product.fabric)) throw Error('Choose a fabric configuration for Burch.');
     const {amount, variant, deep, leather, premium, factoryPending, customCut, detail} = quote(product, catalog, options);
     if (options.customCut != null && !customCut) throw Error(detail);
-    if (factoryPending) throw Error('This chaise configuration needs a confirmed factory SKU before ordering.');
+    const manualFactory = factoryPending && product.allowManualFactoryIdentification === true && variant && Number.isFinite(amount);
+    if (factoryPending && !manualFactory) throw Error('This chaise configuration needs a confirmed factory SKU before ordering.');
     const componentCodes = product.modulePricing?.codes;
     const modules = [];
     if (componentCodes?.length > 1) {
@@ -105,11 +105,17 @@ function draftInput(configPath, cart, delivery) {
     }
     const finishSpecies = options.legWood || variant.wood;
     const legFinish = finishSpecies === 'Walnut' ? 'Clear Coat' : options.legFinish;
+    const dimensions = deep ? variant.deepDimensions : variant.dimensions;
     const attributes = [
       ['Cushion layout', variant.layout],
       ['Orientation', variant.orientation],
       ['Chaise extension', product.chaiseExtensions && `${options.chaiseExtension ?? variant.verifiedChaiseExtension}″`],
-      ['Seat depth', deep ? 'Deep' : variant.dimensions.seatDepth && 'Standard'],
+      ['Seat depth', deep ? 'Deep' : (manualFactory || variant.dimensions.seatDepth) && 'Standard'],
+      ['Overall dimensions', manualFactory && [
+        dimensions?.width && `${dimensions.width}″ W`,
+        dimensions?.depth && `${dimensions.depth}″ D`,
+        dimensions?.height && `${dimensions.height}″ H`,
+      ].filter(Boolean).join(' × ')],
       ['Seat feel', product.inserts ? (options.insert === 'spring' ? 'Spring Core' : 'High-Tech Foam') :
         product.fixedFoam && 'High-Tech Foam'],
       ['Upholstery', custom ? 'Custom upholstery' : product.fabric && (leather ? (carroll ? 'Carroll Leather' : 'Moore & Giles Leather') : burch ? 'Burch Fabric' : 'Crypton Home Performance Fabric')],
@@ -132,7 +138,7 @@ function draftInput(configPath, cart, delivery) {
       ['Finished height', product.tableVariants && `${variant.dimensions.height}″`],
       ['Factory tabletop SKU', product.tableVariants && variant.sku],
       ['Factory review', product.tableVariants && !variant.sku && 'Match tabletop SKU in Airtable'],
-      ['Factory SKU', !product.tableVariants && (premium ? null : deep ? variant.deepSku : variant.sku)],
+      ['Factory SKU', !product.tableVariants && !manualFactory && (premium ? null : deep ? variant.deepSku : variant.sku)],
       ...componentDetails(modules),
     ];
     return pricedLine(product.title, amount, attributes);
@@ -471,6 +477,28 @@ if (require.main === module) {
       await shopifyQuery(connection.shop,token,'query { shop { id } }',{});
       console.log(JSON.stringify({connected:true}));
       return;
+    }
+    if (cart.posLookup === 'quoteSalesBridge') {
+      const {servePosQuotes} = require('./pos-quotes.cjs');
+      const {staff} = await servePosQuotes(configPath,{posLookup:'quoteStaffStatus',session:cart.session});
+      if (!staff) throw Error('Sign in to the register before linking a Sales opportunity.');
+      const allowed=new Set(['list','get','create','link','quoteRead']);
+      if(!allowed.has(cart.request?.action))throw Error('Unsupported Sales action.');
+      let response;
+      try {
+        const bridgeHeaders={'Content-Type':'application/json',Origin:'http://127.0.0.1:60445'};
+        const isEmailQuote=cart.request.action==='quoteRead';
+        if (isEmailQuote) {
+          bridgeHeaders['X-TXTUR-Sales']=readFileSync(resolve(__dirname,'../../work/txtur-comms/.sales-bridge/token'),'utf8');
+        }
+        response=await fetch('http://127.0.0.1:'+(isEmailQuote?60472:60459)+'/sales',{
+          method:'POST',headers:bridgeHeaders,
+          body:JSON.stringify(cart.request),signal:AbortSignal.timeout(4000)
+        });
+      }catch{throw Error(cart.request.action==='quoteRead'?'The local email quote service is unavailable.':'The local Sales link service is unavailable.');}
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error||'Sales could not link this record.');
+      console.log(JSON.stringify(data));return;
     }
     if (/^quote[A-Z]/.test(cart.posLookup || '')) {
       const {servePosQuotes} = require('./pos-quotes.cjs');

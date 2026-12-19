@@ -16,15 +16,190 @@
 
 <link rel="stylesheet" href="/configurator/configure.css">
 <link rel="stylesheet" href="/configurator/cart.css">
-<script defer src="/configurator/pricing.js"></script>
+<script defer src="/configurator/pricing.js?v=divided-sectional-defaults"></script>
 <script defer src="/configurator/cart.js"></script>
 <script defer src="/configurator/swatch-picker.js"></script>
-<script defer src="/configurator/configure.js?v=table-wood-switch"></script>
+<script defer src="/configurator/configure.js?v=divided-sectional-defaults"></script>
 <link rel="stylesheet" href="/configurator/product-layout.css">
-<script defer src="/configurator/product-layout.js?v=single-hero"></script>
+<script defer src="/configurator/product-layout.js?v=shop-summary"></script>
 <link rel="stylesheet" href="/configurator/block-flagship.css">
 <link rel="stylesheet" href="/configurator/gallery-switch-cue.css">
 <script defer src="/configurator/block-flagship.js"></script>
+
+<style id="block-local-design-review">
+@media screen {
+  #block-configure {
+    --block-ink: #19241f;
+    --block-paper: #f3f2ec;
+    --block-pine: #3f4643;
+    --block-sage: #e2eae1;
+    --block-rule: #cbd5cc;
+    --block-focus: #174e9c;
+    color: var(--block-ink);
+  }
+  #block-configure .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+    gap: clamp(24px, 4vw, 60px);
+    max-width: 1480px;
+    align-items: start;
+  }
+  #block-configure .product-info { min-width: 0; }
+  #block-configure .product-info h1 {
+    font-size: clamp(34px, 4.4vw, 62px);
+    line-height: 1.04;
+    margin-bottom: 12px;
+  }
+  #block-configure .gallery {
+    min-width: 0;
+    padding: 0;
+    border-radius: 8px;
+    background-color: #fff;
+  }
+  #block-configure .gallery > img.main {
+    width: 100%;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+  #block-configure .txtur-config {
+    --study-rule: var(--block-rule);
+    --study-paper: #fff;
+    border-color: var(--block-rule);
+    box-shadow: none;
+  }
+  #block-configure .txtur-config > h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+  }
+  #block-configure .study-live-preview {
+    background: var(--block-paper);
+    border: 1px solid var(--block-rule);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  #block-configure .study-live-title {
+    align-items: center;
+    padding: 9px 11px;
+    border-radius: 6px;
+  }
+  #block-configure .study-live-title > strong { color: var(--block-ink); }
+  #block-configure [data-live-price] {
+    color: var(--block-pine);
+    font-size: clamp(1.18rem, 2vw, 1.5rem);
+    font-variant-numeric: tabular-nums;
+  }
+  #block-configure .study-live-dimensions {
+    color: var(--block-ink);
+    font-size: .82rem;
+    line-height: 1.5;
+  }
+  #block-configure .study-live-specs-link { background: transparent; }
+  #block-configure .txtur-options { gap: 12px; }
+  #block-configure :is(button, select, input:not([type=radio])) { border-radius: 7px; }
+  #block-configure :is(.phase-one-views, .thumbs) button[aria-pressed=true] {
+    background: var(--block-sage);
+    border-color: var(--block-pine);
+  }
+  #block-configure .txtur-options label:has(> input[type=radio]:checked) {
+    background: var(--block-sage);
+    border-color: #769383;
+  }
+  #block-configure .txtur-options label:has(> input[type=radio]:focus-visible),
+  #block-configure :focus-visible {
+    outline: 2px solid var(--block-focus);
+    outline-offset: 2px;
+  }
+  #block-configure .txtur-config .txtur-add-cart:not(:disabled) {
+    background: var(--block-pine);
+    color: #fff;
+  }
+}
+@media screen and (min-width: 761px) and (min-height: 640px) {
+  #block-configure .product .gallery.txtur-website-gallery {
+    top: calc(var(--study-header-height, 4rem) + var(--block-bar-height, 2.75rem) + .5rem);
+    height: auto;
+    max-height: calc(100dvh - var(--study-header-height, 4rem) - var(--block-bar-height, 2.75rem) - 1.5rem);
+    justify-content: start;
+  }
+}
+@media screen and (max-width: 760px) {
+  #block-configure .product {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  #block-configure .gallery {
+    width: auto;
+    margin-inline: -8px;
+  }
+  #block-configure .study-live-preview { position: static; }
+}
+@media screen {
+  #block-configure .study-live-title:has(.block-review-dimensions:not([hidden])) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  #block-configure .block-review-dimensions {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--block-ink);
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media print {
+  #block-configure .block-review-dimensions { display: none; }
+}
+@media screen and (min-width: 761px) and (min-height: 501px) {
+  /* The floating Gallery switch occupies the photo column only. */
+  #block-configure .txtur-config .study-live-preview {
+    top: var(--block-header-height, 0px);
+  }
+  #block-configure .study-live-preview { padding: 5px; }
+  #block-configure .study-live-title { padding: 5px 8px; }
+  #block-configure .study-live-cells { padding-block: 5px; }
+  #block-configure .study-live-cell {
+    grid-template-rows: 1.85rem auto;
+    gap: 3px;
+  }
+  #block-configure .study-live-cell img { max-height: 1.65rem; }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (location.hash === '#block-configure') {
+    document.querySelector('.block-view-switch [aria-controls="block-configure"]')?.click();
+  }
+  const config = document.querySelector('#block-configure');
+  function connectDimensions() {
+    const dimensions = config.querySelector('.dims');
+    const summary = config.querySelector('.study-live-title');
+    if (!dimensions || !summary) return false;
+    const line = document.createElement('p');
+    line.className = 'block-review-dimensions';
+    summary.append(line);
+    function updateDimensions() {
+      line.textContent = dimensions.textContent.trim();
+      line.hidden = !line.textContent;
+    }
+    updateDimensions();
+    new MutationObserver(updateDimensions).observe(dimensions, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+    return true;
+  }
+  if (!connectDimensions()) {
+    const pending = new MutationObserver(() => {
+      if (connectDimensions()) pending.disconnect();
+    });
+    pending.observe(config, {childList: true, subtree: true});
+  }
+});
+</script>
+<!-- end Block Sofa design review -->
+<link rel="stylesheet" href="/configurator/shop-product-facelift.css?v=product-heading">
+<script defer src="/configurator/shop-product-facelift.js?v=1"></script>
 </head>
 <body class=" txtur-product-review">
 <a class="skip" href="#main">Skip to content</a>
@@ -89,11 +264,9 @@
     <section class="band band-tight" id="block-configure">
   <div class="wrap product">
     <div class="gallery">
-      <img class="main" src="/img/80310-1__da8fca.jpg" alt="8′ Block Sofa" data-pagefind-meta="image[src]">
+      <img class="main" src="/img/phase-one/191-80318-front.webp" alt="8′ Block Sofa" data-pagefind-meta="image[src]">
       
-      <div class="thumbs">
-        <button type="button" data-src="/img/80310-1__da8fca.jpg" aria-pressed="true" aria-label="View image 1"><img src="/img/80310-1__da8fca.jpg" alt="" loading="lazy"></button><button type="button" data-src="/img/80310-2__0353d1.jpg" aria-pressed="false" aria-label="View image 2"><img src="/img/80310-2__0353d1.jpg" alt="" loading="lazy"></button><button type="button" data-src="/img/80310-3__620a3e.jpg" aria-pressed="false" aria-label="View image 3"><img src="/img/80310-3__620a3e.jpg" alt="" loading="lazy"></button><button type="button" data-src="/img/80310-4__817745.jpg" aria-pressed="false" aria-label="View image 4"><img src="/img/80310-4__817745.jpg" alt="" loading="lazy"></button>
-      </div>
+      
       
     </div>
     <div class="product-info">
@@ -109,18 +282,8 @@
       
       <p class="dims" data-feet-and-inches><strong>Dimensions</strong> — 31&#34; H × 96″ W (8′) × 40&#34; D</p>
       
-      <details class="specs">
-        <summary>Options</summary>
-        <ul class="spec-list">
-          <li>12 standard fabrics and leathers to choose from — or send us your own (COM)</li>
-          <li>Finishes: Clear Coat Finish (on Beech), Three AM Black Finish (on Beech), Cityscape Finish (on Beech), Stout Finish (on Beech), Nightcap Finish (on Beech), Log Cabin Finish (on Beech), Lager Finish (on Beech), Sandalwood Finish (on Beech), Blanco Finish (on Beech)</li>
-          <li>Customize: upholstery, frame finish</li>
-          
-        </ul>
-        <p class="small">Pricing in a specific fabric, leather or finish: ask below and a real person will quote it.</p>
-      </details>
       
-      <p class="desc">We build the 8′ Block Sofa to feel as good in year five as it does on day one. The frame is engineered and built in our own mill — cut, shaped, and assembled by us, not bought in — so we know exactly what's under the fabric. The cushions are Ultracel foam, chosen for how it holds its shape and support through years of real use, not for how it feels on a showroom floor. Upholstery is done by hand a few steps from the frame shop, by craftspeople with an average of 19 years at the bench. Everything — frame, foam, fabric, finish — happens under one roof, so nothing gets lost between the people who design it and the people who build it.</p><p class="desc">The 8′ Block Sofa is eminently customizable — to your exact needs and wants. Let a Txtur craftsperson help you configure it: fabric or leather from hundreds in our library (or send us your own), wood finish, cushion type and configuration — firmer or softer, loose or tight back, bench or split seat — and dimensions when the room demands it. We are here to help you make it yours.</p><p class="desc">Sold direct from the factory, so your money goes into the piece instead of the middlemen. And covered by Upcycle: when life changes, we take it back and credit you toward the next piece.</p>
+      <p class="desc">Broad arms and a low, architectural profile give Block its presence. Deep cushions make it an easy place to stretch out.</p>
       <div class="cta-row" data-pagefind-ignore>
         <a class="btn btn-ghost" href="/showrooms/">See it in a showroom</a>
       </div>
@@ -150,13 +313,13 @@
     <div class="section-head"><h2>More sofas &amp; loveseats</h2><a class="text-link" href="/collections/#sofas">See all</a></div>
     <div class="grid-4">
       
-      <a class="card product-card" href="/collections/clip-sofa-standard/"><img src="/img/80282-1__e66ee3.jpg" alt="Clip Sofa" loading="lazy"><div class="card-body"><h3>7′ Clip Sofa</h3><p>Sofas &amp; Loveseats</p></div></a>
+      <a class="card product-card" href="/collections/clip-sofa-standard/"><img src="/img/phase-one/clip-sofa-browse-scale.webp" alt="Clip Sofa" loading="lazy"><div class="card-body"><h3>7′ Clip Sofa</h3><p>Sofas &amp; Loveseats</p></div></a>
       
-      <a class="card product-card" href="/collections/clip-studio-sofa/"><img src="/img/80281-1__9c63ac.jpg" alt="Clip Studio Sofa" loading="lazy"><div class="card-body"><h3>75″ Clip Studio Sofa</h3><p>Sofas &amp; Loveseats</p></div></a>
+      <a class="card product-card" href="/collections/clip-studio-sofa/"><img src="/img/phase-one/clip-studio-sofa-browse-scale.webp" alt="Clip Studio Sofa" loading="lazy"><div class="card-body"><h3>75″ Clip Studio Sofa</h3><p>Sofas &amp; Loveseats</p></div></a>
       
-      <a class="card product-card" href="/collections/contour-sofa/"><img src="/img/80714-1__6835c2.jpg" alt="Contour 7&#39; Sofa" loading="lazy"><div class="card-body"><h3>7′ Contour Sofa</h3><p>Sofas &amp; Loveseats</p></div></a>
+      <a class="card product-card" href="/collections/contour-sofa/"><img src="/img/phase-one/contour-7-sofa-browse-scale.webp" alt="Contour 7&#39; Sofa" loading="lazy"><div class="card-body"><h3>7′ Contour Sofa</h3><p>Sofas &amp; Loveseats</p></div></a>
       
-      <a class="card product-card" href="/collections/loom-sofa/"><img src="/img/80315WA_side__b9cc7b.jpg" alt="Loom Sofa" loading="lazy"><div class="card-body"><h3>63″ Loom Sofa</h3><p>Sofas &amp; Loveseats</p></div></a>
+      <a class="card product-card" href="/collections/loom-sofa/"><img src="/img/phase-one/loom-sofa-browse-scale.webp" alt="Loom Sofa" loading="lazy"><div class="card-body"><h3>63″ Loom Sofa</h3><p>Sofas &amp; Loveseats</p></div></a>
       
     </div>
   </div>
@@ -273,7 +436,7 @@
 <script>
 window.TXTUR = { crm: "https://txturtools.com/crm/webhooks/website", token: "8SJ-Lc-coq7BYFsVCkfCOCpcGAvv8FJa" };
 </script>
-<script src="/js/site.js?v=202612071353" defer></script>
+<script src="/js/site.js?v=shop-availability" defer></script>
 <script>(function(d,t){var BASE_URL="https://chat.txturtools.com";var g=d.createElement(t),s=d.getElementsByTagName(t)[0];g.src=BASE_URL+"/packs/js/sdk.js";g.defer=true;g.async=true;s.parentNode.insertBefore(g,s);g.onload=function(){window.chatwootSettings={position:"right",type:"standard",launcherTitle:"Talk to us"};window.chatwootSDK.run({websiteToken:"FoquJHb2Zs8Fo8wunYWMPFWe",baseUrl:BASE_URL})}})(document,"script");</script>
 </body>
 </html>

@@ -1,0 +1,321 @@
+@media screen {
+  #main .product {
+    --shop-ink: #19241f;
+    --shop-paper: #f3f2ec;
+    --shop-pine: #3f4643;
+    --shop-sage: #e2eae1;
+    --shop-rule: #cbd5cc;
+    --shop-focus: #174e9c;
+    color: var(--shop-ink);
+  }
+  #main .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+    gap: clamp(24px, 4vw, 60px);
+    max-width: 1480px;
+    align-items: start;
+  }
+  #main .product .product-info { min-width: 0; }
+  #main .product .product-info h1 {
+    font-size: clamp(34px, 4.4vw, 62px);
+    line-height: 1.04;
+    margin-bottom: 12px;
+  }
+  #main .product .gallery {
+    min-width: 0;
+    padding: 0;
+    border-radius: 8px;
+    background-color: #fff;
+  }
+  #main .product .gallery > img.main {
+    width: 100%;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+  #main .product .txtur-config {
+    --study-rule: var(--shop-rule);
+    --study-paper: #fff;
+    border-color: var(--shop-rule);
+    box-shadow: none;
+  }
+  #main .product .txtur-config > h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+  }
+  #main .product .study-live-preview {
+    background: var(--shop-paper);
+    border: 1px solid var(--shop-rule);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  #main .product .study-live-title {
+    align-items: center;
+    padding: 9px 11px;
+    border-radius: 6px;
+  }
+  #main .product .study-live-title > strong { color: var(--shop-ink); }
+  #main .product [data-live-price] {
+    color: var(--shop-pine);
+    font-size: clamp(1.18rem, 2vw, 1.5rem);
+    font-variant-numeric: tabular-nums;
+  }
+  #main .product .study-live-dimensions {
+    color: var(--shop-ink);
+    font-size: .82rem;
+    line-height: 1.5;
+  }
+  #main .product .study-live-specs-link { background: transparent; }
+  #main .product .txtur-options { gap: 12px; }
+  #main .product :is(button, select, input:not([type=radio])) { border-radius: 7px; }
+  #main .product :is(.phase-one-views, .thumbs) button[aria-pressed=true] {
+    background: var(--shop-sage);
+    border-color: var(--shop-pine);
+  }
+  #main .product .txtur-options label:has(> input[type=radio]:checked) {
+    background: var(--shop-sage);
+    border-color: #769383;
+  }
+  #main .product .txtur-options label:has(> input[type=radio]:focus-visible),
+  #main .product :focus-visible {
+    outline: 2px solid var(--shop-focus);
+    outline-offset: 2px;
+  }
+  #main .product .txtur-config .txtur-add-cart:not(:disabled) {
+    background: var(--shop-pine);
+    color: #fff;
+  }
+}
+@media screen and (min-width: 761px) and (min-height: 640px) {
+  #main .product .gallery.txtur-website-gallery {
+    top: calc(var(--study-header-height, 4rem) + var(--block-bar-height, 0px) + .5rem);
+    height: auto;
+    max-height: calc(100dvh - var(--study-header-height, 4rem) - var(--block-bar-height, 0px) - 1.5rem);
+    justify-content: start;
+  }
+}
+@media screen and (max-width: 760px) {
+  #main .product {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  #main .product .gallery {
+    width: auto;
+    margin-inline: -8px;
+  }
+  #main .product .study-live-preview { position: static; }
+}
+@media screen {
+  #main .product .study-live-title:has(.shop-review-dimensions:not([hidden])) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  #main .product .shop-review-dimensions {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--shop-ink);
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media print {
+  #main .product .shop-review-dimensions { display: none; }
+}
+@media screen and (min-width: 761px) and (min-height: 501px) {
+  #main .product .txtur-config .study-live-preview {
+    top: var(--study-header-height, 0px);
+  }
+  #main .product .study-live-preview { padding: 5px; }
+  #main .product .study-live-title { padding: 5px 8px; }
+  #main .product .study-live-cells { padding-block: 5px; }
+  #main .product .study-live-cell {
+    grid-template-rows: 1.85rem auto;
+    gap: 3px;
+  }
+  #main .product .study-live-cell img { max-height: 1.65rem; }
+}
+
+@media screen {
+  #main .product .gallery > .shop-mockup-stage {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+  #main .product .shop-mockup-stage > img.main {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    object-fit: contain;
+    /* Align the asset's 78% floor line with the Shop stage's 86% floor line. */
+    transform: translateY(8%);
+  }
+  #main .product .gallery > .shop-mockup-stage.is-framed > img.main {
+    position: absolute;
+    width: var(--image-width);
+    height: auto;
+    max-width: none;
+    max-height: none;
+    left: var(--image-left);
+    top: var(--image-top);
+    transform: none;
+    background: #fff;
+  }
+}
+
+/* Configuration summary */
+@media screen {
+  #main .product .txtur-config .study-live-cells {
+    padding-block: .5rem .45rem;
+  }
+  #main .product .txtur-config .study-live-cell {
+    grid-template-rows: clamp(1.75rem, 5vw, 2.55rem) auto;
+    align-content: start;
+    align-items: center;
+    gap: .18rem;
+    padding-inline: .24rem;
+  }
+  #main .product .txtur-config .study-live-cell > span {
+    font-size: clamp(.68rem, 1.2vw, .78rem);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  #main .product .txtur-config .study-live-leg-detail:empty { display: none; }
+  #main .product .txtur-config .study-live-leg-detail {
+    color: var(--brand-muted, #53615b);
+    font-size: .65rem;
+    line-height: 1.15;
+  }
+  #main .product .txtur-config .study-live-cell[data-cell="legs"] img {
+    width: min(50%, 1.65rem);
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+@media screen {
+  #main .product .txtur-config .study-live-cell > div {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #main .product .txtur-config .study-live-cell > div > svg {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  #main .product .txtur-config .study-live-cell > div > .study-insert {
+    width: min(100%, 2.75rem);
+    height: 100%;
+  }
+  #main .product .txtur-config .study-live-cell > div > .study-leg {
+    width: min(35%, 1.4rem);
+    height: 100%;
+  }
+  #main .product .txtur-config .study-live-cell > div > .study-plan-flat {
+    width: min(100%, 7.5rem);
+  }
+}
+
+@media screen {
+  #main .product .txtur-options .txtur-segment > label {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 3.6rem;
+    padding: .35rem .3rem;
+    font-size: .8rem;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
+
+/* Keep table options in the same order for steel and wood. */
+@media screen {
+  #main .product .txtur-table-controls .txtur-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #main .product .txtur-table-varnish .txtur-options > :is(
+    .txtur-table-size-field, .txtur-table-leg-field, .txtur-table-varnish-field
+  ) {
+    grid-area: auto / 1 / auto / -1;
+  }
+  #main .product .txtur-table-varnish .txtur-table-varnish-field {
+    --table-finish-height: calc(3.6rem + .44rem);
+    grid-template-rows: auto var(--table-finish-height);
+  }
+  #main .product .txtur-table-varnish .txtur-table-varnish-trigger {
+    height: var(--table-finish-height);
+    min-height: var(--table-finish-height);
+  }
+  #main .product .txtur-table-varnish .txtur-table-varnish-field::after {
+    inset-block-end: calc(var(--table-finish-height) / 2 - .2rem);
+  }
+  #main .product .txtur-table-controls .txtur-table-leg-note {
+    order: 1;
+  }
+  #main .product .txtur-table-controls .txtur-toggle > legend {
+    margin-block-end: .3rem;
+  }
+  #main .product .txtur-options .txtur-segment > label:has(.txtur-osmo-swatch) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+  }
+  #main .product .txtur-options .txtur-osmo-swatch {
+    flex: none;
+    inline-size: 1.55rem;
+    block-size: 1.55rem;
+    margin: 0;
+  }
+}
+
+@media screen {
+  #main .product .study-table-live [data-cell="upholstery"] img {
+    inline-size: auto;
+    block-size: 100%;
+    max-inline-size: 100%;
+    aspect-ratio: 1;
+  }
+  #main .product .study-table-live [data-cell="upholstery"] .txtur-swatch-expand {
+    margin-block: 0;
+  }
+}
+
+@media screen {
+  #main .product.shop-inquiry-product {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 48rem;
+  }
+  #main .product.shop-inquiry-product .product-info { grid-column: 1; }
+}
+
+@media screen {
+  #main .product .study-live-cell[data-cell="belt"] .txtur-belt-swatch {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+}
+
+/* Match upholstery swatches to the square finish and belt samples. */
+@media screen {
+  #main .product .study-live-preview:not(.study-table-live) .study-live-cell[data-cell="upholstery"] img {
+    width: min(100%, clamp(1.75rem, 5vw, 2.55rem));
+    height: auto;
+    aspect-ratio: 1;
+    max-height: none;
+    object-fit: cover;
+  }
+}
+
+@media screen {
+  .txtur-product-review #main :is(.breadcrumb, .wrap:has(> .breadcrumb:only-child)) {
+    display: none;
+  }
+}

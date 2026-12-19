@@ -2,7 +2,7 @@
   "products": [
     {
       "path": "/collections/roll-loveseat/",
-      "title": "58\u2033 Roll Loveseat",
+      "title": "58″ Roll Loveseat",
       "family": "Roll",
       "category": "sofas",
       "price": "from $2,719",
@@ -11,7 +11,7 @@
     },
     {
       "path": "/collections/roll-studio-sofa/",
-      "title": "66\u2033 Roll Studio Sofa",
+      "title": "66″ Roll Studio Sofa",
       "family": "Roll",
       "category": "sofas",
       "price": "from $3,025",
@@ -20,7 +20,7 @@
     },
     {
       "path": "/collections/roll-7-chaise-sectional/",
-      "title": "7\u2032 Roll Chaise Sofa",
+      "title": "7′ Roll Chaise Sofa",
       "family": "Roll",
       "category": "sofas",
       "price": "from $4,245",
@@ -29,7 +29,7 @@
     },
     {
       "path": "/collections/roll-7-sofa/",
-      "title": "7\u2032 Roll Sofa",
+      "title": "7′ Roll Sofa",
       "family": "Roll",
       "category": "sofas",
       "price": "from $3,589",
@@ -38,7 +38,7 @@
     },
     {
       "path": "/collections/roll-8-chaise-sectional/",
-      "title": "8\u2032 Roll Chaise Sofa",
+      "title": "8′ Roll Chaise Sofa",
       "family": "Roll",
       "category": "sofas",
       "price": "from $4,715",
@@ -47,7 +47,7 @@
     },
     {
       "path": "/collections/roll-8-sofa/",
-      "title": "8\u2032 Roll Sofa",
+      "title": "8′ Roll Sofa",
       "family": "Roll",
       "category": "sofas",
       "price": "from $3,919",
@@ -116,6 +116,17 @@
       "price": "from $1,899",
       "config": "roll-wide-lounge-chair",
       "photoUnavailable": true
+    },
+    {
+      "path": "/collections/roll-swivel-wide-lounge-chair/",
+      "title": "Roll Swivel Wide Lounge Chair",
+      "category": "lounge",
+      "family": "Sofa System",
+      "config": "roll-swivel-wide-lounge-chair",
+      "price": "from $2,099",
+      "photo": "/img/sofa-system-mockups/roll-swivel-wide-lounge-chair-browse-v2.webp",
+      "photoMockup": true,
+      "productPhoto": "/img/sofa-system-mockups/roll-swivel-wide-lounge-chair-product-v2.webp"
     }
   ],
   "armLinks": {
@@ -235,8 +246,16 @@
     ],
     "/collections/roll-swivel-lounge-chair/": [
       {
+        "path": "/collections/sleek-swivel-lounge-chair/",
+        "label": "Sleek"
+      },
+      {
         "path": "/collections/sway-swivel-lounge-chair/",
         "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-swivel-lounge-chair/",
+        "label": "Shelter"
       },
       {
         "path": "/collections/roll-swivel-lounge-chair/",
@@ -281,6 +300,10 @@
       {
         "path": "/collections/sway-lounge-chair-and-a-half/",
         "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-lounge-chair-and-a-half/",
+        "label": "Shelter"
       },
       {
         "path": "/collections/roll-lounge-chair-and-a-half/",
@@ -554,6 +577,60 @@
     "/collections/sleek-studio-sofa/": [
       {
         "path": "/collections/roll-studio-sofa/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-swivel-lounge-chair/": [
+      {
+        "path": "/collections/roll-swivel-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-swivel-lounge-chair/": [
+      {
+        "path": "/collections/roll-swivel-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sleek-swivel-wide-lounge-chair/": [
+      {
+        "path": "/collections/roll-swivel-wide-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/sway-swivel-wide-lounge-chair/": [
+      {
+        "path": "/collections/roll-swivel-wide-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-swivel-wide-lounge-chair/": [
+      {
+        "path": "/collections/roll-swivel-wide-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/roll-swivel-wide-lounge-chair/": [
+      {
+        "path": "/collections/sleek-swivel-wide-lounge-chair/",
+        "label": "Sleek"
+      },
+      {
+        "path": "/collections/sway-swivel-wide-lounge-chair/",
+        "label": "Sway"
+      },
+      {
+        "path": "/collections/shelter-swivel-wide-lounge-chair/",
+        "label": "Shelter"
+      },
+      {
+        "path": "/collections/roll-swivel-wide-lounge-chair/",
+        "label": "Roll"
+      }
+    ],
+    "/collections/shelter-lounge-chair-and-a-half/": [
+      {
+        "path": "/collections/roll-lounge-chair-and-a-half/",
         "label": "Roll"
       }
     ]

@@ -94,13 +94,14 @@
     var sections = links.map(function (link) { return document.getElementById(link.hash.slice(1)); });
     var header = document.querySelector('.site-header');
     var nav = directory.querySelector('.shop-category-nav');
+    var categoryLinks = nav.querySelector('.shop-category-links') || nav;
     var viewBar = document.querySelector('.shop-view-bar');
     var offset = 0;
     var active = -1;
     var pending = false;
     function markCurrent() {
       pending = false;
-      if (!directory.getClientRects().length) return;
+      if (!directory.getClientRects().length || directory.classList.contains('is-searching')) return;
       var index = 0;
       sections.forEach(function (section, i) {
         if (section.getBoundingClientRect().top <= offset + 2) index = i;
@@ -108,11 +109,11 @@
       if (index === active) return;
       if (active >= 0) links[active].removeAttribute('aria-current');
       links[index].setAttribute('aria-current', 'location');
-      if (getComputedStyle(nav).overflowX === 'auto') {
+      if (getComputedStyle(categoryLinks).overflowX === 'auto') {
         var link = links[index];
-        var left = link.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
-        if (left < nav.scrollLeft || left + link.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-          nav.scrollLeft = left - (nav.clientWidth - link.offsetWidth) / 2;
+        var left = link.getBoundingClientRect().left - categoryLinks.getBoundingClientRect().left + categoryLinks.scrollLeft;
+        if (left < categoryLinks.scrollLeft || left + link.offsetWidth > categoryLinks.scrollLeft + categoryLinks.clientWidth) {
+          categoryLinks.scrollLeft = left - (categoryLinks.clientWidth - link.offsetWidth) / 2;
         }
       }
       active = index;
@@ -193,11 +194,61 @@
   if (!overlay || !input) return;
   var results = document.getElementById('site-search-results'), empty = document.getElementById('site-search-empty');
   var pf = null, loading = null, seq = 0, lastFocus = null;
-  var hiddenShopPaths = ["/collections/custom-walnut-coffee-table/", "/collections/custom-walnut-desk/", "/collections/custom-walnut-dining-table/", "/collections/custom-walnut-side-table/", "/collections/roll-7-chaise-sectional/", "/collections/roll-7-sofa/", "/collections/roll-8-chaise-sectional/", "/collections/roll-8-sofa/", "/collections/roll-full-sleeper-sofa/", "/collections/roll-large-sectional/", "/collections/roll-long-sectional/", "/collections/roll-lounge-chair-and-a-half/", "/collections/roll-lounge-chair/", "/collections/roll-loveseat/", "/collections/roll-queen-sleeper-sofa/", "/collections/roll-sectional/", "/collections/roll-studio-sofa/", "/collections/roll-swivel-lounge-chair/", "/collections/roll-wide-lounge-chair/", "/collections/shelter-full-sleeper-sofa/", "/collections/shelter-queen-sleeper-sofa/"]; // TXTUR availability
+  var hiddenShopPaths = ["/collections/magnolia-plush-mattress-by-winndom/", "/collections/sound-outdoor-sectional/", "/collections/sound-outdoor-lounge-chair/", "/collections/custom-walnut-coffee-table/", "/collections/custom-walnut-desk/", "/collections/custom-walnut-dining-table/", "/collections/custom-walnut-side-table/", "/collections/roll-7-chaise-sectional/", "/collections/roll-7-sofa/", "/collections/roll-8-chaise-sectional/", "/collections/roll-8-sofa/", "/collections/roll-full-sleeper-sofa/", "/collections/roll-large-sectional/", "/collections/roll-long-sectional/", "/collections/roll-lounge-chair-and-a-half/", "/collections/roll-lounge-chair/", "/collections/roll-loveseat/", "/collections/roll-queen-sleeper-sofa/", "/collections/roll-sectional/", "/collections/roll-studio-sofa/", "/collections/roll-swivel-lounge-chair/", "/collections/roll-wide-lounge-chair/", "/collections/shelter-full-sleeper-sofa/", "/collections/shelter-queen-sleeper-sofa/"]; // TXTUR availability
+  var catalog;
+  function searchCatalog(q) {
+    if (!catalog) {
+      catalog = (location.pathname === '/collections/' ? Promise.resolve(document) :
+        fetch('/collections/').then(function (response) {
+          if (!response.ok) throw Error('Shop catalog unavailable');
+          return response.text();
+        }).then(function (html) {
+          return new DOMParser().parseFromString(html, 'text/html');
+        })).then(function (shop) {
+          var entries = Array.from(shop.querySelectorAll('.shop-category:not([hidden]) a.product-card')).map(function (link) {
+            return {url:link.getAttribute('href'), meta:{
+              kind:'Product', title:link.querySelector('h4')?.textContent,
+              category:link.closest('.shop-category')?.querySelector('h2')?.textContent,
+              image:link.querySelector('img')?.getAttribute('src'), price:link.querySelector('.price')?.textContent
+            }};
+          });
+          shop.querySelectorAll('.shop-category-nav a[href^="#"]').forEach(function (link) {
+            entries.push({url:'/collections/' + link.hash, meta:{kind:'Collection', title:link.querySelector('span')?.textContent}});
+          });
+          shop.querySelectorAll('.site-header a[href^="/"]').forEach(function (link) {
+            var title = link.textContent.trim();
+            if (title) entries.push({url:link.getAttribute('href'), meta:{kind:'Page', title:title}});
+          });
+          return entries;
+        }).catch(function (error) { catalog = null; throw error; });
+    }
+    function normalize(value) {
+      return String(value || '').toLowerCase().replace(/roda/g,'rota').replace(/[^a-z0-9]+/g,' ').trim();
+    }
+    var phrase = normalize(q);
+    if (!phrase) return Promise.resolve([]);
+    return catalog.then(function (entries) {
+      return entries.map(function (entry) {
+        var title = normalize(entry.meta.title);
+        var haystack = title + ' ' + normalize(entry.meta.category);
+        var matches = phrase.split(' ').every(function (token) { return haystack.includes(token); });
+        return {entry:entry, score:!matches ? 0 : title === phrase ? 3 : title.includes(phrase) ? 2 : 1};
+      }).filter(function (match) { return match.score; })
+        .sort(function (a,b) { return b.score-a.score; })
+        .map(function (match) { return match.entry; });
+    });
+  }
   function load() {
     if (loading) return loading;
-    loading = import('/pagefind/pagefind.js').then(function (m) { pf = m; pf.init(); return pf; })
-      .catch(function () { results.innerHTML = '<p class="search-note">Search isn’t available right now. Try the <a href="/collections/">Collections</a> page.</p>'; });
+    try {
+      new WebAssembly.Module(new Uint8Array([0,97,115,109,1,0,0,0]));
+    } catch {
+      loading = Promise.resolve(null);
+      return loading;
+    }
+    loading = import('/pagefind/pagefind.js').then(function (module) {
+      return module.init().then(function () { pf = module; return pf; });
+    }).catch(function () { return null; });
     return loading;
   }
   function open(q) {
@@ -220,32 +271,47 @@
       '<span class="search-hit-body"><span class="search-hit-kind">' + esc(kind) + (sub ? ' — ' + esc(sub) : '') + '</span>' +
       '<strong>' + esc(dec(m.title) || d.url) + '</strong>' +
       (m.price ? '<span class="search-hit-price">' + esc(m.price) + '</span>' : '') +
-      '<span class="search-hit-excerpt">' + d.excerpt + '</span></span></a>';
+      '<span class="search-hit-excerpt">'  + (d.excerpt || '') + '</span></span></a>';
   }
   function run(q) {
     q = q.trim(); var my = ++seq;
     if (!q) { results.innerHTML = ''; empty.hidden = true; return; }
-    load().then(function () {
-      if (!pf) return;
-      return pf.debouncedSearch(q, {}, 180).then(function (res) {
-        if (res === null || my !== seq) return;          // superseded by newer keystrokes
-        if (!res.results.length) { results.innerHTML = ''; empty.hidden = false; return; }
-        empty.hidden = true;
-        return Promise.all(res.results.slice(0, 40).map(function (r) { return r.data(); })).then(function (data) {
-          if (my !== seq) return;
-          data = data.filter(function (d) { return !hiddenShopPaths.includes(new URL(d.url, location.origin).pathname.replace(/index\.html$/, '')); });
-          if (!data.length) { results.innerHTML = ''; empty.hidden = false; return; }
-          var products = data.filter(function (d) { return (d.meta || {}).kind === 'Product'; });
-          var collections = data.filter(function (d) { return (d.meta || {}).kind === 'Collection'; });
-          var pages = data.filter(function (d) { var k = (d.meta || {}).kind; return k !== 'Product' && k !== 'Collection'; });
-          var html = '';
-          if (collections.length) html += '<h4>Collections</h4><div class="search-group">' + collections.map(card).join('') + '</div>';
-          if (products.length) html += '<h4>Furniture</h4><div class="search-group">' + products.map(card).join('') + '</div>';
-          if (pages.length) html += '<h4>Pages</h4><div class="search-group">' + pages.map(card).join('') + '</div>';
-          html += '<p class="search-note">' + data.length + ' result' + (data.length === 1 ? '' : 's') + (res.results.length > 40 ? ', showing the first 40' : '') + '. Not finding it? <a href="/contact/">Ask us</a> — if it’s furniture, we can probably build it.</p>';
-          results.innerHTML = html;
+    results.innerHTML = '';
+    empty.hidden = true;
+    Promise.allSettled([
+      searchCatalog(q),
+      load().then(function () {
+        if (!pf) return [];
+        return pf.debouncedSearch(q, {}, 180).then(function (response) {
+          return Promise.all((response?.results || []).slice(0, 40).map(function (entry) { return entry.data(); }));
         });
-      });
+      })
+    ]).then(function (responses) {
+      if (my !== seq) return;
+      if (responses.every(function (response) { return response.status === 'rejected'; })) {
+        results.innerHTML = '<p class="search-note">Search is unavailable. <a href="/collections/">Browse products</a>.</p>';
+        return;
+      }
+      var seen = new Set();
+      var data = responses.flatMap(function (r) { return r.status === 'fulfilled' ? r.value : []; }).filter(function (item) {
+        var url = new URL(item.url, location.origin);
+        var path = url.pathname.replace(/index\.html$/, '');
+        var key = path + url.hash;
+        if (hiddenShopPaths.includes(path) || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }).slice(0,40);
+      empty.hidden = data.length > 0;
+      if (!data.length) return;
+      var products = data.filter(function (d) { return (d.meta || {}).kind === 'Product'; });
+      var collections = data.filter(function (d) { return (d.meta || {}).kind === 'Collection'; });
+      var pages = data.filter(function (d) { var k = (d.meta || {}).kind; return k !== 'Product' && k !== 'Collection'; });
+      var html = '';
+      if (collections.length) html += '<h4>Collections</h4><div class="search-group">' + collections.map(card).join('') + '</div>';
+      if (products.length) html += '<h4>Furniture</h4><div class="search-group">' + products.map(card).join('') + '</div>';
+      if (pages.length) html += '<h4>Pages</h4><div class="search-group">' + pages.map(card).join('') + '</div>';
+      html += '<p class="search-note">' + data.length + ' result' + (data.length === 1 ? '' : 's') + '. <a href="/contact/">Ask us</a> if you need help finding a piece.</p>';
+      results.innerHTML = html;
     });
   }
   document.querySelectorAll('[data-search-open]').forEach(function (b) { b.addEventListener('click', function () { open(); }); });

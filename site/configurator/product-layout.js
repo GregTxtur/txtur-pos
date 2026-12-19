@@ -55,13 +55,17 @@
   const product = document.querySelector('.txtur-product-review .product');
   if (!product) return;
 
+  const config = product.querySelector('.txtur-config');
+  const continuousBack = /^clive-(?:studio|7-foot|8-foot)-sofa$/.test(config?.dataset.config || '');
+  const shopPage = Boolean(product.closest('#main'));
   const options = product.querySelector('.txtur-options');
   if (!options) return;
 
 
   function plan(source) {
     if (!source || source.classList.contains('study-illustration-source')) return;
-    const backs = source.querySelectorAll('.txtur-back-row span').length;
+    const looseBacks = source.querySelectorAll('.txtur-back-row span').length;
+    const backs = looseBacks || (continuousBack ? 1 : 0);
     const seats = [...source.querySelectorAll('.txtur-seat-row span')];
     if (!backs || !seats.length) return;
     const chaise = seats.findIndex(seat => seat.classList.contains('txtur-chaise-extension'));
@@ -134,9 +138,13 @@
       <div class="study-live-cell" data-cell="layout"><div></div><span></span></div>
       <div class="study-live-cell" data-cell="insert"><div></div><span></span></div>
       <div class="study-live-cell" data-cell="legs"><div></div><span></span></div>
-      <div class="study-live-cell" data-cell="upholstery"><div></div><span></span><button type="button" class="txtur-swatch-expand" aria-haspopup="dialog" hidden>View larger</button></div>
+      <div class="study-live-cell" data-cell="belt" hidden><div></div><span></span></div>
+      <div class="study-live-cell" data-cell="upholstery"><div></div><span></span><button type="button" class="txtur-swatch-expand" aria-label="View larger" title="View larger" aria-haspopup="dialog" hidden>View larger</button></div>
     </div><button type="button" class="study-live-specs-link">View / Print Full Specs</button>`;
   options.before(live);
+  const legDetail = document.createElement('small');
+  legDetail.className = 'study-live-leg-detail';
+  if (shopPage) live.querySelector('[data-cell="legs"]').append(legDetail);
   const productTitle = product.querySelector('h1').textContent;
   const liveTitle = live.querySelector('.study-live-title strong');
   const kind = productTitle.toLowerCase().match(/\b(loveseat|sofa|sectional|chair|ottoman|bench|stool|desk|table|bed)\b/)?.[1] || 'piece';
@@ -203,7 +211,17 @@
     const legs = Array.from(specs.querySelectorAll('.txtur-leg-spec .study-leg, .txtur-leg-spec .study-table-support, .txtur-leg-spec .txtur-leg-visuals img'));
     const legStyle = options.querySelector('[name="txtur-tableLeg"]:checked')?.parentElement.textContent.trim();
     cells.legs.art.parentElement.hidden = !legs.length && !legStyle;
-    updateCell(cells.legs, legs, specs.querySelector('.txtur-leg-spec figcaption')?.textContent || legStyle || 'Leg finish');
+    const legCaption = specs.querySelector('.txtur-leg-spec figcaption')?.textContent || legStyle || 'Leg finish';
+    const [legName, species, finish] = legCaption.split(' · ');
+    const splitLegCaption = shopPage && Boolean(specs.querySelector('.txtur-leg-spec .txtur-leg-drawing') && species && finish);
+    updateCell(cells.legs, legs, splitLegCaption ? legName : legCaption);
+    if (shopPage) {
+      const detail = splitLegCaption ? [species === 'German Beech' ? 'Beech' : species, finish].join(' · ') : '';
+      if (legDetail.textContent !== detail) legDetail.textContent = detail;
+    }
+    const belt = specs.querySelector('.txtur-belt-swatch');
+    cells.belt.art.parentElement.hidden = !belt;
+    updateCell(cells.belt, belt ? [belt] : [], belt ? belt.parentElement.textContent.trim() + ' belt' : '');
     const swatch = tabletopSwatch || specs.querySelector('.txtur-sample:not([hidden]) img');
     if (expandSwatch.hidden === Boolean(swatch)) expandSwatch.hidden = !swatch;
     const upholstered = options.querySelector('.txtur-upholstery-controls');

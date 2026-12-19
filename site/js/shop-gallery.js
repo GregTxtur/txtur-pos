@@ -7,7 +7,8 @@
   let active = null;
 
   function categoryTarget() {
-    return [...panels[1].querySelectorAll('.shop-category')].find(section => '#' + section.id === location.hash);
+    const target = document.getElementById(location.hash.slice(1));
+    return target && panels[1].contains(target) && target.closest('.shop-category') ? target : null;
   }
 
   function measure() {
@@ -49,4 +50,62 @@
     show(1);
     buttons[1].focus({preventScroll:true});
   });
+})();
+
+(() => {
+  const directory = document.querySelector('.shop-directory');
+  const input = directory.querySelector('[data-shop-filter]');
+  const results = directory.querySelector('[data-shop-search-results]');
+  const grid = results.querySelector('.product-grid');
+  const count = results.querySelector('[data-shop-result-count]');
+  const normalize = value => value.toLowerCase().replace(/roda/g, 'rota').match(/[a-z0-9]+/g) || [];
+  const cards = [...directory.querySelectorAll('.shop-category:not([hidden]) a.product-card')].map(card => ({
+    card, title: normalize(card.querySelector('h4').textContent).join(' '),
+  }));
+
+  function filter() {
+    const keywords = normalize(input.value);
+    const searching = keywords.length > 0;
+    directory.classList.toggle('is-searching', searching);
+    results.hidden = !searching;
+    if (!searching) {
+      grid.replaceChildren();
+      count.textContent = '';
+      return;
+    }
+    const seen = new Set();
+    const matches = cards.filter(({card, title}) => {
+      if (!keywords.every(keyword => title.includes(keyword)) || seen.has(card.href)) return false;
+      seen.add(card.href);
+      return true;
+    });
+    grid.replaceChildren(...matches.map(({card}) => card.cloneNode(true)));
+    count.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'product' : 'products'}` : 'No matching products.';
+  }
+
+  function clear() {
+    if (!input.value) return;
+    input.value = '';
+    filter();
+  }
+
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && input.value) {
+      event.preventDefault();
+      clear();
+    }
+  });
+  directory.querySelector('.shop-category-links').addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    const section = link && document.getElementById(link.hash.slice(1));
+    if (!section || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    clear();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    section.scrollIntoView({behavior:'instant', block:'start'});
+  });
+  document.querySelector('.shop-view-switch [aria-controls="shop-editorial"]').addEventListener('click', clear);
+  addEventListener('hashchange', clear);
+  filter();
 })();

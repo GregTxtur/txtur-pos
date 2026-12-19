@@ -2,7 +2,7 @@
   const panel = document.querySelector('[data-config]');
   if (!panel) return;
   async function loadPricing() {
-    const response = await fetch('/configurator/matrix.json?v=steel-defaults');
+    const response = await fetch('/configurator/matrix.json?v=upholstery-quantities');
     if (!response.ok) throw new Error('Pricing data unavailable');
     return response.json();
   }
@@ -17,13 +17,14 @@
       return;
     }
   }
-  const artwork = await fetch('/configurator/phase-one-artwork.json?v=pos-photo-framing')
+  const artwork = await fetch('/configurator/phase-one-artwork.json?v=sleek-divided-seat')
     .then(response => response.ok ? response.json() : {})
     .catch(() => ({}));
   const {products} = pricing;
   const catalogProduct = products[panel.dataset.config];
   if (!catalogProduct || catalogProduct.shopHidden || panel.closest('[data-txtur-unavailable]')) return;
   const staffMode = document.body.hasAttribute('data-staff-register');
+  const emailQuoteLine=staffMode ? window.TXTUREmailQuote?.selection(panel.dataset.productPath) : null;
   let product = catalogProduct;
   if (catalogProduct.tableVariants && (!staffMode || catalogProduct.default.leg === 'steel')) {
     const existing = catalogProduct.tableVariants.map(build => ({...build, leg:build.leg || 'wood'}));
@@ -35,6 +36,24 @@
     product = {...catalogProduct, default:{...catalogProduct.default, leg:catalogProduct.default.leg || 'wood'},
       tableVariants:[...existing,...alternatives]};
   }
+  // The Shop card can show a different orderable build from the register default.
+  if (!staffMode && panel.hasAttribute('data-shop-brave-seat-pair')) {
+    // Both Side Chair seat SKUs have the same base price in the pricing workbook.
+    const variants = product.variants.map(build => ({
+      ...build,
+      seatStyle: build.sku === '80174W' ? 'belted' : 'upholstered',
+      price: product.price,
+    }));
+    product = {...product, seatStyles:true, variants,
+      default:variants.find(build => build.sku === product.default.sku)};
+  }
+  const shopDefault = !staffMode && panel.dataset.shopDefaultSku
+    ? product.variants.find(build => build.sku === panel.dataset.shopDefaultSku)
+    : null;
+  if (shopDefault) {
+    product = {...product, default:shopDefault,
+      variants:[shopDefault, ...product.variants.filter(build => build !== shopDefault)]};
+  }
   const start = product.default;
   const tableMaterials = [
     ['beech','German Beech'],
@@ -43,6 +62,7 @@
   ];
   const tableFamily = panel.dataset.config.match(
     /^custom-(?:beech|lvl|white-oak)-(dining-table|coffee-table|side-table|desk)$/);
+  const plannerLine = staffMode ? window.TXTURCart?.plannerLine() : null;
   const tableTransfer = tableFamily ? new URLSearchParams(location.search) : null;
 
   const productPageControls = Boolean(panel.closest('.product') || staffMode);
@@ -51,6 +71,15 @@
   const controls = panel.querySelector('.txtur-options');
   const price = panel.querySelector('.txtur-price');
   const note = panel.querySelector('.txtur-note');
+  const staffUpholstery = staffMode && (product.fabric || product.leatherAvailable || product.leatherQuote ||
+    [start, ...product.variants].some(build => build.fabricYards > 0 || build.leatherArea > 0))
+    ? document.createElement('dl') : null;
+  if (staffUpholstery) {
+    staffUpholstery.className = 'staff-upholstery-quantities';
+    staffUpholstery.setAttribute('aria-label', 'Upholstery requirements');
+    staffUpholstery.innerHTML = '<div><dt>Fabric</dt><dd></dd></div><div><dt>Leather</dt><dd></dd></div>';
+    price.after(staffUpholstery);
+  }
   const armSwitch = document.querySelector('[data-arm-style-switch]');
   const staffDimensions = armSwitch && document.body.hasAttribute('data-staff-register')
     ? document.createElement('p') : null;
@@ -147,6 +176,7 @@
   if (product.legs) delete variantFields.wood;
   if (product.seatStyles) {
     toggle('seatStyle','Seat',[['belted','Belted'],['upholstered','Upholstered']]);
+    fields.seatStyle.value = start.seatStyle;
     variantFields.seatStyle = 'Seat';
   }
   for (const [key,label] of Object.entries(variantFields)) {
@@ -176,7 +206,7 @@
     panel.classList.add('txtur-table-controls');
     const sizes = [...new Set(product.tableVariants.map(build => build.size))];
     add('top','Tabletop Size',sizes.map(size => [size,size]));
-    const requestedTop = tableTransfer?.get('tabletop');
+    const requestedTop = plannerLine?.size || tableTransfer?.get('tabletop');
     fields.top.value = sizes.includes(requestedTop) ? requestedTop : start.size;
     fields.top.closest('label').classList.add('txtur-table-size-field');
     if (product.tableVariants.some(build => build.leg)) {
@@ -210,6 +240,7 @@
   }
   if (product.tableSizes) {
     add('top','Tabletop',product.tableSizes.map(({name}) => [name,name]));
+    if (product.tableSizes.some(({name})=>name===plannerLine?.size)) fields.top.value=plannerLine.size;
   }
   if (lvlTable) {
     toggle('finish','Finish',[['clear','Osmo Clear'],['white','Osmo White']]);
@@ -226,6 +257,12 @@
     const control = productPageControls ? toggle : add;
     control('chaiseExtension','Chaise Extension',product.chaiseExtensions.map(value => [String(value), `${value}″`]));
     fields.chaiseExtension.value = String(start.verifiedChaiseExtension ?? product.chaiseExtensions.at(-1));
+  }
+  if (!staffMode && panel.dataset.initialLayout && fields.layout) {
+    fields.layout.value = panel.dataset.initialLayout;
+  }
+  for (const key of ['orientation','layout','chaiseExtension']) {
+    if (plannerLine?.[key] != null && fields[key]) fields[key].value = String(plannerLine[key]);
   }
   if (product.inserts)
     toggle('insert','Seat Feel',[['foam','High-Tech Foam (Supportive)'],['spring','Spring Core (Plush)']]);
@@ -282,7 +319,7 @@
       }
     }
   }
-  if (tableFamily) {
+  if (tableFamily && !plannerLine) {
     const nav = document.createElement('nav');
     nav.className = 'txtur-arm-switch txtur-table-wood-switch';
     nav.setAttribute('aria-label','Tabletop wood');
@@ -552,16 +589,17 @@
     if (document.querySelector('link[data-gallery-artwork-styles]')) return;
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/configurator/phase-one-artwork.css?v=pouf-gallery-scale';
+    style.href = '/configurator/phase-one-artwork.css?v=variant-image-continuity';
     style.dataset.galleryArtworkStyles = '';
     document.head.append(style);
   }
+  let referenceDisclosure;
   if (websiteGallery) {
     loadArtworkStyles();
     gallery.classList.add('txtur-website-gallery');
     gallery.querySelectorAll('.thumbs, .study-photo-sequence').forEach(sequence => sequence.remove());
     photoLabel.hidden = true;
-    const reference = document.createElement('details');
+    const reference = referenceDisclosure = document.createElement('details');
     reference.className = 'txtur-image-disclosure';
     reference.innerHTML = `<summary><span class="eyebrow">Reference image</span><span class="txtur-image-help" aria-hidden="true">?</span></summary>
       <div class="txtur-image-disclosure-copy">
@@ -693,6 +731,8 @@
   note.after(cartButton);
   const staffItemNote = window.TXTURCart?.staffNote(cartButton);
   const cartQuantity = window.TXTURCart?.quantity(cartButton);
+  if (plannerLine && cartQuantity) cartQuantity.value = plannerLine.quantity;
+
   const productLayout = panel.closest('.product');
   if (productPageControls && productLayout && gallery) {
     productLayout.classList.add('txtur-configured-layout');
@@ -704,8 +744,10 @@
   }
 
   let cartLine;
-  cartButton.addEventListener('click', () => {
-    if (!cartQuantity?.reportValidity()) return;
+  let addingEmailLine=false;
+  cartButton.addEventListener('click', async () => {
+    if (addingEmailLine) return;
+    if (product.skuHold || !cartQuantity?.reportValidity()) return;
     const photo = gallery?.querySelector('img.main');
     const plan = layout.querySelector('.txtur-sectional-plan');
     const rows = layout.querySelectorAll('.txtur-cushions > div');
@@ -715,7 +757,7 @@
       fabricSample && {label:printBuild.swatch[0],src:fabricSample.currentSrc || fabricSample.src},
       finishSample && {label:'Leg finish',src:finishSample.currentSrc || finishSample.src},
     ].filter(Boolean);
-    window.TXTURCart.add({
+    const added=window.TXTURCart.add({
       ...cartLine,
       quantity:cartQuantity.valueAsNumber,
       photo: photo?.classList.contains('phase-one-hero') ? photo.src : photo?.currentSrc || photo?.src,
@@ -731,6 +773,20 @@
         })),
       } : {rows: Array.from(rows, row => row.childElementCount)},
     }, staffItemNote);
+    if (added && emailQuoteLine) {
+      addingEmailLine=true;
+      cartButton.disabled=true;
+      window.TXTUREmailQuote.added(panel.dataset.productPath);
+      try {
+        await window.TXTURCart.syncEmailQuoteCart();
+        location.assign('/configurator/staff-study.html?emailQuote=1');
+      } catch {
+        const notice=document.createElement('p');
+        notice.setAttribute('role','status');
+        notice.textContent='Item added in this tab. Spec could not sync the cart. Check Review Sale before continuing.';
+        cartButton.after(notice);
+      }
+    }
   });
 
   function tableSwatch(material, varnish) {
@@ -790,29 +846,72 @@
 
   const artworkConfig = artwork[panel.dataset.config];
   const artworkRoute = staffMode ? panel.dataset.productPath : location.pathname;
-  const galleryArtwork = gallery && artworkConfig?.routes.includes(artworkRoute) ? artworkConfig : null;
-  let lastArtwork, hero, legacyHero, artworkButtons;
+  const galleryArtwork = gallery && !(staffMode && artworkConfig?.websiteOnly) &&
+    artworkConfig?.routes.includes(artworkRoute) ? artworkConfig : null;
+  let lastArtwork = null, lastReference = null;
+  let hero, legacyHero, artworkButtons, stage, missingArtwork, imageReference;
+  const visualFields = ['layout', 'orientation', 'seatStyle'];
+  function matchesVisualBuild(a, b) {
+    return visualFields.every(key => (a[key] ?? null) === (b[key] ?? null));
+  }
+  if (websiteGallery) {
+    missingArtwork = gallery.querySelector('.product-image-pending');
+  }
   function updateArtwork(sku, variant, selections) {
-    if (!galleryArtwork) return;
-    const availableArtwork = galleryArtwork.bySku[sku];
-    const tableArtwork = galleryArtwork.byTable;
+    if (!galleryArtwork && !websiteGallery) return;
+    const tableArtwork = galleryArtwork?.byTable;
+    const reference = !tableArtwork && galleryArtwork?.referenceBySku?.[sku];
+    const sameBuild = !tableArtwork && fields.wood && variant && !reference &&
+      [start, ...product.variants].find(build => matchesVisualBuild(build, variant) &&
+        galleryArtwork?.bySku[build.sku]);
+    const availableArtwork = galleryArtwork?.bySku[reference?.sku || sameBuild?.sku || sku];
+    const referenceLabel = reference?.label || '';
     const bySize = tableArtwork && (product.tableSizes
       ? tableArtwork[selections.top + '|' + selections.finish]
       : variant && (tableArtwork[variant.size + '|' + (variant.leg || '')] ||
         (variant.leg === 'wood' ? tableArtwork[variant.size + '|'] : undefined)));
     const skuArtwork = staffMode && availableArtwork?.websiteOnly && !availableArtwork.posPrimary
       ? null : availableArtwork;
-    const entry = tableArtwork ? bySize || (staffMode ? skuArtwork : null) : skuArtwork;
-    if (entry === lastArtwork) return;
+    const candidate = tableArtwork ? bySize || (staffMode ? skuArtwork : null) : skuArtwork;
+    const entry = !websiteGallery || candidate?.primary?.startsWith('/img/phase-one/') ? candidate : undefined;
+    if (entry === lastArtwork && reference === lastReference) return;
     lastArtwork = entry;
+    lastReference = reference;
     if (!entry) {
       delete gallery.dataset.phaseOneRatio;
-      if (legacyHero) { legacyHero.hidden = false; legacyHero.classList.add('main'); }
+      if (websiteGallery) {
+        const original = legacyHero || gallery.querySelector('img.main:not(.phase-one-hero)');
+        const hasReference = original?.hasAttribute('data-photo-mockup') ||
+          (!galleryArtwork && original?.getAttribute('src')?.startsWith('/img/phase-one/'));
+        if (original) {
+          original.hidden = !hasReference;
+          if (hasReference) original.classList.add('main');
+        }
+        if (hasReference) {
+          if (missingArtwork) missingArtwork.hidden = true;
+        } else {
+          if (!missingArtwork) {
+            missingArtwork = document.createElement('div');
+            missingArtwork.className = 'product-image-pending';
+            gallery.prepend(missingArtwork);
+          }
+          missingArtwork.textContent = 'Product image coming soon';
+          missingArtwork.hidden = false;
+        }
+        referenceDisclosure.hidden = !hasReference;
+      } else if (legacyHero) {
+        legacyHero.hidden = false;
+        legacyHero.classList.add('main');
+      }
       hero?.remove();
       artworkButtons?.remove();
-      hero = artworkButtons = null;
+      stage?.remove();
+      imageReference?.remove();
+      hero = artworkButtons = stage = imageReference = null;
       return;
     }
+    if (missingArtwork) missingArtwork.hidden = true;
+    if (referenceDisclosure) referenceDisclosure.hidden = false;
     loadArtworkStyles();
     if (!hero) {
       legacyHero = gallery.querySelector('img.main');
@@ -826,12 +925,25 @@
       if (!websiteGallery) {
         hero.addEventListener('click', () => window.open(hero.dataset.detail || hero.src, '_blank', 'noopener'));
       }
-      gallery.prepend(hero);
+      if (websiteGallery) {
+        stage = document.createElement('div');
+        stage.className = 'phase-one-stage';
+        stage.append(hero);
+        gallery.prepend(stage);
+      } else {
+        gallery.prepend(hero);
+      }
       artworkButtons = document.createElement('div');
       artworkButtons.className = 'phase-one-views';
-      hero.after(artworkButtons);
+      (stage || hero).after(artworkButtons);
+      imageReference = document.createElement('p');
+      imageReference.className = 'txtur-artwork-reference-note';
+      artworkButtons.after(imageReference);
     }
     gallery.dataset.phaseOneRatio = entry.ratio;
+    imageReference.hidden = !referenceLabel;
+    imageReference.textContent = referenceLabel;
+    hero.classList.toggle('phase-one-image-mirrored', Boolean(reference?.mirrored));
     const views = [[(staffMode && entry.posPrimary) || ((websiteGallery || staffMode && bySize) && entry.pagePrimary) || entry.primary, entry.secondary ? 'Closed sleeper' : entry.label || 'Product view']];
     if (entry.secondary) views.push([(staffMode && entry.posSecondary) || entry.secondary, 'Mattress deployed']);
     if (galleryArtwork.openTray) views.push([galleryArtwork.openTray, 'Tray open']);
@@ -844,8 +956,17 @@
     });
     function show(url, label, active) {
       hero.src = url;
-      hero.dataset.detail = url === entry.primary || url === entry.posPrimary ? entry.detail || '' : '';
-      hero.alt = product.title + ' · ' + label;
+      if (stage) {
+        const frame = galleryArtwork.websiteFrames?.[url];
+        stage.classList.toggle('is-framed', Boolean(frame));
+        if (frame) {
+          stage.style.setProperty('--image-width', frame.width + '%');
+          stage.style.setProperty('--image-left', frame.left + '%');
+          stage.style.setProperty('--image-top', frame.top + '%');
+        }
+      }
+      hero.dataset.detail = !reference?.mirrored && (url === entry.primary || url === entry.posPrimary) ? entry.detail || '' : '';
+      hero.alt = product.title + ' · ' + (referenceLabel || label);
       for (const button of buttons) button.setAttribute('aria-pressed', String(button === active));
     }
     artworkButtons.replaceChildren(...buttons);
@@ -889,6 +1010,19 @@
     }
     const {amount, detail, variant, deep, leather, wood, premium, factoryPending, customCut} =
       window.TXTURPricing.quote(product, pricing, selections);
+    if (staffUpholstery) {
+      staffUpholstery.hidden = belted || !variant;
+      const modules = product.modulePricing;
+      const fabricYards = modules?.codes.length > 1
+        ? modules.fabricYards + (deep ? modules.deepFabricYardsDelta : 0)
+        : deep ? variant?.deepFabricYards : variant?.fabricYards;
+      const leatherArea = modules?.codes.length > 1
+        ? modules.leatherArea + (deep ? modules.deepLeatherDelta : 0)
+        : deep ? variant?.deepLeatherArea : variant?.leatherArea;
+      const [fabric, leatherQuantity] = staffUpholstery.querySelectorAll('dd');
+      fabric.textContent = fabricYards > 0 ? `${fabricYards} yd` : 'Not listed';
+      leatherQuantity.textContent = leatherArea > 0 ? `${leatherArea} sq ft` : 'Not listed';
+    }
     if (customCutControls?.section.open) {
       customCutControls.bracket.textContent = customCut ? 'Price bracket · ' + customCut.bracket : detail;
     }
@@ -972,6 +1106,13 @@
       heading.textContent = label;
       const value = document.createElement('dd');
       value.textContent = (field.label || field.selectedOptions[0].text).replace(/ \(\+.*\)$/, '');
+      if (key === 'belt') {
+        const swatch = new Image();
+        swatch.className = 'txtur-belt-swatch';
+        swatch.alt = '';
+        swatch.src = '/configurator/belts/' + field.value.toLowerCase() + '.webp';
+        value.append(swatch);
+      }
       specs.append(heading,value);
     }
     feel.replaceChildren();
@@ -1033,11 +1174,18 @@
         printRow('Finish', fields.legFinish ? 'legFinish' : 'finish'),
       ].filter(Boolean),
     };
+    const dimensions = deep ? finishedBuild?.deepDimensions : finishedBuild?.dimensions;
+    const wrongPlanSize = plannerLine && (dimensions?.width !== plannerLine.width || dimensions?.depth !== plannerLine.depth);
+    const wrongPlanOrientation = plannerLine?.orientation && variant?.orientation !== plannerLine.orientation;
     const incomplete = staffMode && product.fabric && !belted && !chosen && !custom;
-    cartButton.disabled = !Number.isFinite(amount) || !window.TXTURCart || factoryPending || incomplete;
+    const factoryHold = factoryPending && !(product.allowManualFactoryIdentification && variant);
+    cartButton.disabled = !Number.isFinite(amount) || !window.TXTURCart || factoryHold || incomplete || wrongPlanSize || wrongPlanOrientation || Boolean(product.skuHold);
     if (incomplete && Number.isFinite(amount)) {
       note.textContent = 'Choose an upholstery swatch to add this item.';
     }
+    if (wrongPlanSize) note.textContent = 'Choose the size shown in Planner Sale before adding this item.';
+    if (wrongPlanOrientation) note.textContent = 'Choose the orientation shown in Planner Sale before adding this item.';
+    if (product.skuHold) note.textContent = product.skuHold;
     cartLine = {
       product: panel.dataset.config,
       ...(staffMode && panel.dataset.productPath && {productPath:panel.dataset.productPath}),
@@ -1162,6 +1310,18 @@
       const caption = document.createElement('figcaption');
       caption.textContent = label;
       figure.append(artwork,caption);
+      if (container === staffPreview && kind === 'upholstery') {
+        const swatch = artwork.querySelector('img');
+        if (swatch) {
+          const preview = document.createElement('button');
+          preview.type = 'button';
+          preview.className = 'txtur-swatch-expand';
+          preview.textContent = 'View larger';
+          preview.setAttribute('aria-haspopup','dialog');
+          preview.addEventListener('click', () => window.TXTURViewSwatch(swatch, label, preview));
+          figure.append(preview);
+        }
+      }
       strip.append(figure);
     }
     container.append(strip);
@@ -1203,7 +1363,7 @@
       ['Seat insert', feel.querySelector('.study-insert') || feel.querySelector('.txtur-insert')],
       ['Leg and finish', legs, 'finish'],
       fields.kickplate && [fields.kickplate.value + ' kickplate', hardwareIcon('kickplate',fields.kickplate.value)],
-      fields.belt && [fields.belt.value + ' belt', hardwareIcon('belt',fields.belt.value)],
+      fields.belt && [fields.belt.value + ' belt', specs.querySelector('.txtur-belt-swatch'), 'belt'],
       ...(printBuild.swatch ? [[...printBuild.swatch, 'upholstery']] : []),
     ].filter(entry => entry?.[1]);
   }
@@ -1340,9 +1500,10 @@
       } catch {}
     });
   }
-  if (location.hash.startsWith('#showroom=')) {
-    const {readConfiguration} = await import('./showroom-qr/configured-tag.mjs');
-    const options = readConfiguration(location.hash);
+  if (emailQuoteLine || location.hash.startsWith('#showroom=')) {
+    const options = emailQuoteLine?.options ||
+      (await import('./showroom-qr/configured-tag.mjs')).readConfiguration(location.hash);
+    if (emailQuoteLine && cartQuantity) cartQuantity.value=emailQuoteLine.quantity;
     if (options) {
       const skipped = [];
       function restore(name,value) {
@@ -1393,7 +1554,9 @@
       }
       if (skipped.length) {
         const notice = document.createElement('p');
-        notice.textContent = 'Some choices from this showroom tag are unavailable. Review the selected options below.';
+        notice.textContent = emailQuoteLine ?
+          'Some choices from the email are unavailable. Review the selected options below.' :
+          'Some choices from this showroom tag are unavailable. Review the selected options below.';
         notice.setAttribute('role','status');
         controls.before(notice);
       }
