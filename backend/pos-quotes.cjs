@@ -4,7 +4,7 @@ const {saleTotals} = require('./cart.js');
 const {join, resolve} = require('node:path');
 const {randomUUID, randomBytes, scryptSync, timingSafeEqual, createHmac} = require('node:crypto');
 
-async function servePosQuotes(configPath, request, draftInput, createOrder, sendInvoice) {
+async function servePosQuotes(configPath, request, draftInput, createOrder, sendInvoice, projectBridge) {
   const root = resolve(configPath, '..', '..', 'pos-quotes');
   fs.mkdirSync(root, {recursive:true, mode:0o700});
   const read = file => JSON.parse(fs.readFileSync(join(root, file), 'utf8'));
@@ -29,7 +29,7 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     staff.users.find(entry => entry.id === id && !entry.disabled);
   const quoteFile = number => /^QT-[a-f0-9-]{36}$/.test(number || '') ? number + '.json' : '';
   const activity = (action, person, revision) => ({
-    action, staff:person ? {id:person.id,name:person.name} : null,
+    action, staff:person ? {id:person.id,name:person.name,email:person.email} : null,
     at:new Date().toISOString(), revision,
   });
   function draftActivity(record) {
@@ -49,6 +49,36 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
       }
     }
     return {...record,activity:events};
+  }
+  function quoteRevisionDetail(previous,cart) {
+    if(!previous)return `${cart.lines.length} configuration lines created`;
+    const old=previous.cart, changes=[];
+    if(!isDeepStrictEqual(old.lines,cart.lines))changes.push(`product configuration / quantity changes (${old.lines.length} → ${cart.lines.length} lines)`);
+    if(!isDeepStrictEqual(old.discounts,cart.discounts))changes.push('discounts');
+    if(old.fulfillment!==cart.fulfillment||!isDeepStrictEqual(old.address,cart.address)||old.deliveryFee!==cart.deliveryFee)changes.push('fulfillment details');
+    if(!isDeepStrictEqual(old.customer,cart.customer))changes.push('customer details');
+    return changes.join(', ')||'quote details updated';
+  }
+  async function syncQuoteProject(record, actor) {
+    if (!record.cart.salesOpportunityId || !projectBridge) return null;
+    try {
+      const actual=record.activity?.find(event=>event.revision===record.revision&&event.staff?.email)?.staff||actor;
+      await projectBridge(actual, {
+        action:'link',id:record.cart.salesOpportunityId,record:record.number,title:record.number,
+        revision:String(record.revision),description:record.activity?.find(event=>event.revision===record.revision)?.detail||`Quote revision ${record.revision} · ${record.cart.lines.length} configuration lines`,
+      });
+      return null;
+    } catch (error) { return error.message; }
+  }
+  async function syncCheckoutProject(record,payment,actor) {
+    if (!record.cart.salesOpportunityId || !projectBridge || !payment?.orderId) return null;
+    try {
+      await projectBridge(actor || {name:'Customer checkout',email:'checkout@txtur.invalid'},{
+        action:'attachOrder',id:record.cart.salesOpportunityId,record:payment.orderId,
+        title:payment.order,revision:'checkout',description:'Shopify checkout created; payment status is tracked in Shopify.',
+      });
+      return null;
+    } catch(error) { return error.message; }
   }
   const linkFor = record => {
     const value = record.number + '.' + record.revision;
@@ -115,7 +145,8 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
         throw error;
       }
     }
-    if (!emailPayment) {const {activity:internal,...checkout} = payment; return checkout;}
+    const projectSyncError = await syncCheckoutProject(record,payment,user ? profile(user) : null);
+    if (!emailPayment) {const {activity:internal,...checkout} = payment; return {...checkout,...(projectSyncError&&{projectSyncError})};}
     const invoiceFile = number + '.invoice';
     try {
       fs.writeFileSync(join(root,invoiceFile),JSON.stringify({pending:true}),{mode:0o600,flag:'wx'});
@@ -129,7 +160,12 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
       await sendInvoice(payment.orderId,email);
       const result = {sent:true,email,order:payment.order,activity:activity('Payment link sent',user,record.revision)};
       save(invoiceFile,result);
-      return result;
+      if(record.cart.salesOpportunityId&&projectBridge){
+        try{await projectBridge(profile(user),{action:'activity',id:record.cart.salesOpportunityId,label:'Payment link sent',
+          eventKey:record.number+':invoice',record:record.number,description:'Payment link sent through Shopify.'});}
+        catch(error){result.projectSyncError=error.message;}
+      }
+      return {...result,...(projectSyncError&&{projectSyncError})};
     } catch (error) {
       if (error.safeToRetry) fs.unlinkSync(join(root,invoiceFile));
       throw error;
@@ -228,12 +264,19 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
       !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99 ||
       ![line.width,line.depth].every(value => Number.isFinite(value) && value > 0)
     )) throw Error('Choose valid products and quantities before opening the POS.');
-    const email = String(request.email || '').trim().slice(0,254);
+    let planProject;
+    if(request.salesOpportunityId && projectBridge){
+      const {opportunity}=await projectBridge(profile(user),{action:'get',id:request.salesOpportunityId});
+      if(!opportunity.projectId)throw Error('Move the lead to Drafting before preparing a sale.');
+      planProject=opportunity;
+    }
+    const email = String(planProject?.email || request.email || '').trim().slice(0,254);
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Error('Enter a valid customer email.');
     const id = randomUUID();
     save('PLAN-'+id+'.json',{
       id, owner:user.id, title:String(request.title || '').slice(0,150),
-      customer:{name:String(request.client || '').trim().slice(0,120), email},
+      customer:{name:String(planProject?.customer || request.client || '').trim().slice(0,120), email},
+      ...(request.salesOpportunityId&&{salesOpportunityId:request.salesOpportunityId}),
       lines:lines.map(({route,name,size,width,depth,quantity,orientation,layout,chaiseExtension},index)=>({
         id:index,route,name,size,width,depth,quantity,orientation,layout,chaiseExtension,
       })),
@@ -282,10 +325,24 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     if (previous?.cart.salesOpportunityId && previous.cart.salesOpportunityId !== cart.salesOpportunityId)
       throw Error('This draft is linked to another Sales opportunity. Start a new draft to change projects.');
     if (previous && previous.revision !== request.revision) throw Error('This quote changed. Reopen it before saving.');
+    if (cart.salesOpportunityId && projectBridge) {
+      const {opportunity} = await projectBridge(profile(user),{action:'get',id:cart.salesOpportunityId});
+      if (!opportunity.projectId) throw Error('Move the lead to Drafting before saving a project quote.');
+      if ((cart.salesCustomerId && cart.salesCustomerId!==opportunity.customerId) ||
+          (!cart.salesCustomerId && cart.customer.email.toLowerCase()!==opportunity.email)) {
+        throw Error('The quote belongs to another customer. Select the correct project.');
+      }
+      cart.salesProjectId=opportunity.projectId;
+      cart.salesCustomerId=opportunity.customerId;
+      cart.customer={...cart.customer,name:opportunity.customer,email:opportunity.email,
+        ...(opportunity.phone&&{phone:opportunity.phone})};
+    }
+
     const location = previous?.cart.sellingLocation || (user.showroom === 'both' ? cart.sellingLocation : user.showroom);
     if (!['roanoke','richmond'].includes(location)) throw Error('Choose a selling showroom.');
     if (previous && isDeepStrictEqual(previous.cart,{...cart,sellingLocation:location})) {
-      return {quote:withActivity(previous),link:linkFor(previous)};
+      const projectSyncError=await syncQuoteProject(previous,profile(user));
+      return {quote:withActivity(previous),link:linkFor(previous),...(projectSyncError&&{projectSyncError})};
     }
     if (previous && fs.existsSync(join(root,previous.number + '.payment'))) throw Error('Payment was started for this quote. Ask a manager before revising it.');
     draftInput(configPath,{...cart,staffDraft:true,sellingLocation:location});
@@ -296,13 +353,14 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
       : /^[A-Z]{2}$/.test(state || '') ? 0 : null;
     const number = previous?.number || 'QT-' + randomUUID();
     const revision = (previous?.revision || 0)+1;
-    const event = activity(previous ? 'Draft updated' : 'Draft created',user,revision);
+    const event = {...activity(previous ? 'Draft updated' : 'Draft created',user,revision),detail:quoteRevisionDetail(previous,cart)};
     const record = {number,revision,updatedAt:event.at,
       activity:[...(previous ? draftActivity(previous) : []),event],
       staff:previous?.staff || profile(user),pricing,subtotal:subtotal/100,tax:tax === null ? null : tax/100,
       cart:{...cart,sellingLocation:location}};
     save(number+'.json',record);
-    return {quote:record, link:linkFor(record)};
+    const projectSyncError=await syncQuoteProject(record,profile(user));
+    return {quote:record, link:linkFor(record),...(projectSyncError&&{projectSyncError})};
   } finally {
     if (lock) fs.unlinkSync(lock);
   }

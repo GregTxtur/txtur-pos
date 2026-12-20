@@ -88,7 +88,7 @@ if (typeof document !== 'undefined') (() => {
   let showCustomerForm;
   let discountsButton;
   let clearCartButton;
-  let refreshCustomerLabel, scheduleCartSync;
+  let refreshCustomerLabel, scheduleCartSync, applyPlannerProject;
   let localStaffSession = sessionStorage.getItem('txtur-quote-staff') || '';
   let localQuote;
   try { localQuote = JSON.parse(sessionStorage.getItem('txtur-active-quote')); } catch {}
@@ -1282,6 +1282,7 @@ if (typeof document !== 'undefined') (() => {
       }
       if (held?.cart.salesOpportunityId && customer?.email === held.cart.customer?.email) {
         salesId=held.cart.salesOpportunityId;
+        sharedCustomerId=held.cart.salesCustomerId||'';sharedProjectId=held.cart.salesProjectId||'';
         linkedEmail=customer.email.toLowerCase();
       }
       workVersion=version;
@@ -1295,8 +1296,29 @@ if (typeof document !== 'undefined') (() => {
       }
     }
     const salesBridge=window.TXTURSalesLink;
-    let salesId='',linkedEmail='',pendingSalesId=salesBridge?.incoming||'';
+    let salesId='',linkedEmail='',sharedCustomerId='',sharedProjectId='',pendingSalesId=salesBridge?.incoming||'';
+    let linkedProject=null;
     if(salesBridge)salesBridge.proxy=request=>post({posLookup:'quoteSalesBridge',session:localStaffSession,request});
+    function attachProject(opportunity) {
+      if(!opportunity.projectId)throw Error('Move this lead to Drafting in Thread before creating project work.');
+      linkedProject=opportunity;salesId=opportunity.id;linkedEmail=opportunity.email;
+      sharedCustomerId=opportunity.customerId;sharedProjectId=opportunity.projectId;pendingSalesId='';
+      customer={...customer,...salesBridge.displayCustomer(opportunity)};
+      sessionStorage.setItem(customerKey,JSON.stringify(customer));
+      refreshCustomerLabel?.();
+      projectLabel.textContent=salesBridge.label(opportunity);
+      editShared.hidden=false;
+    }
+    applyPlannerProject=async id=>{pendingSalesId=id;await refreshProject();};
+    async function refreshProject() {
+      const id=pendingSalesId||salesId;
+      if(!id)return;
+      const {opportunity}=await salesBridge.request('get',{id});
+      if(customer?.email && customer.email.toLowerCase()!==opportunity.email &&
+          (salesId!==id || customer.email.toLowerCase()!==linkedEmail))
+        throw Error('The selected customer belongs to another project.');
+      attachProject(opportunity);
+    }
     async function emailQuoteCustomer(id) {
       if (!cartReady || !salesBridge) throw Error('Sign in to Spec to open this quote.');
       const staffSession=localStaffSession;
@@ -1313,7 +1335,7 @@ if (typeof document !== 'undefined') (() => {
           sessionStorage.setItem(customerKey,JSON.stringify(customer));
           refreshCustomerLabel?.();
         }
-        salesId=id;linkedEmail=opportunity.email;pendingSalesId='';
+        attachProject(opportunity);
         save();
         await pushWorkspace(workspace());
       }
@@ -1322,26 +1344,32 @@ if (typeof document !== 'undefined') (() => {
     dialog.emailQuoteCustomer=emailQuoteCustomer;
     dialog.syncEmailQuoteCart=()=>pushWorkspace(workspace());
     const linkSales=document.createElement('button');
-    linkSales.type='button';linkSales.textContent='Link Sales opportunity';
+    linkSales.type='button';linkSales.textContent='Find customer / project';
     linkSales.hidden=!salesBridge;
-    saveDraftButton.after(linkSales);
+    const projectLabel=document.createElement('span');
+    projectLabel.className='shared-project-label';
+    const editShared=document.createElement('button');
+    editShared.type='button';editShared.textContent='Edit shared customer';editShared.hidden=true;
+    saveDraftButton.after(linkSales,projectLabel,editShared);
     linkSales.onclick=async()=>{
       try{
-        if(!customer?.email){showCustomerForm?.();return;}
-        const opportunity=await salesBridge.choose({email:customer.email,customer:customer.name||''});
-        salesId=opportunity.id;linkedEmail=opportunity.email;pendingSalesId='';
-        status.textContent='Sales opportunity: '+opportunity.title+'. Save the draft to link it.';
+        if(localQuote&&salesId)throw Error('Open a new sale to select another project.');
+        const opportunity=await salesBridge.choose({email:customer?.email,customer:customer?.name,
+          phone:customer?.phone,shopifyId:customer?.shopifyId});
+        if(customer?.email&&customer.email.toLowerCase()!==opportunity.email&&(lines.length||localQuote))
+          throw Error('Save or clear the current sale before switching customers.');
+        attachProject(opportunity);save();
+        status.textContent=salesBridge.label(opportunity);
       }catch(error){status.textContent=error.message;}
     };
-    async function selectIncomingSales(){
-      if(!pendingSalesId)return;
-      const {opportunity}=await salesBridge.request('get',{id:pendingSalesId});
-      if(customer.email.toLowerCase()!==opportunity.email)throw Error('Choose the customer linked to this Sales opportunity.');
-      salesId=opportunity.id;linkedEmail=opportunity.email;pendingSalesId='';
-    }
+    editShared.onclick=async()=>{
+      try{await refreshProject();attachProject(await salesBridge.editCustomer(linkedProject));save();}
+      catch(error){status.textContent=error.message;}
+    };
+    async function selectIncomingSales(){if(pendingSalesId||salesId)await refreshProject();}
     function quoteCart() {
       return {customer,fulfillment:mode(),lines,discounts,sellingLocation:sellingLocation.value,
-        ...(salesId&&customer?.email?.toLowerCase()===linkedEmail&&{salesOpportunityId:salesId}),
+        ...(salesId&&customer?.email?.toLowerCase()===linkedEmail&&{salesOpportunityId:salesId,salesProjectId:sharedProjectId,salesCustomerId:sharedCustomerId}),
         ...(mode() === 'delivery' && {address:quote?.address,deliveryFee:quote?.fee,
           ...(quote?.manual && {manualDelivery:true,automaticDeliveryFee:quote.automaticFee})})};
     }
@@ -1354,13 +1382,10 @@ if (typeof document !== 'undefined') (() => {
       try {
         await selectIncomingSales();
         const cart = quoteCart();
-        const {quote:record,link} = await post({posLookup:'quoteSave',session:localStaffSession,
+        const {quote:record,link,projectSyncError} = await post({posLookup:'quoteSave',session:localStaffSession,
           id:localQuote?.number,revision:localQuote?.revision,cart});
         setLocalQuote(record);
-        if(cart.salesOpportunityId){
-          try{await salesBridge.request('link',{id:cart.salesOpportunityId,app:'Spec',record:record.number,title:record.number.slice(0,11)});}
-          catch(error){throw Error('Draft saved. '+error.message+' Save again to retry the Sales link.');}
-        }
+        if(projectSyncError)throw Error('Draft saved. '+projectSyncError+' Save again to retry the project link.');
         return {number:record.number.slice(0,11),link};
       } finally {
         busy = false;
@@ -1444,23 +1469,10 @@ if (typeof document !== 'undefined') (() => {
       window.TXTURStaffAuthenticated = true;
       document.dispatchEvent(new Event('txtur:staff-authenticated'));
     }
-    if(pendingSalesId){
-      document.addEventListener('txtur:staff-authenticated',async()=>{
-        try{
-          const {opportunity}=await salesBridge.request('get',{id:pendingSalesId});
-          if(!customer&&!lines.length&&!localQuote){
-            customer={name:opportunity.customer,email:opportunity.email};
-            sessionStorage.setItem(customerKey,JSON.stringify(customer));
-            refreshCustomerLabel?.();
-            save();
-          }
-          if(customer?.email?.toLowerCase()===opportunity.email){
-            salesId=opportunity.id;linkedEmail=opportunity.email;pendingSalesId='';
-            status.textContent='Sales opportunity: '+opportunity.title+'.';
-          }else status.textContent='Choose the customer for '+opportunity.title+' before saving.';
-        }catch(error){status.textContent=error.message;}
-      },{once:true});
-    }
+    document.addEventListener('txtur:staff-authenticated',async()=>{
+      try{if(pendingSalesId||salesId){await refreshProject();save();status.textContent=salesBridge.label(linkedProject);}}
+      catch(error){status.textContent=error.message;}
+    });
     let setup = false;
     async function loadStaff() {
       if (!localStaffSession && !gate.open) gate.showModal();
@@ -1614,7 +1626,7 @@ if (typeof document !== 'undefined') (() => {
       clearCart.showModal();
     });
     function resetCart(removeCustomer) {
-      lines=[];discounts={};salesId='';linkedEmail='';
+      lines=[];discounts={};salesId='';linkedEmail='';sharedCustomerId='';sharedProjectId='';linkedProject=null;projectLabel.textContent='';editShared.hidden=true;
       if(removeCustomer){
         clearCustomer();
         fulfillment.querySelector('[value=pickup]').checked=true;
@@ -1657,7 +1669,7 @@ if (typeof document !== 'undefined') (() => {
       lines = saved.lines;
       discounts = saved.discounts || {};
       customer = saved.customer;
-      if(salesBridge){salesId=saved.salesOpportunityId||'';linkedEmail=customer?.email?.toLowerCase()||'';}
+      if(salesBridge){salesId=saved.salesOpportunityId||'';linkedEmail=customer?.email?.toLowerCase()||'';sharedCustomerId=saved.salesCustomerId||'';sharedProjectId=saved.salesProjectId||'';projectLabel.textContent=sharedProjectId;editShared.hidden=!salesId;if(salesId)refreshProject().catch(error=>status.textContent=error.message);}
       refreshCustomerLabel?.();
       sessionStorage.setItem(customerKey,JSON.stringify(customer));
       sellingLocation.value = saved.sellingLocation;
@@ -2053,6 +2065,7 @@ if (typeof document !== 'undefined') (() => {
         refreshCustomerLabel?.();
         render();
       }
+      if(plannerRecord.salesOpportunityId&&applyPlannerProject)await applyPlannerProject(plannerRecord.salesOpportunityId);
       const requested=planParams.get('planLine');
       if(requested!==null){
         plannerLine=plannerRecord.lines.find(line=>String(line.id)===requested);
@@ -2112,7 +2125,7 @@ if (typeof document !== 'undefined') (() => {
     plannerLine:()=>plannerLine,
     ...(connectedStudy&&!lanDemo&&window.TXTURSalesLink&&{
       recordSalesIntroduction: context=>post({posLookup:'quoteSalesBridge',session:localStaffSession,request:{
-        action:'create',id:context.id,title:context.title,email:context.email,customer:context.customer
+        action:'create',kind:'lead',source:'introduction',id:context.id,title:context.title,email:context.email,customer:context.customer,store:sellingLocation?.value||''
       }})
     }),
     ...(study && {salesEmailRecipients,introductionContext: () => ({

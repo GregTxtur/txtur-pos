@@ -315,7 +315,7 @@ async function createQuoteOrder(configPath, record, connection, request = fetch)
   const customerId = cart.customer.shopifyId;
   const order = {
     currency:'USD',financialStatus:'PENDING',taxesIncluded:false,email:cart.customer.email,
-    tags:['TXTUR POS',record.number,...(record.staff?.name ? [record.staff.name] : [])], note:`${record.number} · ${cart.sellingLocation} showroom · ${cart.fulfillment}`,
+    tags:['TXTUR POS',record.number,...(cart.salesProjectId ? [cart.salesProjectId,cart.salesOpportunityId] : []),...(record.staff?.name ? [record.staff.name] : [])], note:`${record.number} · ${cart.sellingLocation} showroom · ${cart.fulfillment}`,
     ...(typeof customerId === 'string' && /^gid:\/\/shopify\/Customer\/\d+$/.test(customerId)
       ? {customer:{toAssociate:{id:customerId}}} : {}),
     ...(input.shippingAddress && {shippingAddress:{...input.shippingAddress,
@@ -484,16 +484,21 @@ if (require.main === module) {
       const {servePosQuotes} = require('./pos-quotes.cjs');
       const {staff} = await servePosQuotes(configPath,{posLookup:'quoteStaffStatus',session:cart.session});
       if (!staff) throw Error('Sign in to the register before linking a Sales opportunity.');
-      const allowed=new Set(['list','get','create','link','quoteRead']);
+      const allowed=new Set(['list','search','get','create','updateCustomer','rename','assign','quoteRead']);
       if(!allowed.has(cart.request?.action))throw Error('Unsupported Sales action.');
+      if(cart.request.action!=='quoteRead'){
+        const {requestProject}=require('./project-link.cjs');
+        const data=await requestProject(staff,cart.request);
+        console.log(JSON.stringify(data));return;
+      }
       let response;
       try {
         const bridgeHeaders={'Content-Type':'application/json',Origin:'http://127.0.0.1:60445'};
         const isEmailQuote=cart.request.action==='quoteRead';
         if (isEmailQuote) {
-          bridgeHeaders['X-TXTUR-Sales']=readFileSync(resolve(__dirname,'../../work/txtur-comms/.sales-bridge/token'),'utf8');
+          bridgeHeaders['X-TXTUR-Sales']=readFileSync(process.env.TXTUR_EMAIL_QUOTE_TOKEN_FILE || resolve(__dirname,'../../Thread/thread-beta/.sales-bridge/token'),'utf8');
         }
-        response=await fetch('http://127.0.0.1:'+(isEmailQuote?60472:60459)+'/sales',{
+        response=await fetch((process.env.TXTUR_EMAIL_QUOTE_URL || 'http://127.0.0.1:60472')+'/sales',{
           method:'POST',headers:bridgeHeaders,
           body:JSON.stringify(cart.request),signal:AbortSignal.timeout(4000)
         });
@@ -505,7 +510,7 @@ if (require.main === module) {
     if (/^quote[A-Z]/.test(cart.posLookup || '')) {
       const {servePosQuotes} = require('./pos-quotes.cjs');
       console.log(JSON.stringify(await servePosQuotes(configPath, cart, draftInput, record => createQuoteOrder(configPath,record,connection),
-        (orderId,email) => sendQuoteInvoice(orderId,email,connection))));
+        (orderId,email) => sendQuoteInvoice(orderId,email,connection), require('./project-link.cjs').requestProject)));
       return;
     }
     if (['customers','saveCustomerAddress'].includes(cart.posLookup)) {
