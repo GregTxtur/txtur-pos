@@ -14,6 +14,7 @@ const money = (value) =>
 const headings = {
   controls: "Controls",
   products: "Product matrix",
+  full: "Full matrix",
   sectionals: "Sectional modules",
   consoles: "Console pricing",
   review: "Review & publish",
@@ -84,7 +85,10 @@ function sync() {
     : !same(draft, state.approved)
       ? "Draft saved"
       : "Up to date";
-  $("#save").disabled = busy || !dirty();
+  $("#save").disabled = busy || !state.admin || !dirty();
+  $("#admin").textContent = state.admin
+    ? state.admin.name + " · Lock editing"
+    : "Unlock editing";
   $("#review").disabled = busy;
 }
 function changed() {
@@ -92,12 +96,13 @@ function changed() {
   sync();
 }
 async function save() {
-  if (busy || !dirty()) return;
+  if (busy || !state.admin || !dirty()) return;
+  if (!confirm("Save these adjustments as a draft for review?")) return;
   busy = true;
   sync();
   say("");
   try {
-    update(await api("save", { edit: state.edit, draft }));
+    update(await api("save", { edit: state.edit, draft, confirmed: true }));
     say("Draft saved.");
   } catch (error) {
     say(error.message, true);
@@ -145,6 +150,7 @@ function inputValue(
   if (min !== null) input.min = min;
   if (max != null) input.max = max;
   input.value = value ?? "";
+  input.readOnly = !state.admin;
   input.onchange = () => {
     const raw = input.value;
     const n = raw === "" && nullable ? null : Number(raw);
@@ -178,6 +184,15 @@ function field(label, help, input, unit = "") {
   wrap.append(input);
   if (unit) wrap.append(el("span", unit));
   row.append(text, wrap);
+  const explanation = explanations[label];
+  if (explanation) {
+    const detail = el("details", null, "field-help");
+    const summary = el("summary", "?");
+    summary.setAttribute("aria-label", "Explain " + label);
+    summary.title = "How " + label + " works";
+    detail.append(summary, el("p", explanation));
+    row.append(detail);
+  }
   return row;
 }
 function controls() {
@@ -239,6 +254,7 @@ function controls() {
   );
   const endings = el("input");
   endings.value = section.rounding.endings.join(", ");
+  endings.readOnly = !state.admin;
   endings.onchange = () => {
     const values = endings.value
       .split(",")
@@ -294,6 +310,7 @@ function controls() {
   const toggle = el("input");
   toggle.type = "checkbox";
   toggle.checked = section.materialRules.sofaModulePricing;
+  toggle.disabled = !state.admin;
   toggle.onchange = () => {
     section.materialRules.sofaModulePricing = toggle.checked;
     changed();
@@ -434,11 +451,16 @@ function editableJson(title, value, apply) {
   const area = el("textarea");
   area.spellcheck = false;
   area.value = JSON.stringify(value, null, 2);
+  area.readOnly = !state.admin;
   details.append(
     area,
     button(
-      "Apply structured edits",
+      state.admin ? "Apply structured edits" : "Unlock editing to make changes",
       () => {
+        if (!state.admin) {
+          $("#admin-dialog").showModal();
+          return;
+        }
         try {
           apply(JSON.parse(area.value));
           changed();
@@ -709,34 +731,67 @@ function reviewPage() {
   content.append(p);
   const approve = panel(
     "Approve review version",
-    "This creates a recoverable version in the review workspace. Existing applications are disconnected during review.",
+    "Save changes, review their pricing impact, then deliberately authorize publication.",
   );
-  if (same(draft, state.approved)) {
+  if (same(draft, state.approved))
     approve.append(
       el("p", "The current draft matches the approved version.", "sub"),
     );
-  } else {
+  else if (!state.admin)
+    approve.append(
+      el("p", "Unlock administrator editing to approve a version.", "sub"),
+    );
+  else if (dirty())
+    approve.append(
+      el(
+        "p",
+        "Save the draft and review the saved changes before approval.",
+        "sub",
+      ),
+    );
+  else {
     const note = el("textarea");
     note.placeholder = "What changed and why?";
     note.className = "note";
+    const confirmation = el("input");
+    confirmation.placeholder = "Type PUBLISH";
+    confirmation.autocomplete = "off";
+    const pin = el("input");
+    pin.type = "password";
+    pin.placeholder = "Re-enter administrator PIN";
+    pin.inputMode = "numeric";
+    pin.autocomplete = "current-password";
+    const controls = el("div", null, "publish-fields");
+    controls.append(note, confirmation, pin);
     const action = button(
       "Approve review version",
       async () => {
-        if (!note.value.trim()) {
-          say("Add a revision note.", true);
+        if (
+          !note.value.trim() ||
+          confirmation.value !== "PUBLISH" ||
+          !pin.value
+        ) {
+          say("Add a note, type PUBLISH and re-enter your PIN.", true);
           return;
         }
+        if (!confirm("Authorize this new review pricing version?")) return;
         busy = true;
         sync();
         try {
-          if (dirty()) state = await api("save", { edit: state.edit, draft });
           update(
-            await api("publish", { edit: state.edit, draft, note: note.value }),
+            await api("publish", {
+              edit: state.edit,
+              draft,
+              note: note.value,
+              confirmation: confirmation.value,
+              pin: pin.value,
+            }),
           );
           say("Approved review version saved.");
         } catch (error) {
           say(error.message, true);
         } finally {
+          pin.value = "";
           busy = false;
           sync();
           if (page === "review") loadReview();
@@ -745,7 +800,7 @@ function reviewPage() {
       "primary",
     );
     action.disabled = report.unavailable > 0;
-    approve.append(note, action);
+    approve.append(controls, action);
     if (report.unavailable)
       approve.append(
         el(
@@ -757,6 +812,7 @@ function reviewPage() {
   }
   content.append(approve);
 }
+
 function history() {
   const p = panel(
     "Approved versions",
@@ -774,12 +830,19 @@ function history() {
       version.version === state.history[0].version
         ? el("span", "Current", "pill")
         : button("Restore as draft", async () => {
+            if (!state.admin) {
+              $("#admin-dialog").showModal();
+              return;
+            }
+            if (!confirm("Restore this approved version as a new draft?"))
+              return;
             if (dirty() && !confirm("Replace unsaved draft edits?")) return;
             try {
               update(
                 await api("restore", {
                   edit: state.edit,
                   version: version.version,
+                  confirmed: true,
                 }),
               );
               say("Earlier version restored as draft.");
@@ -797,6 +860,351 @@ function history() {
   p.append(exportLink);
   content.append(p);
 }
+const explanations = {
+  Burch:
+    "The existing furniture price includes a standard fabric allowance. Burch pricing adds the difference between the required yards multiplied by this retail rate and that included allowance. It never subtracts a negative Burch upgrade. The same rate applies to sectional modules using their own material requirements.",
+  "Moore & Giles":
+    "For a leather selection, the engine multiplies required leather square feet by this rate, then removes the fabric cost already included in the furniture price. A missing leather area or included fabric charge may require review.",
+  "Carroll Leather":
+    "The Carroll leather calculation uses this rate per square foot in place of the Moore & Giles rate. The engine uses the confirmed leather area, the existing included fabric charge, and the chosen configuration.",
+  "Rounding cap":
+    "The engine calculates the next allowed price ending. It uses the rounded price only if the increase fits within this percentage of the unrounded amount. Otherwise the exact calculated amount remains. The setting applies to the catalog and sectional calculation paths.",
+  "Price endings":
+    "The two digits define the preferred last whole-dollar digits for adjusted prices. For example, 5 and 9 can turn an eligible $1,571 calculated price into $1,575, subject to the rounding cap. The base catalog prices already recorded in the matrix are retained.",
+  "Premium wood legs":
+    "Multiplies the recorded leg count by the standard premium when a premium wood selection applies. An explicit product surcharge can override the standard rate. Block-specific component options use separate existing rules.",
+  "Sectional adjustment":
+    "After applicable sectional component and upholstery or finish adjustments, the sectional engine multiplies the amount by one plus this percentage, then applies its rounding rule. The main standard product catalog is unaffected by this sectional adjustment.",
+  "Sofa module pricing":
+    "Enables the recorded deep-body premium for eligible Sofa System modules. It changes the way sectional module totals are assembled. Review the results across existing configurations when toggling it.",
+};
+let fullMode = "workbook",
+  workbookSheet = 0,
+  workbookRow = 1,
+  workbookColumn = 1,
+  workbookRequest = 0;
+function columnLetters(value) {
+  let label = "";
+  for (let n = value; n > 0; n = Math.floor((n - 1) / 26))
+    label = String.fromCharCode(65 + ((n - 1) % 26)) + label;
+  return label;
+}
+function fullMatrix() {
+  const tabs = el("div", null, "matrix-tabs");
+  tabs.append(
+    button(
+      "Original workbook",
+      () => {
+        fullMode = "workbook";
+        render();
+      },
+      fullMode === "workbook" ? "primary" : "outline",
+    ),
+    button(
+      "Operational configurations",
+      () => {
+        fullMode = "operational";
+        render();
+      },
+      fullMode === "operational" ? "primary" : "outline",
+    ),
+  );
+  content.append(tabs);
+  if (fullMode === "workbook") showWorkbook();
+  else showOperational();
+}
+async function showWorkbook() {
+  const request = ++workbookRequest;
+  const panelNode = panel(
+    "Source workbook",
+    "View the original Excel sheets, cached values and formulas. Current approved operational changes are tracked separately in Matrix.",
+  );
+  const download = el("a", "Download Excel workbook", "outline");
+  download.href = "/api/workbook-download";
+  panelNode.append(download, el("p", "Loading worksheet…", "sub"));
+  content.append(panelNode);
+  try {
+    const sheet = await api(
+      `workbook?sheet=${workbookSheet}&row=${workbookRow}&column=${workbookColumn}`,
+    );
+    if (
+      request !== workbookRequest ||
+      page !== "full" ||
+      fullMode !== "workbook"
+    )
+      return;
+    panelNode.lastChild.remove();
+    const toolbar = el("div", null, "workbook-toolbar");
+    const select = el("select");
+    select.setAttribute("aria-label", "Workbook sheet");
+    sheet.sheets.forEach((name, index) => {
+      const option = el("option", name);
+      option.value = index;
+      select.append(option);
+    });
+    select.value = workbookSheet;
+    select.onchange = () => {
+      workbookSheet = Number(select.value);
+      workbookRow = 1;
+      workbookColumn = 1;
+      render();
+    };
+    const marker = el(
+      "small",
+      `${sheet.rows.toLocaleString()} rows × ${sheet.columns} columns`,
+      "muted",
+    );
+    const go = (row, column) => {
+      workbookRow = Math.max(1, Math.min(sheet.rows, row));
+      workbookColumn = Math.max(1, Math.min(sheet.columns, column));
+      render();
+    };
+    const rowInput = el("input");
+    rowInput.type = "number";
+    rowInput.min = 1;
+    rowInput.max = sheet.rows;
+    rowInput.value = workbookRow;
+    rowInput.setAttribute("aria-label", "First row");
+    const columnInput = el("input");
+    columnInput.value = columnLetters(workbookColumn);
+    columnInput.setAttribute("aria-label", "First column");
+    toolbar.append(
+      select,
+      marker,
+      button("↑ Rows", () => go(workbookRow - 40, workbookColumn)),
+      button("↓ Rows", () => go(workbookRow + 40, workbookColumn)),
+      button("← Columns", () => go(workbookRow, workbookColumn - 12)),
+      button("→ Columns", () => go(workbookRow, workbookColumn + 12)),
+      rowInput,
+      columnInput,
+      button("Go", () => {
+        const raw = columnInput.value.trim().toUpperCase();
+        if (
+          !/^[A-Z]{1,3}$/.test(raw) ||
+          !Number.isInteger(Number(rowInput.value))
+        )
+          return say("Enter a valid row and column.", true);
+        const column = [...raw].reduce(
+          (n, letter) => n * 26 + letter.charCodeAt(0) - 64,
+          0,
+        );
+        go(Number(rowInput.value), column);
+      }),
+    );
+    panelNode.append(toolbar);
+    const formulaBar = el("div", null, "formula-bar");
+    formulaBar.append(
+      el("strong", "Cell"),
+      el("span", "Select a cell to see its value and formula."),
+    );
+    panelNode.append(formulaBar);
+    const endRow = Math.min(sheet.rows, workbookRow + 39),
+      endColumn = Math.min(sheet.columns, workbookColumn + 11);
+    const cols = Array.from(
+      { length: endColumn - workbookColumn + 1 },
+      (_, i) => columnLetters(workbookColumn + i),
+    );
+    const { wrap, body } = table(["Row", ...cols]);
+    wrap.classList.add("workbook-grid");
+    for (let row = workbookRow; row <= endRow; row++) {
+      const tr = el("tr");
+      cell(tr, String(row), "workbook-row");
+      for (const col of cols) {
+        const key = col + row;
+        const entry = sheet.cells[key];
+        const td = cell(tr);
+        const text = entry?.value ?? "";
+        const b = button(
+          String(text),
+          () => {
+            formulaBar.replaceChildren(
+              el("strong", key),
+              el(
+                "span",
+                entry?.formula
+                  ? "=" + entry.formula
+                  : String(entry?.value ?? "Blank cell"),
+              ),
+            );
+            document
+              .querySelectorAll(".workbook-grid .active-cell")
+              .forEach((n) => n.classList.remove("active-cell"));
+            b.classList.add("active-cell");
+          },
+          "workbook-cell",
+        );
+        if (entry?.formula) b.classList.add("formula-cell");
+        b.title = entry?.formula ? "=" + entry.formula : String(text);
+        td.append(b);
+      }
+      body.append(tr);
+    }
+    panelNode.append(
+      wrap,
+      el(
+        "p",
+        `Showing rows ${workbookRow}–${endRow}, columns ${cols[0]}–${cols.at(-1)}. Formula cells are marked in sage. Values are stored Excel results.`,
+        "sub workbook-foot",
+      ),
+    );
+  } catch (error) {
+    if (request === workbookRequest) {
+      panelNode.lastChild.textContent = error.message;
+      say("Workbook could not load.", true);
+    }
+  }
+}
+function flat(value, prefix, result) {
+  for (const [key, item] of Object.entries(value || {})) {
+    const name = prefix ? `${prefix}.${key}` : key;
+    if (item && typeof item === "object" && !Array.isArray(item))
+      flat(item, name, result);
+    else result[name] = Array.isArray(item) ? JSON.stringify(item) : item;
+  }
+}
+function showOperational() {
+  const rows = [];
+  for (const [id, product] of Object.entries(draft.matrix.products)) {
+    const {
+      default: standard,
+      variants,
+      tableVariants,
+      tableSizes,
+      ...other
+    } = product;
+    const settings = {};
+    flat(other, "Product", settings);
+    for (const [kind, entries] of [
+      ["Default", [standard]],
+      ["Variant", variants],
+      ["Table variant", tableVariants || []],
+      ["Table size", tableSizes || []],
+    ])
+      entries.forEach((entry, index) => {
+        const values = {
+          Product: product.title,
+          Record: kind + (kind === "Default" ? "" : ` ${index + 1}`),
+          SKU: entry.sku,
+          Price: entry.price,
+          "Catalog base price": product.price,
+          "Fabric yards": entry.fabricYards,
+          "Leather sq ft": entry.leatherArea,
+          "Deep SKU": entry.deepSku,
+          "Deep price delta": entry.deepPrice,
+          "Deep fabric yards": entry.deepFabricYards,
+          "Deep leather sq ft": entry.deepLeatherArea,
+          Width: entry.dimensions?.width,
+          Depth: entry.dimensions?.depth,
+          Height: entry.dimensions?.height,
+          Wood: entry.wood,
+          Orientation: entry.orientation,
+          Layout: entry.layout,
+          "Included fabric": entry.fabricCharge,
+        };
+        flat(entry, "Build", values);
+        Object.assign(values, settings);
+        rows.push({ id, values });
+      });
+  }
+  const core = [
+    "Product",
+    "Record",
+    "SKU",
+    "Price",
+    "Catalog base price",
+    "Fabric yards",
+    "Leather sq ft",
+    "Deep SKU",
+    "Deep price delta",
+    "Deep fabric yards",
+    "Deep leather sq ft",
+    "Width",
+    "Depth",
+    "Height",
+    "Wood",
+    "Orientation",
+    "Layout",
+    "Included fabric",
+  ];
+  const all = [...new Set(rows.flatMap((row) => Object.keys(row.values)))];
+  const p = panel(
+    "Operational configurations",
+    "One row per source configuration record. Search, page through the catalog, or reveal the complete set of underlying fields. Select a product to open its editor.",
+  );
+  let showAll = false,
+    offset = 0;
+  const area = el("div");
+  const tools = el("div", null, "workbook-toolbar");
+  const search = el("input");
+  search.type = "search";
+  search.placeholder = "Search products or SKUs";
+  const count = el("small", "");
+  const columnToggle = button("All fields", () => {
+    showAll = !showAll;
+    columnToggle.textContent = showAll ? "Core fields" : "All fields";
+    draw();
+  });
+  search.oninput = () => {
+    offset = 0;
+    draw();
+  };
+  tools.append(
+    search,
+    count,
+    columnToggle,
+    button("← Previous", () => {
+      offset = Math.max(0, offset - 40);
+      draw();
+    }),
+    button("Next →", () => {
+      if (offset + 40 < filtered().length) offset += 40;
+      draw();
+    }),
+  );
+  const filtered = () =>
+    rows.filter((row) =>
+      `${row.values.Product} ${row.values.SKU || ""} ${row.values.Record}`
+        .toLowerCase()
+        .includes(search.value.toLowerCase()),
+    );
+  function draw() {
+    area.replaceChildren();
+    const columns = showAll ? all : core;
+    const matching = filtered();
+    count.textContent = `${Math.min(offset + 40, matching.length)} of ${matching.length} records · ${columns.length} fields`;
+    const { wrap, body } = table(columns);
+    wrap.classList.add("workbook-grid");
+    for (const { id, values } of matching.slice(offset, offset + 40)) {
+      const tr = el("tr");
+      for (const column of columns) {
+        const value = values[column];
+        const td = cell(tr);
+        if (column === "Product") {
+          td.append(
+            button(
+              String(value),
+              () => {
+                page = "products";
+                productId = id;
+                render();
+              },
+              "name-link",
+            ),
+          );
+        } else {
+          td.textContent = value == null ? "—" : String(value);
+          td.title = td.textContent;
+        }
+      }
+      body.append(tr);
+    }
+    area.append(wrap);
+  }
+  p.append(tools, area);
+  content.append(p);
+  draw();
+}
+
 function render() {
   if (!state) return;
   $("#heading").textContent = headings[page];
@@ -806,6 +1214,7 @@ function render() {
   content.replaceChildren();
   if (page === "controls") controls();
   else if (page === "products") productId ? productDetail() : productList();
+  else if (page === "full") fullMatrix();
   else if (page === "sectionals") sectionals();
   else if (page === "consoles") consoles();
   else if (page === "review") reviewPage();
@@ -814,6 +1223,31 @@ function render() {
 }
 for (const nav of document.querySelectorAll("nav button"))
   nav.onclick = () => goto(nav.dataset.page);
+$("#admin").onclick = async () => {
+  if (state.admin) {
+    if (dirty() && !confirm("Discard unsaved adjustments and lock editing?"))
+      return;
+    update(await api("sign-out", {}));
+  } else {
+    $("#admin-error").textContent = "";
+    $("#admin-dialog").showModal();
+    $("#admin-pin").focus();
+  }
+};
+$("#admin-cancel").onclick = () => $("#admin-dialog").close();
+$("#admin-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const pin = $("#admin-pin");
+  try {
+    update(await api("sign-in", { pin: pin.value }));
+    $("#admin-dialog").close();
+    say("Administrator editing unlocked.");
+  } catch (error) {
+    $("#admin-error").textContent = error.message;
+  } finally {
+    pin.value = "";
+  }
+};
 $("#save").onclick = save;
 $("#review").onclick = () => goto("review");
 window.addEventListener("beforeunload", (event) => {

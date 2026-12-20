@@ -1,4 +1,6 @@
 import http from "node:http";
+import { execFileSync } from "node:child_process";
+import { administrator, signIn, signOut, verifyPin } from "./auth.mjs";
 import {
   readFileSync,
   writeFileSync,
@@ -40,7 +42,8 @@ function persist(next) {
 }
 if (!existsSync(statePath)) persist(state);
 const approved = () => state.releases.at(-1);
-const info = () => ({
+const info = (admin = null) => ({
+  admin: admin ? { id: admin.id, name: admin.name } : null,
   edit: state.edit,
   draft: state.draft,
   approved: approved().data,
@@ -98,7 +101,46 @@ http
         );
       }
       if (req.method === "GET" && url.pathname === "/api/state")
-        return respond(res, 200, info());
+        return respond(res, 200, info(await administrator(req)));
+      if (req.method === "GET" && url.pathname === "/api/workbook") {
+        const args = ["sheet", "row", "column"].map((key, index) =>
+          String(
+            Math.max(
+              index === 0 ? 0 : 1,
+              Math.min(
+                1000000,
+                Number.parseInt(
+                  url.searchParams.get(key) || (index === 0 ? "0" : "1"),
+                  10,
+                ) || 0,
+              ),
+            ),
+          ),
+        );
+        const result = execFileSync(
+          "python3",
+          [fileURLToPath(new URL("./workbook.py", import.meta.url)), ...args],
+          { encoding: "utf8", maxBuffer: 4_000_000 },
+        );
+        return respond(res, 200, JSON.parse(result));
+      }
+      if (req.method === "GET" && url.pathname === "/api/workbook-download") {
+        res.writeHead(200, {
+          "Content-Type":
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Content-Disposition":
+            'attachment; filename="TXTUR Full Catalog Pricing.xlsx"',
+          "Cache-Control": "no-store",
+        });
+        return res.end(
+          readFileSync(
+            new URL(
+              "../pricing/TXTUR Full Catalog Pricing - Roll Catalog.xlsx",
+              import.meta.url,
+            ),
+          ),
+        );
+      }
       if (req.method === "GET" && url.pathname === "/api/release") {
         const release = approved();
         return respond(res, 200, {
@@ -114,9 +156,14 @@ http
       }
       if (
         req.method !== "POST" ||
-        !["/api/save", "/api/review", "/api/publish", "/api/restore"].includes(
-          url.pathname,
-        )
+        ![
+          "/api/save",
+          "/api/review",
+          "/api/publish",
+          "/api/restore",
+          "/api/sign-in",
+          "/api/sign-out",
+        ].includes(url.pathname)
       )
         return respond(res, 404, { error: "Page unavailable." });
       if (
@@ -125,6 +172,17 @@ http
       )
         return respond(res, 403, { error: "Open the dashboard directly." });
       const input = await body(req);
+      if (url.pathname === "/api/sign-in")
+        return respond(res, 200, info(await signIn(res, input.pin)));
+      if (url.pathname === "/api/sign-out") {
+        signOut(req, res);
+        return respond(res, 200, info());
+      }
+      const admin = await administrator(req);
+      if (url.pathname !== "/api/review" && !admin)
+        return respond(res, 403, {
+          error: "Sign in as a Spec administrator to make changes.",
+        });
       if (input.edit !== state.edit)
         return respond(res, 409, {
           error: "A newer draft exists. Reload before continuing.",
@@ -136,22 +194,41 @@ http
           difference(approved().data, validate(input.draft)),
         );
       if (url.pathname === "/api/save") {
+        if (input.confirmed !== true)
+          throw Error("Confirm the draft change first.");
         persist({
           ...state,
+          lastEditor: admin.name,
           edit: state.edit + 1,
           draft: validate(input.draft),
         });
-        return respond(res, 200, info());
+        return respond(res, 200, info(admin));
       }
       if (url.pathname === "/api/restore") {
+        if (input.confirmed !== true)
+          throw Error("Confirm the restoration first.");
         const release = state.releases.find(
           (row) => row.version === input.version,
         );
         if (!release) throw Error("Version unavailable.");
-        persist({ ...state, edit: state.edit + 1, draft: clone(release.data) });
-        return respond(res, 200, info());
+        persist({
+          ...state,
+          edit: state.edit + 1,
+          draft: clone(release.data),
+          lastEditor: admin.name,
+        });
+        return respond(res, 200, info(admin));
       }
       if (url.pathname === "/api/publish") {
+        if (input.confirmation !== "PUBLISH")
+          throw Error("Type PUBLISH to confirm the pricing release.");
+        const renewed = await verifyPin(input.pin);
+        if (renewed.staff.id !== admin.id)
+          throw Error("Confirm using your own administrator PIN.");
+        if (input.edit !== state.edit)
+          return respond(res, 409, {
+            error: "A newer draft exists. Reload before continuing.",
+          });
         if (!equal(input.draft, state.draft))
           throw Error("Save the draft before approving.");
         if (equal(state.draft, approved().data))
@@ -168,6 +245,7 @@ http
           version: approved().version + 1,
           created: date(),
           note,
+          approvedBy: admin.name,
           digest: digest(state.draft),
           data: clone(state.draft),
         };
@@ -176,7 +254,7 @@ http
           edit: state.edit + 1,
           releases: [...state.releases, release],
         });
-        return respond(res, 200, info());
+        return respond(res, 200, info(admin));
       }
     } catch (error) {
       respond(res, 400, { error: error.message });

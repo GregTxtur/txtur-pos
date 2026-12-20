@@ -524,3 +524,165 @@ footer {
     font-size: 34px;
   }
 }
+.field-help {
+  grid-column: 1/-1;
+  padding: 0;
+  border: 0;
+  margin-top: -5px;
+}
+.field-help summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid var(--line);
+  color: var(--sage);
+  border-radius: 50%;
+  font-size: 13px;
+  list-style: none;
+}
+.field-help summary::-webkit-details-marker {
+  display: none;
+}
+.field-help[open] p {
+  font-size: 13px;
+  color: var(--mid);
+  background: var(--paper);
+  padding: 12px;
+  margin: 8px 0 0;
+  border-radius: 5px;
+  line-height: 1.6;
+}
+.matrix-tabs,
+.workbook-toolbar,
+.publish-fields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 12px 0 18px;
+}
+.workbook-toolbar select {
+  max-width: 250px;
+}
+.workbook-toolbar input {
+  max-width: 90px;
+}
+.workbook-toolbar input[type="search"] {
+  max-width: 260px;
+}
+.formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  margin-bottom: 9px;
+  background: var(--paper);
+  overflow: auto;
+}
+.formula-bar strong {
+  border-right: 1px solid var(--line);
+  padding-right: 10px;
+}
+.formula-bar span {
+  font:
+    12px/1.5 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: nowrap;
+}
+.workbook-grid {
+  max-height: 66vh;
+  border: 1px solid var(--line);
+}
+.workbook-grid table {
+  min-width: max-content;
+}
+.workbook-grid th,
+.workbook-grid td {
+  border: 1px solid var(--line);
+  max-width: 230px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.workbook-grid th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+}
+.workbook-grid td {
+  padding: 5px 8px;
+}
+.workbook-grid .workbook-row {
+  background: var(--paper);
+  font-size: 12px;
+  color: var(--mid);
+  text-align: right;
+}
+.workbook-cell {
+  display: block;
+  max-width: 170px;
+  min-width: 66px;
+  min-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 0;
+  background: white;
+  text-align: left;
+  color: var(--ink);
+  padding: 2px 3px;
+  font-size: 12px;
+}
+.workbook-cell.formula-cell {
+  background: #edf2ec;
+}
+.workbook-cell.active-cell {
+  outline: 2px solid var(--sage);
+  outline-offset: -1px;
+}
+.workbook-foot {
+  margin: 12px 0 0;
+}
+.publish-fields {
+  align-items: stretch;
+  flex-direction: column;
+  max-width: 480px;
+}
+.publish-fields textarea {
+  font-family: inherit;
+  min-height: 80px;
+}
+.input-wrap span {
+  white-space: nowrap;
+}
+input[readonly],
+textarea[readonly] {
+  background: #f2f4ef;
+  color: #516359;
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 25px;
+  max-width: 420px;
+  width: calc(100% - 35px);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+dialog::backdrop {
+  background: #24362e88;
+}
+dialog .actions {
+  margin-top: 18px;
+}
+#admin-error {
+  color: #933a2a;
+  font-size: 13px;
+  margin: 12px 0 0;
+}

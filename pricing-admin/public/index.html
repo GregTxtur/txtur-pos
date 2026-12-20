@@ -3,16 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>TXTUR · Pricing</title>
+    <title>TXTUR · Matrix</title>
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
   </head>
   <body>
     <aside class="rail">
-      <a class="brand" href="/">TXTUR <span>Pricing</span></a>
-      <nav aria-label="Pricing sections">
+      <a class="brand" href="/">TXTUR <span>Matrix</span></a>
+      <nav aria-label="Matrix sections">
         <button data-page="controls" class="selected">Controls</button
         ><button data-page="products">Product matrix</button
+        ><button data-page="full">Full matrix</button
         ><button data-page="sectionals">Sectional modules</button
         ><button data-page="consoles">Console pricing</button
         ><button data-page="review">Review &amp; publish</button
@@ -31,7 +32,8 @@
           <h1 id="heading">Controls</h1>
         </div>
         <div class="actions">
-          <span id="dirty" class="status"></span
+          <button id="admin" class="outline">Unlock editing</button
+          ><span id="dirty" class="status"></span
           ><button id="save" class="outline" disabled>Save draft</button
           ><button id="review" class="primary" disabled>
             Review changes →
@@ -44,5 +46,26 @@
       </section>
       <footer>Internal pricing administration · Review only</footer>
     </main>
+    <dialog id="admin-dialog">
+      <form id="admin-form">
+        <h2>Administrator sign-in</h2>
+        <p class="sub">
+          Use your existing Spec administrator PIN to unlock editing.
+        </p>
+        <label for="admin-pin">Administrator PIN</label
+        ><input
+          id="admin-pin"
+          type="password"
+          inputmode="numeric"
+          autocomplete="current-password"
+          required
+        />
+        <div class="actions">
+          <button type="button" id="admin-cancel" class="outline">Cancel</button
+          ><button class="primary" type="submit">Unlock</button>
+        </div>
+        <p id="admin-error" role="alert"></p>
+      </form>
+    </dialog>
   </body>
 </html>
