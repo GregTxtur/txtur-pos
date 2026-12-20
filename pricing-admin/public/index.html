@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TXTUR · Pricing</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <a class="brand" href="/">TXTUR <span>Pricing</span></a>
+      <nav aria-label="Pricing sections">
+        <button data-page="controls" class="selected">Controls</button
+        ><button data-page="products">Product matrix</button
+        ><button data-page="sectionals">Sectional modules</button
+        ><button data-page="consoles">Console pricing</button
+        ><button data-page="review">Review &amp; publish</button
+        ><button data-page="history">Revision history</button>
+      </nav>
+      <div class="rail-note">
+        <span class="dot"></span> Review workspace<br /><small
+          >Website · Spec · Area</small
+        >
+      </div>
+    </aside>
+    <main>
+      <header class="top">
+        <div>
+          <div id="version" class="eyebrow">Loading pricing</div>
+          <h1 id="heading">Controls</h1>
+        </div>
+        <div class="actions">
+          <span id="dirty" class="status"></span
+          ><button id="save" class="outline" disabled>Save draft</button
+          ><button id="review" class="primary" disabled>
+            Review changes →
+          </button>
+        </div>
+      </header>
+      <div id="notice" role="status" hidden></div>
+      <section id="content" aria-live="polite">
+        <p>Loading the pricing matrix…</p>
+      </section>
+      <footer>Internal pricing administration · Review only</footer>
+    </main>
+  </body>
+</html>

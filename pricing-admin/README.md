@@ -1,0 +1,15 @@
+# TXTUR Pricing · review build
+
+The Pricing dashboard imports the exact current Spec matrix, sectional component table and console price ladder from this isolated GitHub branch. The original Website and Spec pricing engines match. Area derives its starting prices from the Website catalog. This review is independent of all three running applications.
+
+## Run the review
+
+From the repository root run `node pricing-admin/server.mjs` (Node 18+). Open `http://127.0.0.1:60489/`. A persistent private ledger is generated at `pricing-admin/.runtime/ledger.json`; override its location with `PRICING_STATE`. `PRICING_PORT` changes the local port. The service is loopback-only and validates the request origin. This is a single-machine review, not a hosted production sign-in implementation.
+
+The Controls screen updates the shared material rates, rounding and standard wood-leg rate across the main matrix and sectional data. The Product matrix supports search, common default measurements and pricing, and structured edits to all existing product/variant fields. Sectional and console tables expose their existing price components. The review evaluates representative configurations with the existing engines, reports deltas and holds a draft that introduces missing prices. An approved review version retains an immutable snapshot and can be restored as a draft. This does not update any connected software. The price comparison does not exhaust all combinations and currently retains existing unresolved configurations. Source-defined Crypton custom quote rates, paid-cost markup, and Block option calculations remain unchanged pending specific parity/migration review.
+
+## Shared release integration
+
+Download an approved review release from Revision history. `node pricing-admin/stage-release.mjs <release.json> <empty-output-directory>` validates its checksum and materializes the matrix, sectional and console data and engine into a separate directory with a checksum manifest. This is the proposed versioned installation boundary. Data and the engine travel together, and consumers retain their last installed release if an update fails.
+
+After Nick approves this review, move the pricing application into a dedicated company-owned private repository if desired and place its persistent ledger and staff authentication on the company server. Adapt Website and Spec's build and checkout to install the same signed-off snapshot, and have Area consume the shared product catalog instead of extracting data from Website markup. Use the existing Website/Spec/Area branches only after separate integration review; validate prices and build-specific markup, cart, sectionals, consoles, and rollback on all three. The staged export presently contains the pricing sources and manifest, while product imagery, catalog metadata, material swatch assets and geometry remain in their existing applications. The source engine has other helpers and code-embedded constants that require versioned packaging for production. No deployment or automatic update has been configured.
