@@ -51,10 +51,21 @@ def updated_catalog(site, route, release):
     if not product or not prior:
         return None
     html = (site / route.lstrip('/') / 'index.html').read_text()
-    value = product.get('price')
     display = display_price(product)
-    if value != prior.get('price') and isinstance(value, (int, float)) and value > 0:
-        html = BASE.sub(lambda match: match[1] + price_text(value) + match[3], html)
+    def refresh_initial(match):
+        original = float(match[2].replace(',', ''))
+        prior_default = prior.get('default', {}).get('price')
+        # A configured table's default build can cost more than its advertised minimum.
+        if (product.get('tableVariants') or product.get('tableSizes')) and original == prior_default:
+            value = product.get('default', {}).get('price')
+        elif original == prior.get('price'):
+            value = product.get('price')
+        else:
+            return match[0]
+        if not isinstance(value, (int, float)) or value <= 0 or value == original:
+            return match[0]
+        return match[1] + price_text(value) + match[3]
+    html = BASE.sub(refresh_initial, html)
     if display != display_price(prior) and isinstance(display, (int, float)) and display > 0:
         html = METADATA.sub(lambda match: match[1] + price_text(display), html)
     return html.encode()

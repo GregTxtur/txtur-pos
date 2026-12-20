@@ -22,12 +22,12 @@ The integration is inactive on a deployed service until `TXTUR_MATRIX_RELEASE` i
 - Each app's actual checkout input function matched 2,339 accepted payloads and 283 previously held configurations (2,622 probes each). No Shopify API requests were made.
 - Area's 226 catalog records matched prices, dimensions and remaining catalog fields exactly.
 - A fictional isolated release changed a product price, the shared Burch rate and the console ladder. The two checkout previews and Area reported the same release and displayed the changes. Restoring the baseline returned all three to their starting values. Matrix's admin test confirmed draft saves do not distribute and approval does.
-- The initial catalog HTML and mapped product pages remained byte-identical, preserving the pre-existing displayed amounts. The baseline has several known marketing-label discrepancies, described below.
+- The initial catalog HTML and configured product prices remained identical. A subsequent label cleanup corrected stale source search metadata without changing the configured prices.
 
 ## Known pricing exceptions to reconcile separately
 
 - 58 of 60 Sofa System modules use the existing estimated leather area (13.75 square feet per fabric yard, derived from an eight-yard, 110-square-foot reference). All 24 Block modules have recorded areas. Replace these approximations with confirmed factory dimensions when available.
-- Three existing static product prices and 51 search-metadata prices differ from their matrix values. The runtime integration preserves initial HTML at baseline and updates affected product labels when an approved price changes; clean up the outstanding historical page labels separately. The configured checkout uses verified operational prices rather than the labels.
+- The 51 legacy search-metadata prices were corrected to the matrix starting prices. Search results use the current catalog values, including results sourced from the older compiled search index. The three custom coffee table initial prices are legitimate default configuration prices; the advertised starting prices represent less expensive configurations. Retain that distinction.
 - The earlier factory SKU audit found 235 of 590 materialized records lacking a SKU, many for custom table or deep configurations, and four ambiguous factory matches. These require production mapping review.
 - The quoted price scenario comparison retains all pre-existing pricing holds. It is representative and does not exhaust every possible customization. Crypton custom rates, custom paid-cost markup and Block-specific options are still code-defined rules and need their own review before exposing new administrative controls.
 

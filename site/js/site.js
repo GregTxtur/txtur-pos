@@ -195,11 +195,10 @@
   var results = document.getElementById('site-search-results'), empty = document.getElementById('site-search-empty');
   var pf = null, loading = null, seq = 0, lastFocus = null;
   var hiddenShopPaths = ["/collections/magnolia-plush-mattress-by-winndom/", "/collections/sound-outdoor-sectional/", "/collections/sound-outdoor-lounge-chair/", "/collections/custom-walnut-coffee-table/", "/collections/custom-walnut-desk/", "/collections/custom-walnut-dining-table/", "/collections/custom-walnut-side-table/", "/collections/roll-7-chaise-sectional/", "/collections/roll-7-sofa/", "/collections/roll-8-chaise-sectional/", "/collections/roll-8-sofa/", "/collections/roll-full-sleeper-sofa/", "/collections/roll-large-sectional/", "/collections/roll-long-sectional/", "/collections/roll-lounge-chair-and-a-half/", "/collections/roll-lounge-chair/", "/collections/roll-loveseat/", "/collections/roll-queen-sleeper-sofa/", "/collections/roll-sectional/", "/collections/roll-studio-sofa/", "/collections/roll-swivel-lounge-chair/", "/collections/roll-wide-lounge-chair/", "/collections/shelter-full-sleeper-sofa/", "/collections/shelter-queen-sleeper-sofa/"]; // TXTUR availability
-  var catalog;
+  var catalog, currentProductPrices = new Map();
   function searchCatalog(q) {
     if (!catalog) {
-      catalog = (location.pathname === '/collections/' ? Promise.resolve(document) :
-        fetch('/collections/').then(function (response) {
+      catalog = (fetch('/collections/', {cache:'no-store'}).then(function (response) {
           if (!response.ok) throw Error('Shop catalog unavailable');
           return response.text();
         }).then(function (html) {
@@ -212,6 +211,7 @@
               image:link.querySelector('img')?.getAttribute('src'), price:link.querySelector('.price')?.textContent
             }};
           });
+          currentProductPrices = new Map(entries.filter(function (entry) { return entry.meta.kind === 'Product'; }).map(function (entry) { return [new URL(entry.url, location.origin).pathname.replace(/index\.html$/, ''), entry.meta.price || '']; }));
           shop.querySelectorAll('.shop-category-nav a[href^="#"]').forEach(function (link) {
             entries.push({url:'/collections/' + link.hash, meta:{kind:'Collection', title:link.querySelector('span')?.textContent}});
           });
@@ -252,6 +252,7 @@
     return loading;
   }
   function open(q) {
+    catalog = null; currentProductPrices = new Map();
     lastFocus = document.activeElement;
     overlay.hidden = false; document.body.classList.add('search-open');
     load();
@@ -300,7 +301,11 @@
         if (hiddenShopPaths.includes(path) || seen.has(key)) return false;
         seen.add(key);
         return true;
-      }).slice(0,40);
+      }).slice(0,40).map(function (item) {
+        if ((item.meta || {}).kind !== 'Product') return item;
+        var path = new URL(item.url, location.origin).pathname.replace(/index\.html$/, '');
+        return {...item, meta:{...item.meta, price:currentProductPrices.get(path) || ''}};
+      });
       empty.hidden = data.length > 0;
       if (!data.length) return;
       var products = data.filter(function (d) { return (d.meta || {}).kind === 'Product'; });
