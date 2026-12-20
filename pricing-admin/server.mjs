@@ -78,11 +78,15 @@ const publicFiles = {
   "/": "index.html",
   "/style.css": "style.css",
   "/app.js": "app.js",
+  "/matrix-wordmark.svg": "matrix-wordmark.svg",
+  "/matrix-wordmark-light.svg": "matrix-wordmark-light.svg",
 };
 const mime = {
   "index.html": "text/html; charset=utf-8",
   "style.css": "text/css; charset=utf-8",
   "app.js": "text/javascript; charset=utf-8",
+  "matrix-wordmark.svg": "image/svg+xml",
+  "matrix-wordmark-light.svg": "image/svg+xml",
 };
 function respond(res, status, value) {
   res.writeHead(status, {

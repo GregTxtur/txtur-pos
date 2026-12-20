@@ -55,17 +55,19 @@ textarea:focus-visible {
   text-decoration: none;
   letter-spacing: 0.18em;
   font-weight: 750;
-  font-size: 24px;
+  font-size: 12px;
   padding: 0 11px 37px;
 }
 .brand span {
   display: block;
-  font:
-    400 16px Georgia,
-    serif;
-  letter-spacing: 0;
   color: #bbcbbf;
-  margin: 5px 0 0;
+}
+.brand svg {
+  display: block;
+  width: 155px;
+  max-width: 100%;
+  height: auto;
+  margin-top: 9px;
 }
 .rail nav {
   display: grid;
@@ -471,11 +473,14 @@ footer {
   }
   .brand {
     padding: 0 8px 12px;
-    font-size: 19px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
   }
-  .brand span {
-    display: inline;
-    margin-left: 8px;
+  .brand svg {
+    width: 126px;
+    margin-top: 0;
   }
   .rail nav {
     display: flex;
