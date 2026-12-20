@@ -53,21 +53,13 @@ textarea:focus-visible {
 .brand {
   color: #f9faf5;
   text-decoration: none;
-  letter-spacing: 0.18em;
-  font-weight: 750;
-  font-size: 12px;
   padding: 0 11px 37px;
-}
-.brand span {
-  display: block;
-  color: #bbcbbf;
 }
 .brand svg {
   display: block;
   width: 155px;
   max-width: 100%;
   height: auto;
-  margin-top: 9px;
 }
 .rail nav {
   display: grid;
@@ -475,12 +467,9 @@ footer {
     padding: 0 8px 12px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 12px;
   }
   .brand svg {
     width: 126px;
-    margin-top: 0;
   }
   .rail nav {
     display: flex;
