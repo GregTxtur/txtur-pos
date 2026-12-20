@@ -21,7 +21,8 @@ export function consoleQuote(prices, options) {
   const shelfRate=ladder[1]-ladder[0];
   const heightBand=height<=24?-1:height<=36?0:1;
   const uprightAllowance=(prices[3][board][1]-prices[3][board][0])/3;
-  const amount=Math.round((ladder[shelves.length]??ladder[3]+shelfRate)*100+heightBand*uprightAllowance*100)/100;
+  const standard=Math.round((ladder[shelves.length]??ladder[3]+shelfRate)*100+heightBand*uprightAllowance*100)/100;
+  const amount=prices.priceAdjustmentRate ? Math.round(standard*(1+prices.priceAdjustmentRate)*100)/100 : standard;
   const inches=n=>`${Number(n.toFixed(2))}″`;
   const details=[
     ['Overall dimensions',`${inches(width)} W × ${inches(depth)} D × ${inches(height)} H`],

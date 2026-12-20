@@ -11,7 +11,7 @@ import {
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { baseline, clone, validate, difference, equal } from "./model.mjs";
+import { baseline, clone, validate, difference, equal, categories, inspectPrice } from "./model.mjs";
 import { exportSharedRelease } from "./shared-release.mjs";
 
 const host = "127.0.0.1"; // Review service is deliberately local until hosting/auth integration is approved.
@@ -58,7 +58,7 @@ const distributionStatus = () => {
       version: release.version,
       current:
         release.version === approved().version &&
-        digest(JSON.parse(release.payload)) === approved().digest &&
+        digest(Object.fromEntries(Object.entries(JSON.parse(release.payload)).filter(([key])=>key!=="catalogDisplay"))) === approved().digest &&
         createHash("sha256").update(release.payload).digest("hex") ===
           release.sha256,
     };
@@ -68,6 +68,7 @@ const distributionStatus = () => {
 };
 const info = (admin = null) => ({
   distribution: distributionStatus(),
+  categories,
   admin: admin ? { id: admin.id, name: admin.name } : null,
   edit: state.edit,
   draft: state.draft,
@@ -75,6 +76,7 @@ const info = (admin = null) => ({
   history: state.releases.map(({ data, ...meta }) => meta).reverse(),
 });
 const publicFiles = {
+  "/workbench.js": "workbench.js",
   "/": "index.html",
   "/style.css": "style.css",
   "/app.js": "app.js",
@@ -82,6 +84,7 @@ const publicFiles = {
   "/matrix-wordmark-light.svg": "matrix-wordmark-light.svg",
 };
 const mime = {
+  "workbench.js":"text/javascript; charset=utf-8",
   "index.html": "text/html; charset=utf-8",
   "style.css": "text/css; charset=utf-8",
   "app.js": "text/javascript; charset=utf-8",
@@ -106,6 +109,7 @@ async function body(req) {
   }
   return JSON.parse(Buffer.concat(parts).toString());
 }
+const workbookCache=new Map();
 const validHost = (req) =>
   [
     `127.0.0.1:${port}`,
@@ -150,12 +154,11 @@ http
             ),
           ),
         );
-        const result = execFileSync(
-          "python3",
-          [fileURLToPath(new URL("./workbook.py", import.meta.url)), ...args],
-          { encoding: "utf8", maxBuffer: 4_000_000 },
-        );
-        return respond(res, 200, JSON.parse(result));
+        const whole=url.searchParams.get("whole")==="1";
+        if(whole&&workbookCache.has(args[0]))return respond(res,200,workbookCache.get(args[0]));
+        const result=JSON.parse(execFileSync('python3',[fileURLToPath(new URL('./workbook.py',import.meta.url)),...args,...(whole?['--whole']:[])],{encoding:'utf8',maxBuffer:24_000_000}));
+        if(whole){workbookCache.clear();workbookCache.set(args[0],result);}
+        return respond(res,200,result);
       }
       if (req.method === "GET" && url.pathname === "/api/workbook-download") {
         res.writeHead(200, {
@@ -192,6 +195,7 @@ http
         ![
           "/api/save",
           "/api/review",
+          "/api/inspect",
           "/api/publish",
           "/api/restore",
           "/api/sign-in",
@@ -215,7 +219,7 @@ http
         return respond(res, 200, info());
       }
       const admin = await administrator(req);
-      if (url.pathname !== "/api/review" && !admin)
+      if (!['/api/review','/api/inspect'].includes(url.pathname) && !admin)
         return respond(res, 403, {
           error: "Sign in as a Spec administrator to make changes.",
         });
@@ -223,6 +227,7 @@ http
         return respond(res, 409, {
           error: "A newer draft exists. Reload before continuing.",
         });
+      if(url.pathname==="/api/inspect")return respond(res,200,inspectPrice(approved().data,validate(input.draft),input.productId,input.selections||{}));
       if (url.pathname === "/api/review")
         return respond(
           res,

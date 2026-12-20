@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { catalogDisplayIndex } from "./model.mjs";
 
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const files = [
@@ -17,7 +18,7 @@ const files = [
   "block-pos/engine.mjs",
 ];
 export function sharedRelease(release) {
-  const payload = JSON.stringify(release.data);
+  const payload = JSON.stringify({...release.data, catalogDisplay:catalogDisplayIndex(release.data)});
   const engines = Object.fromEntries(
     files.map((name) => [
       name,

@@ -14,8 +14,13 @@ def price_text(value):
     return f'{value:,.0f}' if value == int(value) else f'{value:,.2f}'
 
 
-def display_price(product):
-    return product.get('displayPrice') or product.get('price')
+def display_price(product, entry=None):
+    return entry['display'] if entry is not None else product.get('displayPrice') or product.get('price')
+
+def display_entry(site, route, release):
+    path = site / route.lstrip('/') / 'index.html'
+    match = CONFIG.search(path.read_text()) if path.is_file() else None
+    return release['data'].get('catalogDisplay', {}).get(match[1]) if match else None
 
 
 def product_for(site, route, matrix):
@@ -34,9 +39,10 @@ def updated_catalog(site, route, release):
         def refresh(match):
             product = product_for(site, match[2], release['data']['matrix'])
             prior = product_for(site, match[2], baseline)
-            if not product or not prior or display_price(product) == display_price(prior):
+            entry = display_entry(site, match[2], release)
+            if not product or not prior or display_price(product, entry) == display_price(prior):
                 return match[0]
-            value = display_price(product)
+            value = display_price(product, entry)
             if not isinstance(value, (int, float)) or value <= 0:
                 return match[0]
             body = DISPLAY.sub(lambda match: match[1] + price_text(value) + match[3], match[3])
@@ -51,15 +57,16 @@ def updated_catalog(site, route, release):
     if not product or not prior:
         return None
     html = (site / route.lstrip('/') / 'index.html').read_text()
-    display = display_price(product)
+    entry = display_entry(site, route, release)
+    display = display_price(product, entry)
     def refresh_initial(match):
         original = float(match[2].replace(',', ''))
         prior_default = prior.get('default', {}).get('price')
         # A configured table's default build can cost more than its advertised minimum.
         if (product.get('tableVariants') or product.get('tableSizes')) and original == prior_default:
-            value = product.get('default', {}).get('price')
+            value = entry['default'] if entry else product.get('default', {}).get('price')
         elif original == prior.get('price'):
-            value = product.get('price')
+            value = entry['initial'] if entry else product.get('price')
         else:
             return match[0]
         if not isinstance(value, (int, float)) or value <= 0 or value == original:

@@ -34,7 +34,7 @@ def text_value(node):
     return ''.join(part.text or '' for part in node.findall('.//m:t', NS))
 
 
-def window(sheet_number, first_row, first_column):
+def window(sheet_number, first_row, first_column, whole=False):
     with ZipFile(BOOK) as book:
         sheets = sheet_index(book)
         if not 0 <= sheet_number < len(sheets):
@@ -57,7 +57,7 @@ def window(sheet_number, first_row, first_column):
             if value is None and formula is None and kind != 'inlineStr':
                 continue
             rows, cols = max(rows, row), max(cols, column)
-            if not (first_row <= row < first_row + 40 and first_column <= column < first_column + 12):
+            if not whole and not (first_row <= row < first_row + 40 and first_column <= column < first_column + 12):
                 continue
             raw = value.text if value is not None else None
             if kind == 's' and raw is not None:
@@ -70,4 +70,4 @@ def window(sheet_number, first_row, first_column):
 
 if __name__ == '__main__':
     sheet, row, column = map(int, sys.argv[1:4])
-    print(json.dumps(window(sheet, max(row, 1), max(column, 1)), ensure_ascii=False))
+    print(json.dumps(window(sheet, max(row, 1), max(column, 1), '--whole' in sys.argv), ensure_ascii=False))

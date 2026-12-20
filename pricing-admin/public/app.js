@@ -13,7 +13,8 @@ const money = (value) =>
       }).format(value);
 const headings = {
   controls: "Controls",
-  products: "Product matrix",
+  products: "Product inspector",
+  data: "Data review",
   full: "Full matrix",
   sectionals: "Sectional modules",
   consoles: "Console pricing",
@@ -96,6 +97,7 @@ function sync() {
 function changed() {
   report = null;
   sync();
+  if(page==='controls')scheduleImpact();
 }
 async function save() {
   if (busy || !state.admin || !dirty()) return;
@@ -196,152 +198,6 @@ function field(label, help, input, unit = "") {
     row.append(detail);
   }
   return row;
-}
-function controls() {
-  const matrix = draft.matrix,
-    section = draft.sectional;
-  const stats = el("div", null, "stats");
-  stats.append(
-    stat(Object.keys(matrix.products).length, "Catalog products"),
-    stat(
-      Object.values(matrix.products).reduce((n, p) => n + p.variants.length, 0),
-      "Standard variants",
-    ),
-    stat(Object.keys(section.block).length, "Block modules"),
-  );
-  content.append(stats);
-  const grid = el("div", null, "grid");
-  const materials = panel(
-    "Upholstery rates",
-    "Shared rates used by configured products and sectional pricing.",
-  );
-  for (const [key, label, unit] of [
-    ["burchRate", "Burch", "$/yd"],
-    ["leatherRate", "Moore & Giles", "$/sq ft"],
-    ["carrollRate", "Carroll Leather", "$/sq ft"],
-  ])
-    materials.append(
-      field(
-        label,
-        "Retail upholstery rate",
-        inputValue(
-          matrix[key],
-          (value) => {
-            matrix[key] = value;
-            section.materialRules[key] = value;
-          },
-          { min: 0.01 },
-        ),
-        unit,
-      ),
-    );
-  const rules = panel(
-    "Pricing rules",
-    "Apply uniform changes to the catalog and applicable sectional rules.",
-  );
-  rules.append(
-    field(
-      "Rounding cap",
-      "Maximum percentage increase when rounding",
-      inputValue(
-        matrix.roundingCap * 100,
-        (value) => {
-          matrix.roundingCap = value / 100;
-          section.rounding.cap = value / 100;
-        },
-        { max: 100 },
-      ),
-      "%",
-    ),
-  );
-  const endings = el("input");
-  endings.value = section.rounding.endings.join(", ");
-  endings.readOnly = !state.admin;
-  endings.onchange = () => {
-    const values = endings.value
-      .split(",")
-      .map((x) => x.trim())
-      .filter(Boolean)
-      .map(Number);
-    if (
-      values.length !== 2 ||
-      new Set(values).size !== 2 ||
-      values.some((v) => !Number.isInteger(v) || v < 0 || v > 9)
-    ) {
-      say("Enter two distinct ending digits.", true);
-      endings.value = section.rounding.endings.join(", ");
-      return;
-    }
-    section.rounding.endings = values;
-    for (const p of Object.values(matrix.products))
-      p.pricingRules.roundingEndings = [...values];
-    changed();
-    say("");
-  };
-  rules.append(
-    field("Price endings", "Whole-dollar finishing digits", endings),
-  );
-  rules.append(
-    field(
-      "Premium wood legs",
-      "Standard per-leg premium; explicit overrides remain in their products.",
-      inputValue(section.materialRules.sofaPremiumLeg, (value) => {
-        section.materialRules.sofaPremiumLeg = value;
-        for (const p of Object.values(matrix.products))
-          p.pricingRules.premiumLegRate = value;
-      }),
-      "$/leg",
-    ),
-  );
-  const sectional = panel(
-    "Sectional pricing",
-    "Controls specific to the sofa-system calculation.",
-  );
-  sectional.append(
-    field(
-      "Sectional adjustment",
-      "Applied to configured sectional total",
-      inputValue(
-        section.materialRules.adjustment * 100,
-        (value) => (section.materialRules.adjustment = value / 100),
-        { min: -99, max: 1000 },
-      ),
-      "%",
-    ),
-  );
-  const toggle = el("input");
-  toggle.type = "checkbox";
-  toggle.checked = section.materialRules.sofaModulePricing;
-  toggle.disabled = !state.admin;
-  toggle.onchange = () => {
-    section.materialRules.sofaModulePricing = toggle.checked;
-    changed();
-  };
-  sectional.append(
-    field(
-      "Sofa module pricing",
-      "Apply the current sofa module depth adjustment",
-      toggle,
-    ),
-  );
-  const scope = panel(
-    "Pricing sources",
-    "The original calculation engine is used for every review.",
-  );
-  scope.append(
-    el(
-      "p",
-      "Product-specific prices, fabric charges, yardage, dimensions and exceptions are available in Product matrix. Console board sizes and sectional components have dedicated tables.",
-      "sub",
-    ),
-    el(
-      "p",
-      "The Crypton custom-material rate, paid-cost markup and Block-specific option rules currently live in the calculation code. Their migration to editable controls needs a separate pricing parity check.",
-      "sub",
-    ),
-  );
-  grid.append(materials, rules, sectional, scope);
-  content.append(grid);
 }
 function table(headers) {
   const wrap = el("div", null, "table-wrap");
@@ -508,6 +364,7 @@ function productDetail() {
     (value) => {
       const old = product.price;
       product.price = value;
+      if (product.displayPrice === old) product.displayPrice = value;
       if (product.default.price === old) changeDefault(product, "price", value);
     },
     { min: 0.01 },
@@ -906,182 +763,6 @@ const explanations = {
   "Sofa module pricing":
     "Enables the recorded deep-body premium for eligible Sofa System modules. It changes the way sectional module totals are assembled. Review the results across existing configurations when toggling it.",
 };
-let fullMode = "workbook",
-  workbookSheet = 0,
-  workbookRow = 1,
-  workbookColumn = 1,
-  workbookRequest = 0;
-function columnLetters(value) {
-  let label = "";
-  for (let n = value; n > 0; n = Math.floor((n - 1) / 26))
-    label = String.fromCharCode(65 + ((n - 1) % 26)) + label;
-  return label;
-}
-function fullMatrix() {
-  const tabs = el("div", null, "matrix-tabs");
-  tabs.append(
-    button(
-      "Original workbook",
-      () => {
-        fullMode = "workbook";
-        render();
-      },
-      fullMode === "workbook" ? "primary" : "outline",
-    ),
-    button(
-      "Operational configurations",
-      () => {
-        fullMode = "operational";
-        render();
-      },
-      fullMode === "operational" ? "primary" : "outline",
-    ),
-  );
-  content.append(tabs);
-  if (fullMode === "workbook") showWorkbook();
-  else showOperational();
-}
-async function showWorkbook() {
-  const request = ++workbookRequest;
-  const panelNode = panel(
-    "Source workbook",
-    "View the original Excel sheets, cached values and formulas. Current approved operational changes are tracked separately in Matrix.",
-  );
-  const download = el("a", "Download Excel workbook", "outline");
-  download.href = "/api/workbook-download";
-  panelNode.append(download, el("p", "Loading worksheet…", "sub"));
-  content.append(panelNode);
-  try {
-    const sheet = await api(
-      `workbook?sheet=${workbookSheet}&row=${workbookRow}&column=${workbookColumn}`,
-    );
-    if (
-      request !== workbookRequest ||
-      page !== "full" ||
-      fullMode !== "workbook"
-    )
-      return;
-    panelNode.lastChild.remove();
-    const toolbar = el("div", null, "workbook-toolbar");
-    const select = el("select");
-    select.setAttribute("aria-label", "Workbook sheet");
-    sheet.sheets.forEach((name, index) => {
-      const option = el("option", name);
-      option.value = index;
-      select.append(option);
-    });
-    select.value = workbookSheet;
-    select.onchange = () => {
-      workbookSheet = Number(select.value);
-      workbookRow = 1;
-      workbookColumn = 1;
-      render();
-    };
-    const marker = el(
-      "small",
-      `${sheet.rows.toLocaleString()} rows × ${sheet.columns} columns`,
-      "muted",
-    );
-    const go = (row, column) => {
-      workbookRow = Math.max(1, Math.min(sheet.rows, row));
-      workbookColumn = Math.max(1, Math.min(sheet.columns, column));
-      render();
-    };
-    const rowInput = el("input");
-    rowInput.type = "number";
-    rowInput.min = 1;
-    rowInput.max = sheet.rows;
-    rowInput.value = workbookRow;
-    rowInput.setAttribute("aria-label", "First row");
-    const columnInput = el("input");
-    columnInput.value = columnLetters(workbookColumn);
-    columnInput.setAttribute("aria-label", "First column");
-    toolbar.append(
-      select,
-      marker,
-      button("↑ Rows", () => go(workbookRow - 40, workbookColumn)),
-      button("↓ Rows", () => go(workbookRow + 40, workbookColumn)),
-      button("← Columns", () => go(workbookRow, workbookColumn - 12)),
-      button("→ Columns", () => go(workbookRow, workbookColumn + 12)),
-      rowInput,
-      columnInput,
-      button("Go", () => {
-        const raw = columnInput.value.trim().toUpperCase();
-        if (
-          !/^[A-Z]{1,3}$/.test(raw) ||
-          !Number.isInteger(Number(rowInput.value))
-        )
-          return say("Enter a valid row and column.", true);
-        const column = [...raw].reduce(
-          (n, letter) => n * 26 + letter.charCodeAt(0) - 64,
-          0,
-        );
-        go(Number(rowInput.value), column);
-      }),
-    );
-    panelNode.append(toolbar);
-    const formulaBar = el("div", null, "formula-bar");
-    formulaBar.append(
-      el("strong", "Cell"),
-      el("span", "Select a cell to see its value and formula."),
-    );
-    panelNode.append(formulaBar);
-    const endRow = Math.min(sheet.rows, workbookRow + 39),
-      endColumn = Math.min(sheet.columns, workbookColumn + 11);
-    const cols = Array.from(
-      { length: endColumn - workbookColumn + 1 },
-      (_, i) => columnLetters(workbookColumn + i),
-    );
-    const { wrap, body } = table(["Row", ...cols]);
-    wrap.classList.add("workbook-grid");
-    for (let row = workbookRow; row <= endRow; row++) {
-      const tr = el("tr");
-      cell(tr, String(row), "workbook-row");
-      for (const col of cols) {
-        const key = col + row;
-        const entry = sheet.cells[key];
-        const td = cell(tr);
-        const text = entry?.value ?? "";
-        const b = button(
-          String(text),
-          () => {
-            formulaBar.replaceChildren(
-              el("strong", key),
-              el(
-                "span",
-                entry?.formula
-                  ? "=" + entry.formula
-                  : String(entry?.value ?? "Blank cell"),
-              ),
-            );
-            document
-              .querySelectorAll(".workbook-grid .active-cell")
-              .forEach((n) => n.classList.remove("active-cell"));
-            b.classList.add("active-cell");
-          },
-          "workbook-cell",
-        );
-        if (entry?.formula) b.classList.add("formula-cell");
-        b.title = entry?.formula ? "=" + entry.formula : String(text);
-        td.append(b);
-      }
-      body.append(tr);
-    }
-    panelNode.append(
-      wrap,
-      el(
-        "p",
-        `Showing rows ${workbookRow}–${endRow}, columns ${cols[0]}–${cols.at(-1)}. Formula cells are marked in sage. Values are stored Excel results.`,
-        "sub workbook-foot",
-      ),
-    );
-  } catch (error) {
-    if (request === workbookRequest) {
-      panelNode.lastChild.textContent = error.message;
-      say("Workbook could not load.", true);
-    }
-  }
-}
 function flat(value, prefix, result) {
   for (const [key, item] of Object.entries(value || {})) {
     const name = prefix ? `${prefix}.${key}` : key;
@@ -1090,149 +771,6 @@ function flat(value, prefix, result) {
     else result[name] = Array.isArray(item) ? JSON.stringify(item) : item;
   }
 }
-function showOperational() {
-  const rows = [];
-  for (const [id, product] of Object.entries(draft.matrix.products)) {
-    const {
-      default: standard,
-      variants,
-      tableVariants,
-      tableSizes,
-      ...other
-    } = product;
-    const settings = {};
-    flat(other, "Product", settings);
-    for (const [kind, entries] of [
-      ["Default", [standard]],
-      ["Variant", variants],
-      ["Table variant", tableVariants || []],
-      ["Table size", tableSizes || []],
-    ])
-      entries.forEach((entry, index) => {
-        const values = {
-          Product: product.title,
-          Record: kind + (kind === "Default" ? "" : ` ${index + 1}`),
-          SKU: entry.sku,
-          Price: entry.price,
-          "Catalog base price": product.price,
-          "Fabric yards": entry.fabricYards,
-          "Leather sq ft": entry.leatherArea,
-          "Deep SKU": entry.deepSku,
-          "Deep price delta": entry.deepPrice,
-          "Deep fabric yards": entry.deepFabricYards,
-          "Deep leather sq ft": entry.deepLeatherArea,
-          Width: entry.dimensions?.width,
-          Depth: entry.dimensions?.depth,
-          Height: entry.dimensions?.height,
-          Wood: entry.wood,
-          Orientation: entry.orientation,
-          Layout: entry.layout,
-          "Included fabric": entry.fabricCharge,
-        };
-        flat(entry, "Build", values);
-        Object.assign(values, settings);
-        rows.push({ id, values });
-      });
-  }
-  const core = [
-    "Product",
-    "Record",
-    "SKU",
-    "Price",
-    "Catalog base price",
-    "Fabric yards",
-    "Leather sq ft",
-    "Deep SKU",
-    "Deep price delta",
-    "Deep fabric yards",
-    "Deep leather sq ft",
-    "Width",
-    "Depth",
-    "Height",
-    "Wood",
-    "Orientation",
-    "Layout",
-    "Included fabric",
-  ];
-  const all = [...new Set(rows.flatMap((row) => Object.keys(row.values)))];
-  const p = panel(
-    "Operational configurations",
-    "One row per source configuration record. Search, page through the catalog, or reveal the complete set of underlying fields. Select a product to open its editor.",
-  );
-  let showAll = false,
-    offset = 0;
-  const area = el("div");
-  const tools = el("div", null, "workbook-toolbar");
-  const search = el("input");
-  search.type = "search";
-  search.placeholder = "Search products or SKUs";
-  const count = el("small", "");
-  const columnToggle = button("All fields", () => {
-    showAll = !showAll;
-    columnToggle.textContent = showAll ? "Core fields" : "All fields";
-    draw();
-  });
-  search.oninput = () => {
-    offset = 0;
-    draw();
-  };
-  tools.append(
-    search,
-    count,
-    columnToggle,
-    button("← Previous", () => {
-      offset = Math.max(0, offset - 40);
-      draw();
-    }),
-    button("Next →", () => {
-      if (offset + 40 < filtered().length) offset += 40;
-      draw();
-    }),
-  );
-  const filtered = () =>
-    rows.filter((row) =>
-      `${row.values.Product} ${row.values.SKU || ""} ${row.values.Record}`
-        .toLowerCase()
-        .includes(search.value.toLowerCase()),
-    );
-  function draw() {
-    area.replaceChildren();
-    const columns = showAll ? all : core;
-    const matching = filtered();
-    count.textContent = `${Math.min(offset + 40, matching.length)} of ${matching.length} records · ${columns.length} fields`;
-    const { wrap, body } = table(columns);
-    wrap.classList.add("workbook-grid");
-    for (const { id, values } of matching.slice(offset, offset + 40)) {
-      const tr = el("tr");
-      for (const column of columns) {
-        const value = values[column];
-        const td = cell(tr);
-        if (column === "Product") {
-          td.append(
-            button(
-              String(value),
-              () => {
-                page = "products";
-                productId = id;
-                render();
-              },
-              "name-link",
-            ),
-          );
-        } else {
-          td.textContent = value == null ? "—" : String(value);
-          td.title = td.textContent;
-        }
-      }
-      body.append(tr);
-    }
-    area.append(wrap);
-  }
-  p.append(tools, area);
-  content.append(p);
-  draw();
-}
-
 function render() {
   if (!state) return;
   $("#heading").textContent = headings[page];
@@ -1240,9 +778,10 @@ function render() {
     .querySelectorAll("nav button")
     .forEach((b) => b.classList.toggle("selected", b.dataset.page === page));
   content.replaceChildren();
-  if (page === "controls") controls();
-  else if (page === "products") productId ? productDetail() : productList();
-  else if (page === "full") fullMatrix();
+  if (page === "controls") workbenchControls();
+  else if (page === "products") {if(productId){productInspector(content,productId);productDetail();}else productList();}
+  else if (page === "full") continuousMatrix();
+  else if (page === "data") dataReview();
   else if (page === "sectionals") sectionals();
   else if (page === "consoles") consoles();
   else if (page === "review") reviewPage();

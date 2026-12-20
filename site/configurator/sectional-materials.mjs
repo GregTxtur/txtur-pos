@@ -6,6 +6,10 @@ export function materialPrice(catalog, result, system, selections) {
   const rules=catalog.materialRules;
   const modules=result.modules.map(module=>({module,datum:source[module.componentCode]}));
   let amount=result.subtotal;
+  const includedCharge=value=>Number.isFinite(rules.standardFabricScale)&&Number.isFinite(value)
+    ? Math.round(value*rules.standardFabricScale*100)/100 : value;
+  if(Number.isFinite(rules.standardFabricScale))amount+=modules.reduce((total,{datum})=>total+
+    (Number.isFinite(datum?.fabricCharge)?includedCharge(datum.fabricCharge)-datum.fabricCharge:0),0);
   if(!block && rules.sofaModulePricing) {
     amount+=modules.reduce((total,{module,datum})=>
       total+(module.bodyDepth===40 ? datum.deepPremium ?? 0 : 0),0);
@@ -22,7 +26,7 @@ export function materialPrice(catalog, result, system, selections) {
       if(!(datum?.fabricYards>0)||!Number.isFinite(datum.fabricCharge)) throw Error('Leather pricing needs fabric quantities for every component.');
       const area=datum.leatherArea>0?datum.leatherArea:datum.fabricYards*anchor.leatherArea/anchor.fabricYards;
       leatherArea+=area;
-      fabricCharge+=datum.fabricCharge;
+      fabricCharge+=includedCharge(datum.fabricCharge);
     }
     amount+=Math.round(leatherArea*leatherRate*100)/100-fabricCharge;
   }
@@ -31,25 +35,27 @@ export function materialPrice(catalog, result, system, selections) {
       throw Error('Burch pricing needs confirmed fabric yardage for every component.');
     }
     const yards=modules.reduce((total,{datum})=>total+datum.fabricYards,0);
-    const included=modules.reduce((total,{datum})=>total+datum.fabricCharge,0);
+    const included=modules.reduce((total,{datum})=>total+includedCharge(datum.fabricCharge),0);
     amount+=Math.max(0,Math.round(yards*rules.burchRate*100)/100-included);
   }
   if(selections.insert==='spring'&&block) {
     const span=result.shapes.reduce((total,p)=>total+seatingWidth(
       {...p,type:p.type==='seat'?(p.arm==='L'?'left':p.arm==='R'?'right':'armless'):p.type},
       approvedBetaOptions),0);
-    amount+=span/32*approvedBetaOptions.springCoreSellingPricePer32;
+    amount+=span/32*(rules.blockSpringCorePer32 ?? approvedBetaOptions.springCoreSellingPricePer32);
   }
   if(selections.wood!=='German Beech') {
     const legs=modules.reduce((total,{module,datum})=>total+(block
       ? module.type==='chaise'?approvedBetaOptions.legsPerChaise:approvedBetaOptions.legsPerUnit
       : datum.legs||4),0);
-    const premium=block?approvedBetaOptions.legSpeciesSellingPricePerLeg[selections.wood==='White Oak'?'Oak':'Walnut']
+    const premium=block?(selections.wood==='White Oak'?rules.blockOakLegPremium:rules.blockWalnutLegPremium) ?? approvedBetaOptions.legSpeciesSellingPricePerLeg[selections.wood==='White Oak'?'Oak':'Walnut']
       : rules.sofaPremiumLeg;
     amount+=legs*premium;
   }
   amount=Math.round(amount*(1+rules.adjustment)*100)/100;
   const {endings,cap}=catalog.rounding;
   const rounded=Math.min(...endings.map(end=>Math.ceil((amount-end)/10)*10+end));
-  return rounded-amount<=amount*cap+0.000001?rounded:amount;
+  const price=rounded-amount<=amount*cap+0.000001?rounded:amount;
+  const rate = selections.layout?.shape==='straight'?rules.pricePolicy?.straightRate:rules.pricePolicy?.sectionalRate;
+  return rate ? Math.round(price*(1+rate)*100)/100 : price;
 }
