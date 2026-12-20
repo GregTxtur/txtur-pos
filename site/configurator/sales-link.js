@@ -81,6 +81,52 @@
       document.body.append(dialog);dialog.showModal();search.focus();if(search.value)lookup();
     });
   }
+  function customerHistoryPanel(customerId) {
+    const section = document.createElement('details');
+    section.className = 'shared-customer-history';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Customer revision history';
+    const list = document.createElement('div');
+    const status = document.createElement('p');
+    status.setAttribute('role','status');
+    const more = document.createElement('button');
+    more.type='button';more.textContent='Load older revisions';more.hidden=true;
+    const names={name:'Customer name',email:'Email',phone:'Phone'};
+    let next=null, loaded=false, busy=false;
+    function text(tag,content) {
+      const el=document.createElement(tag);el.textContent=content;return el;
+    }
+    async function load(older=false) {
+      if(busy||older&&next===null)return;
+      busy=true;more.disabled=true;status.textContent='Loading revisions…';
+      try {
+        const data=await request('customerHistory',{customerId,...(older&&{beforeVersion:next})});
+        if(!older)list.replaceChildren();
+        for(const revision of data.revisions){
+          const entry=document.createElement('article');
+          entry.className='shared-project-event';
+          const date=new Date(revision.occurred);
+          entry.append(text('strong','Revision '+revision.version),
+            text('small',[revision.associate,revision.app,date.toLocaleString()].join(' · ')));
+          for(const change of revision.changes){
+            const field=document.createElement('div');
+            field.append(text('strong',names[change.field]||change.field),
+              text('p','Previous: '+(change.before||'—')),
+              text('p','New: '+(change.after||'—')));
+            entry.append(field);
+          }
+          list.append(entry);
+        }
+        if(!older&&!data.revisions.length)list.append(text('p','No customer revisions recorded yet.'));
+        next=data.nextBeforeVersion;more.hidden=next===null;loaded=true;status.textContent='';
+      }catch(error){status.textContent=error.message;}
+      finally{busy=false;more.disabled=false;}
+    }
+    section.addEventListener('toggle',()=>{if(section.open&&!loaded)load();});
+    more.onclick=()=>load(true);
+    section.append(summary,list,status,more);
+    return section;
+  }
   async function editCustomer(opportunity) {
     return new Promise((resolve,reject)=>{
       const dialog=document.createElement('dialog');dialog.className='txtur-sales-picker';
@@ -101,10 +147,10 @@
         updated=data.opportunity;dialog.close();
       }catch(error){status.textContent=error.message;save.disabled=false;}};
       cancel.onclick=()=>dialog.close();
-      dialog.prepend(heading);dialog.append(status,save,cancel);
+      dialog.prepend(heading);dialog.append(customerHistoryPanel(opportunity.customerId),status,save,cancel);
       dialog.addEventListener('close',()=>{dialog.remove();if(updated)resolve(updated);else reject(Error('Customer edit canceled.'));},{once:true});
       document.body.append(dialog);dialog.showModal();
     });
   }
-  window.TXTURSalesLink={request,incoming,choose,label,displayCustomer,editCustomer};
+  window.TXTURSalesLink={request,incoming,choose,label,displayCustomer,editCustomer,customerHistoryPanel};
 })();
