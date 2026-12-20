@@ -21,6 +21,7 @@ window.TXTURIntroduction = function (categories, catalog) {
       </select></label>
       </div>
       <label>Cc (optional)<select name="cc"><option value="">No one</option></select></label>
+      <label>Sales title<input name="salesTitle" maxlength="160" required></label>
       <label>Subject<input name="subject" maxlength="150" required></label>
       <label>Message<textarea name="message" rows="8" maxlength="3000" required></textarea></label>
       <button type="button" data-reset-message>Use Suggested Message</button>
@@ -99,6 +100,7 @@ window.TXTURIntroduction = function (categories, catalog) {
       updateTree(saved?.family ?? '',saved?.product ?? '');
       if (Object.hasOwn(nextStep,saved?.next)) fields.next.value = saved.next;
       suggested = proposedMessage();
+      fields.salesTitle.value = saved?.salesTitle || (context.customer.name ? context.customer.name+' · Introduction' : 'Furniture introduction');
       fields.subject.value = saved?.subject ?? defaultSubject;
       fields.message.value = saved?.message ?? suggested;
       fields.notes.value = saved?.notes ?? '';
@@ -155,17 +157,21 @@ window.TXTURIntroduction = function (categories, catalog) {
     action.onclick=async()=>{
       const customer=context?.customer;
       if(!customer?.email)return;
-      const key=customer.email.toLowerCase();
+      const title=fields.salesTitle.value.trim();
+      if(!title){result.textContent='Enter a Sales title.';return;}
+      const key=draftKey+':sales-record:'+title.toLowerCase();
       let id=attempts.get(key);
+      try{id=id||localStorage.getItem(key);}catch{}
       if(!id){
         id='SALE-'+crypto.randomUUID();
         attempts.set(key,id);
+        try{localStorage.setItem(key,id);}catch{}
       }
       action.disabled=true;
       try{
         const {opportunity}=await recordIntroduction({id,email:customer.email,customer:customer.name||'',
-          title:customer.name?'Introduction · '+customer.name:'Furniture introduction'});
-        result.textContent='Recorded in Sales · '+opportunity.title;
+          phone:customer.phone||'',shopifyId:customer.shopifyId||'',title});
+        result.textContent='Recorded Sales ID '+opportunity.salesId+' · '+opportunity.title;
       }catch(error){result.textContent=error.message;}
       finally{action.disabled=false;}
     };

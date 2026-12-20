@@ -315,7 +315,7 @@ async function createQuoteOrder(configPath, record, connection, request = fetch)
   const customerId = cart.customer.shopifyId;
   const order = {
     currency:'USD',financialStatus:'PENDING',taxesIncluded:false,email:cart.customer.email,
-    tags:['TXTUR POS',record.number,...(cart.salesProjectId ? [cart.salesProjectId,cart.salesOpportunityId] : []),...(record.staff?.name ? [record.staff.name] : [])], note:`${record.number} · ${cart.sellingLocation} showroom · ${cart.fulfillment}`,
+    tags:['TXTUR POS',record.number,...(cart.salesProjectId ? ['SALES-'+cart.salesProjectId,cart.salesOpportunityId] : []),...(record.staff?.name ? [record.staff.name] : [])], note:`${record.number} · ${cart.sellingLocation} showroom · ${cart.fulfillment}`,
     ...(typeof customerId === 'string' && /^gid:\/\/shopify\/Customer\/\d+$/.test(customerId)
       ? {customer:{toAssociate:{id:customerId}}} : {}),
     ...(input.shippingAddress && {shippingAddress:{...input.shippingAddress,
@@ -484,7 +484,7 @@ if (require.main === module) {
       const {servePosQuotes} = require('./pos-quotes.cjs');
       const {staff} = await servePosQuotes(configPath,{posLookup:'quoteStaffStatus',session:cart.session});
       if (!staff) throw Error('Sign in to the register before linking a Sales opportunity.');
-      const allowed=new Set(['list','search','get','create','updateCustomer','customerHistory','rename','assign','quoteRead']);
+      const allowed=new Set(['list','search','get','create','promote','updateCustomer','customerHistory','rename','assign','quoteRead']);
       if(!allowed.has(cart.request?.action))throw Error('Unsupported Sales action.');
       if(cart.request.action!=='quoteRead'){
         const {requestProject}=require('./project-link.cjs');

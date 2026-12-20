@@ -1301,9 +1301,15 @@ if (typeof document !== 'undefined') (() => {
     if(salesBridge)salesBridge.proxy=request=>post({posLookup:'quoteSalesBridge',session:localStaffSession,request});
     function attachProject(opportunity) {
       if(!opportunity.projectId)throw Error('Move this lead to Drafting in Thread before creating project work.');
+      const sameCustomer=sharedCustomerId===opportunity.customerId||
+        Boolean(customer?.email&&customer.email.toLowerCase()===opportunity.email);
+      const previous=sameCustomer?customer:null;
+      const parts=(opportunity.customer||'').trim().split(/\s+/);
       linkedProject=opportunity;salesId=opportunity.id;linkedEmail=opportunity.email;
-      sharedCustomerId=opportunity.customerId;sharedProjectId=opportunity.projectId;pendingSalesId='';
-      customer={...customer,...salesBridge.displayCustomer(opportunity)};
+      sharedCustomerId=opportunity.customerId;sharedProjectId=opportunity.salesId;pendingSalesId='';
+      customer={...previous,...salesBridge.displayCustomer(opportunity),
+        ...(previous?.name===opportunity.customer?{}:{firstName:parts[0]||'',lastName:parts.slice(1).join(' ')})};
+      if(!sameCustomer){addressForm.reset();resetDelivery();}
       sessionStorage.setItem(customerKey,JSON.stringify(customer));
       refreshCustomerLabel?.();
       projectLabel.textContent=salesBridge.label(opportunity);
@@ -1369,24 +1375,31 @@ if (typeof document !== 'undefined') (() => {
     async function selectIncomingSales(){if(pendingSalesId||salesId)await refreshProject();}
     function quoteCart() {
       return {customer,fulfillment:mode(),lines,discounts,sellingLocation:sellingLocation.value,
-        ...(salesId&&customer?.email?.toLowerCase()===linkedEmail&&{salesOpportunityId:salesId,salesProjectId:sharedProjectId,salesCustomerId:sharedCustomerId}),
+        ...(salesId&&customer?.email?.toLowerCase()===linkedEmail&&{salesOpportunityId:salesId,salesProjectId:sharedProjectId,salesTitle:linkedProject?.title||'',salesCustomerId:sharedCustomerId}),
         ...(mode() === 'delivery' && {address:quote?.address,deliveryFee:quote?.fee,
           ...(quote?.manual && {manualDelivery:true,automaticDeliveryFee:quote.automaticFee})})};
     }
-    async function persistQuote() {
+    async function persistQuote(requireProject=false) {
       if (!localStaff) throw new Error('Sign in on the register dashboard before saving.');
       if (quoteRequirement) throw new Error(quoteRequirement);
       if (busy) throw new Error('The current draft is still saving.');
       busy = true;
       render();
       try {
+        if(requireProject&&salesBridge&&!salesId&&!pendingSalesId){
+          const opportunity=await salesBridge.choose({email:customer?.email,customer:customer?.name,
+            phone:customer?.phone,shopifyId:customer?.shopifyId,title:customer?.name?'Furniture · '+customer.name:''});
+          if(customer?.email&&customer.email.toLowerCase()!==opportunity.email)
+            throw Error('Select the project belonging to the customer in this sale.');
+          attachProject(opportunity);
+        }
         await selectIncomingSales();
         const cart = quoteCart();
         const {quote:record,link,projectSyncError} = await post({posLookup:'quoteSave',session:localStaffSession,
           id:localQuote?.number,revision:localQuote?.revision,cart});
         setLocalQuote(record);
         if(projectSyncError)throw Error('Draft saved. '+projectSyncError+' Save again to retry the project link.');
-        return {number:record.number.slice(0,11),link};
+        return {number:record.cart.salesProjectId ? 'Sales ID '+record.cart.salesProjectId+' · '+(record.cart.salesTitle||'Quote') : record.number.slice(0,11),link};
       } finally {
         busy = false;
         render();
@@ -1394,7 +1407,7 @@ if (typeof document !== 'undefined') (() => {
     }
     saveDraftButton.addEventListener('click', async () => {
       if (!customer?.email) { showCustomerForm?.(); return; }
-      try { status.textContent = 'Saved in TXTUR · ' + (await persistQuote()).number; }
+      try { status.textContent = 'Saved in TXTUR · ' + (await persistQuote(true)).number; }
       catch (error) { status.textContent = error.message; }
     });
     const paymentPrompt = document.createElement('dialog');
@@ -1697,7 +1710,7 @@ if (typeof document !== 'undefined') (() => {
       if ((lines.length || customer) && !confirm('Replace the current sale with this saved quote?')) return;
       restoreCart(record.cart,record);
       resume.close();
-      quoteStatus.textContent = `Opened ${record.number.slice(0,11)}.`;
+      quoteStatus.textContent = record.cart.salesProjectId ? 'Opened Sales ID '+record.cart.salesProjectId+' · '+(record.cart.salesTitle||'Quote') : 'Opened saved quote.';
       open();
     }
     const incomingSalesQuote=new URLSearchParams(location.search).get('salesQuote');
@@ -1727,10 +1740,10 @@ if (typeof document !== 'undefined') (() => {
           choice.type = 'button';
           const buyer = record.cart.customer;
           const title = document.createElement('strong');
-          title.textContent = buyer.name || buyer.email;
+          title.textContent = record.salesReference?.title || record.cart.salesTitle || buyer.name || buyer.email;
           const meta = document.createElement('small');
           const date = new Date(record.updatedAt);
-          meta.textContent = [record.number.slice(0,11), buyer.name && buyer.email,
+          meta.textContent = [record.salesReference?.salesId ? 'Sales ID '+record.salesReference.salesId : record.cart.salesProjectId ? 'Sales ID '+record.cart.salesProjectId : 'Saved quote', buyer.name, buyer.email,
             Number.isFinite(date.getTime()) && savedDate.format(date)].filter(Boolean).join(' · ');
           const copy = document.createElement('span');
           copy.append(title,meta);
@@ -2125,11 +2138,11 @@ if (typeof document !== 'undefined') (() => {
     plannerLine:()=>plannerLine,
     ...(connectedStudy&&!lanDemo&&window.TXTURSalesLink&&{
       recordSalesIntroduction: context=>post({posLookup:'quoteSalesBridge',session:localStaffSession,request:{
-        action:'create',kind:'lead',source:'introduction',id:context.id,title:context.title,email:context.email,customer:context.customer,store:sellingLocation?.value||''
+        action:'create',kind:'lead',source:'introduction',id:context.id,title:context.title,email:context.email,customer:context.customer,phone:context.phone||'',shopifyId:context.shopifyId||'',store:sellingLocation?.value||''
       }})
     }),
     ...(study && {salesEmailRecipients,introductionContext: () => ({
-      customer: customer && {name:customer.name,email:customer.email},
+      customer: customer && {name:customer.name,email:customer.email,phone:customer.phone,shopifyId:customer.shopifyId},
       rep: localStaff && {name:localStaff.name,email:localStaff.email},
     })}),
     quantity(before) {

@@ -4,8 +4,7 @@
     return window.TXTURSalesLink.proxy({action, ...fields});
   };
   const incoming = new URLSearchParams(location.search).get('sales') || '';
-  const label = opportunity => opportunity.projectId
-    ? opportunity.projectId + ' · ' + opportunity.title : 'Lead · ' + opportunity.title;
+  const label = opportunity => 'Sales ID '+opportunity.salesId+' · '+opportunity.title;
   const displayCustomer = opportunity => ({
     name: opportunity.customer, email: opportunity.email, phone: opportunity.phone,
     ...(opportunity.shopifyId && {shopifyId: opportunity.shopifyId}),
@@ -23,7 +22,7 @@
         const wrap=el('label',title),input=el('input');input.type=type;input.value=value;wrap.append(input);
         return [wrap,input];
       };
-      const search=el('input');search.type='search';search.placeholder='Customer name, email or phone';search.value=context.email||context.customer||'';
+      const search=el('input');search.type='search';search.placeholder='Customer, Sales ID or title';search.value=context.email||context.customer||'';
       const results=el('div');const status=el('p');status.setAttribute('role','status');
       let chosen, selection, requestNumber=0;
       const operationId='SALE-'+crypto.randomUUID();
@@ -37,10 +36,31 @@
         name.value=item.name;email.value=item.email;phone.value=item.phone;
         name.readOnly=email.readOnly=phone.readOnly=true;
         results.replaceChildren(el('p',item.name+' · '+(item.email||item.phone)));
+        if(item.projects?.length)results.append(el('h3','Continue an existing project'));
         for(const project of item.projects||[]) {
           results.append(button(label(project),()=>{chosen=project;dialog.close();}));
         }
-        if(!item.projects?.length)results.append(el('p','No active projects. Start a new one below.'));
+        if(item.leads?.length)results.append(el('h3','Develop an existing lead'));
+        for(const lead of item.leads||[]) {
+          results.append(button(label(lead),async event=>{
+            const title=window.prompt('Project title',lead.title);
+            if(title===null)return;
+            if(!title.trim()){status.textContent='Enter a project title.';return;}
+            const control=event.currentTarget;control.disabled=true;
+            try {
+              const {opportunity}=await request('promote',{id:lead.id,customerId:item.id,
+                ...(title.trim()!==lead.title&&{title:title.trim(),version:lead.version})});
+              chosen=opportunity;dialog.close();
+            } catch(error){status.textContent=error.message;control.disabled=false;}
+          }));
+        }
+        if(!item.projects?.length&&!item.leads?.length)results.append(el('p','No active sales records.'));
+        if(item.archived?.length){
+          const archive=el('details');
+          archive.append(el('summary','Archived sales records'));
+          for(const record of item.archived)archive.append(el('p',label(record)+' · '+record.archivedStatus));
+          results.append(archive);
+        }
         createGroup.hidden=false;
       }
       function newCustomer() {
@@ -62,7 +82,7 @@
       }
       let debounce;
       search.oninput=()=>{clearTimeout(debounce);debounce=setTimeout(lookup,180);};
-      const create=button('Create project',async()=>{
+      const create=button('Start a new project',async()=>{
         if(!title.value.trim()||!name.value.trim()||!email.value.trim()&&!phone.value.trim()){
           status.textContent='Enter a customer name, contact information and project name.';return;
         }

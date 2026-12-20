@@ -64,7 +64,7 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     try {
       const actual=record.activity?.find(event=>event.revision===record.revision&&event.staff?.email)?.staff||actor;
       await projectBridge(actual, {
-        action:'link',id:record.cart.salesOpportunityId,record:record.number,title:record.number,
+        action:'link',id:record.cart.salesOpportunityId,record:record.number,title:`Quote · $${Number(record.subtotal).toLocaleString('en-US',{maximumFractionDigits:2})} · Rev ${record.revision}`,
         revision:String(record.revision),description:record.activity?.find(event=>event.revision===record.revision)?.detail||`Quote revision ${record.revision} · ${record.cart.lines.length} configuration lines`,
       });
       return null;
@@ -267,7 +267,7 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     let planProject;
     if(request.salesOpportunityId && projectBridge){
       const {opportunity}=await projectBridge(profile(user),{action:'get',id:request.salesOpportunityId});
-      if(!opportunity.projectId)throw Error('Move the lead to Drafting before preparing a sale.');
+      if(!opportunity.projectId||opportunity.archivedStatus)throw Error('Select an active drafting project before preparing a sale.');
       planProject=opportunity;
     }
     const email = String(planProject?.email || request.email || '').trim().slice(0,254);
@@ -293,11 +293,25 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
   }
   if (request.posLookup === 'quoteFind') {
     const term = String(request.search || '').trim().toLowerCase();
+    const sales = new Map();
+    if (projectBridge && term.length >= 2) {
+      try {
+        const {customers}=await projectBridge(profile(user),{action:'search',query:term});
+        for(const customer of customers)for(const record of [...customer.projects,...customer.archived,...customer.leads]){
+          if ([customer.name,customer.email,customer.phone,record.salesId,record.title,...record.titleAliases]
+            .some(value=>String(value||'').toLowerCase().includes(term.replace(/^#/,'').trim())))sales.set(record.id,record);
+        }
+      } catch {}
+    }
     return {quotes:fs.readdirSync(root)
       .filter(file => /^QT-[a-f0-9-]{36}\.json$/.test(file))
-      .map(read).filter(record => [record.number,record.cart.customer?.name,record.cart.customer?.email]
-        .some(value => String(value ?? '').toLowerCase().includes(term)))
-      .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0,20).map(withActivity)};
+      .map(read).filter(record => sales.has(record.cart.salesOpportunityId) ||
+        [record.number,record.cart.salesProjectId,record.cart.salesTitle,record.cart.customer?.name,record.cart.customer?.email]
+          .some(value => String(value ?? '').toLowerCase().includes(term.replace(/^#/,''))))
+      .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0,20).map(record=>{
+        const project=sales.get(record.cart.salesOpportunityId);
+        return {...withActivity(record),...(project&&{salesReference:{salesId:project.salesId,title:project.title}})};
+      })};
   }
   if (request.posLookup !== 'quoteSave') throw Error('Unknown TXTUR quote action.');
   const cart = request.cart;
@@ -332,7 +346,9 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
           (!cart.salesCustomerId && cart.customer.email.toLowerCase()!==opportunity.email)) {
         throw Error('The quote belongs to another customer. Select the correct project.');
       }
-      cart.salesProjectId=opportunity.projectId;
+      if(opportunity.archivedStatus)throw Error('Reopen this archived sales record in Thread before revising a quote.');
+      cart.salesProjectId=opportunity.salesId;
+      cart.salesTitle=opportunity.title;
       cart.salesCustomerId=opportunity.customerId;
       cart.customer={...cart.customer,name:opportunity.customer,email:opportunity.email,
         ...(opportunity.phone&&{phone:opportunity.phone})};
