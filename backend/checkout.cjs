@@ -2,16 +2,18 @@ const {readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync} = requir
 const {randomUUID} = require('node:crypto');
 const {join, resolve} = require('node:path');
 const {quote,customUpholsteryRate,formatTabletopCut} = require('./pricing.js');
+const {pricingSource} = require('./matrix-release.cjs');
 const {priceDelivery} = require('./delivery.cjs');
 const {saleTotals} = require('./cart.js');
 
 function draftInput(configPath, cart, delivery) {
   const staffDraft = cart.staffDraft === true && ['richmond','roanoke'].includes(cart.sellingLocation);
   const pickup = cart.fulfillment === 'pickup';
-  const catalog = JSON.parse(readFileSync(join(configPath, 'matrix.json')));
+  const pricing = pricingSource(configPath);
+  const catalog = pricing.read('matrix.json');
   let sectionalCatalog;
   const getSectionalCatalog = () => sectionalCatalog ??=
-    JSON.parse(readFileSync(join(configPath, 'sectional-components.json')));
+    pricing.read('sectional-components.json');
   if (!Array.isArray(cart.lines) || !cart.lines.length || cart.lines.length > 40) {
     throw Error('Add at least one configured product to checkout.');
   }
@@ -35,7 +37,7 @@ function draftInput(configPath, cart, delivery) {
     const pricedLine = (title, amount, attributes) => draftLine(title,amount,line.amount,attributes,quantity);
     if (line.consoleBuild) {
       const {consoleQuote}=require(resolve(configPath,'console-model.mjs'));
-      const prices=JSON.parse(readFileSync(join(configPath,'console-prices.json')));
+      const prices=pricing.read('console-prices.json');
       const built=consoleQuote(prices,line.consoleBuild);
       return pricedLine(built.title,built.amount,built.details);
     }

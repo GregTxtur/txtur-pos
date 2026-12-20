@@ -86,6 +86,8 @@ function sync() {
       ? "Draft saved"
       : "Up to date";
   $("#save").disabled = busy || !state.admin || !dirty();
+  if (state.distribution && !state.distribution.current)
+    $("#dirty").textContent += " · Distribution pending";
   $("#admin").textContent = state.admin
     ? state.admin.name + " · Lock editing"
     : "Unlock editing";
@@ -510,6 +512,13 @@ function productDetail() {
     },
     { min: 0.01 },
   );
+  if (Object.hasOwn(product, "displayPrice"))
+    num(
+      "Advertised starting price ($)",
+      product.displayPrice,
+      (value) => (product.displayPrice = value),
+      { min: 0.01 },
+    );
   for (const [key, label] of [
     ["fabricCharge", "Included fabric ($)"],
     ["fabricYards", "Fabric yards"],
@@ -731,7 +740,7 @@ function reviewPage() {
   content.append(p);
   const approve = panel(
     "Approve review version",
-    "Save changes, review their pricing impact, then deliberately authorize publication.",
+    "Save changes, review their pricing impact, then authorize publication. Connected applications read the approved release.",
   );
   if (same(draft, state.approved))
     approve.append(
@@ -787,7 +796,12 @@ function reviewPage() {
               pin: pin.value,
             }),
           );
-          say("Approved review version saved.");
+          say(
+            state.distribution?.current !== false
+              ? "Approved pricing version saved."
+              : "Approved version saved. Distribution needs retry.",
+            state.distribution?.current === false,
+          );
         } catch (error) {
           say(error.message, true);
         } finally {
@@ -854,6 +868,20 @@ function history() {
     );
     p.append(row);
   }
+  if (state.distribution && !state.distribution.current && state.admin)
+    p.append(
+      button("Retry approved release distribution", async () => {
+        if (!confirm("Distribute the existing approved version?")) return;
+        try {
+          update(
+            await api("distribute", { edit: state.edit, confirmed: true }),
+          );
+          say("Approved release distributed.");
+        } catch (error) {
+          say(error.message, true);
+        }
+      }),
+    );
   const exportLink = el("a", "Download approved pricing release", "outline");
   exportLink.href = "/api/release";
   exportLink.download = "txtur-pricing-release.json";

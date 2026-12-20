@@ -12,9 +12,13 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { baseline, clone, validate, difference, equal } from "./model.mjs";
+import { exportSharedRelease } from "./shared-release.mjs";
 
 const host = "127.0.0.1"; // Review service is deliberately local until hosting/auth integration is approved.
 const port = Number(process.env.PRICING_PORT || 60489);
+const hostedOrigin = process.env.PRICING_ADMIN_ORIGIN;
+if (hostedOrigin && !/^https:\/\/[a-zA-Z0-9.-]+$/.test(hostedOrigin))
+  throw Error("Set the Matrix staff HTTPS origin.");
 const statePath = resolve(
   process.env.PRICING_STATE ||
     fileURLToPath(new URL("./.runtime/ledger.json", import.meta.url)),
@@ -42,7 +46,28 @@ function persist(next) {
 }
 if (!existsSync(statePath)) persist(state);
 const approved = () => state.releases.at(-1);
+const releasePath = resolve(
+  process.env.PRICING_RELEASE_PATH ||
+    dirname(statePath) + "/approved-release.json",
+);
+exportSharedRelease(approved(), releasePath);
+const distributionStatus = () => {
+  try {
+    const release = JSON.parse(readFileSync(releasePath, "utf8"));
+    return {
+      version: release.version,
+      current:
+        release.version === approved().version &&
+        digest(JSON.parse(release.payload)) === approved().digest &&
+        createHash("sha256").update(release.payload).digest("hex") ===
+          release.sha256,
+    };
+  } catch {
+    return { version: null, current: false };
+  }
+};
 const info = (admin = null) => ({
+  distribution: distributionStatus(),
   admin: admin ? { id: admin.id, name: admin.name } : null,
   edit: state.edit,
   draft: state.draft,
@@ -78,7 +103,11 @@ async function body(req) {
   return JSON.parse(Buffer.concat(parts).toString());
 }
 const validHost = (req) =>
-  [`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host);
+  [
+    `127.0.0.1:${port}`,
+    `localhost:${port}`,
+    ...(hostedOrigin ? [new URL(hostedOrigin).host] : []),
+  ].includes(req.headers.host);
 http
   .createServer(async (req, res) => {
     try {
@@ -163,11 +192,14 @@ http
           "/api/restore",
           "/api/sign-in",
           "/api/sign-out",
+          "/api/distribute",
         ].includes(url.pathname)
       )
         return respond(res, 404, { error: "Page unavailable." });
       if (
-        req.headers.origin !== `http://${req.headers.host}` ||
+        ![`http://${req.headers.host}`, hostedOrigin]
+          .filter(Boolean)
+          .includes(req.headers.origin) ||
         !req.headers["content-type"]?.startsWith("application/json")
       )
         return respond(res, 403, { error: "Open the dashboard directly." });
@@ -193,6 +225,12 @@ http
           200,
           difference(approved().data, validate(input.draft)),
         );
+      if (url.pathname === "/api/distribute") {
+        if (input.confirmed !== true)
+          throw Error("Confirm distribution of the approved version.");
+        exportSharedRelease(approved(), releasePath);
+        return respond(res, 200, info(admin));
+      }
       if (url.pathname === "/api/save") {
         if (input.confirmed !== true)
           throw Error("Confirm the draft change first.");
@@ -254,6 +292,11 @@ http
           edit: state.edit + 1,
           releases: [...state.releases, release],
         });
+        try {
+          exportSharedRelease(approved(), releasePath);
+        } catch (error) {
+          console.error("Matrix distribution pending:", error.message);
+        }
         return respond(res, 200, info(admin));
       }
     } catch (error) {

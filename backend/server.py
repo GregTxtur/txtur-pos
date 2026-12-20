@@ -8,6 +8,9 @@ import re
 from pathlib import Path
 import subprocess
 from threading import Lock
+from urllib.parse import urlsplit
+from matrix_release import load_release, NAMES
+from matrix_catalog import updated_catalog
 import sys
 from material_inventory import InventoryReader
 
@@ -56,11 +59,35 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         return self.send_error(404)
 
     def do_GET(self):
+        route = urlsplit(self.path).path
+        name = route.removeprefix('/configurator/') if route.startswith('/configurator/') else None
+        if name in NAMES or route == '/api/pricing-version':
+            try:
+                release = load_release(site / 'configurator')
+                if route == '/api/pricing-version':
+                    return self.send_json(200, {'source': 'Matrix' if release else 'bundled', 'version': release['version'] if release else None})
+                if release:
+                    return self.send_json(200, release['data'][NAMES[name]])
+            except (OSError, ValueError, KeyError, TypeError):
+                return self.send_json(503, {'error': 'Approved Matrix pricing is unavailable. Contact the sales team.'})
         if self.path == "/api/material-inventory":
             try:
                 return self.send_json(200, inventory.read())
             except (OSError, ValueError, KeyError):
                 return self.send_json(503, {"error": "Plant inventory is temporarily unavailable."})
+        if os.environ.get('TXTUR_MATRIX_RELEASE') and route.startswith('/collections'):
+            try:
+                release = load_release(site / 'configurator')
+                body = updated_catalog(site, route, release)
+                if body is not None:
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'text/html; charset=utf-8')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+            except (OSError, ValueError, KeyError, TypeError):
+                return self.send_json(503, {'error': 'Approved Matrix pricing is unavailable. Contact the sales team.'})
         if browser_setup and self.path == '/shopify-setup':
             body = Path(__file__).with_name('shopify-setup.html').read_bytes()
             self.send_response(200)

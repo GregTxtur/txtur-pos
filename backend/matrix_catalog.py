@@ -1,0 +1,60 @@
+"""Refresh displayed catalog prices from approved Matrix data, preserving existing page markup."""
+import json
+import re
+from pathlib import Path
+
+CARD = re.compile(r'(<a class="card product-card"[^>]*?href="(/collections/[^"/]+/)"[^>]*>)(.*?)(</a>)', re.S)
+CONFIG = re.compile(r'data-config="([^\"]+)"')
+DISPLAY = re.compile(r'(<span class="price">from \$)([\d,]+(?:\.\d+)?)(</span>)', re.I)
+BASE = re.compile(r'(<p class="txtur-price"[^>]*>\$)([\d,]+(?:\.\d+)?)(</p>)')
+METADATA = re.compile(r'(price:From \$)([\d,]+(?:\.\d+)?)')
+
+
+def price_text(value):
+    return f'{value:,.0f}' if value == int(value) else f'{value:,.2f}'
+
+
+def display_price(product):
+    return product.get('displayPrice') or product.get('price')
+
+
+def product_for(site, route, matrix):
+    path = site / route.lstrip('/') / 'index.html'
+    if not path.is_file() or not path.resolve().is_relative_to(site.resolve()):
+        return None
+    match = CONFIG.search(path.read_text())
+    return matrix['products'].get(match[1]) if match else None
+
+
+def updated_catalog(site, route, release):
+    baseline = json.loads((site / 'configurator/matrix.json').read_text())
+    if route in ('/collections/', '/collections/index.html'):
+        path = site / 'collections/index.html'
+        html = path.read_text()
+        def refresh(match):
+            product = product_for(site, match[2], release['data']['matrix'])
+            prior = product_for(site, match[2], baseline)
+            if not product or not prior or display_price(product) == display_price(prior):
+                return match[0]
+            value = display_price(product)
+            if not isinstance(value, (int, float)) or value <= 0:
+                return match[0]
+            body = DISPLAY.sub(lambda match: match[1] + price_text(value) + match[3], match[3])
+            return match[1] + body + match[4]
+        return CARD.sub(refresh, html).encode()
+    match = re.fullmatch(r'/collections/([a-zA-Z0-9-]+)/(?:index\.html)?', route)
+    if not match:
+        return None
+    route = f'/collections/{match[1]}/'
+    product = product_for(site, route, release['data']['matrix'])
+    prior = product_for(site, route, baseline)
+    if not product or not prior:
+        return None
+    html = (site / route.lstrip('/') / 'index.html').read_text()
+    value = product.get('price')
+    display = display_price(product)
+    if value != prior.get('price') and isinstance(value, (int, float)) and value > 0:
+        html = BASE.sub(lambda match: match[1] + price_text(value) + match[3], html)
+    if display != display_price(prior) and isinstance(display, (int, float)) and display > 0:
+        html = METADATA.sub(lambda match: match[1] + price_text(display), html)
+    return html.encode()

@@ -44,7 +44,7 @@ export async function signIn(res, pin) {
   });
   res.setHeader(
     "Set-Cookie",
-    `matrix_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=1800`,
+    `matrix_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=1800${process.env.PRICING_ADMIN_ORIGIN ? "; Secure" : ""}`,
   );
   return result.staff;
 }
