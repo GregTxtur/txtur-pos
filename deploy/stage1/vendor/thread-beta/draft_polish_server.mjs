@@ -1,5 +1,5 @@
 import {createServer} from 'node:http';
-import {readFileSync} from 'node:fs';
+import {readFileSync, realpathSync} from 'node:fs';
 import {timingSafeEqual} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {Dialect, LocalLinter, SuggestionKind} from 'harper.js';
@@ -135,6 +135,6 @@ export function startPolishServer(port = 60469) {
   }).listen(port, '127.0.0.1');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   startPolishServer(Number(process.env.TXTUR_POLISH_PORT) || undefined);
 }
