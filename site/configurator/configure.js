@@ -528,7 +528,7 @@
   const spec = document.createElement('section');
   const pairedMaterials = frameWood && product.fabric &&
     !fields.depth && !fields.insert && !fields.layout && !start.layout && !fields.orientation;
-  const sectionalPlan = /^(sleek|sway|shelter)-(?:large-|long-)?sectional$/.test(panel.dataset.config);
+  const sectionalPlan = /^(sleek|sway|shelter|roll)-(?:large-|long-)?sectional(?:-standard)?$/.test(panel.dataset.config);
   spec.className = sectionalPlan ? 'txtur-spec txtur-sectional-spec' : pairedMaterials ? 'txtur-spec txtur-material-pair' : 'txtur-spec';
   spec.hidden = true;
   spec.innerHTML = '<h3>Configuration Specs</h3>';
@@ -574,7 +574,7 @@
     const header = document.createElement('strong');
     header.textContent = 'Dimensions';
     const overall = ['height','width','depth'].map((k,i) => dims?.[k] && formatOverallDimension(k, dims[k], 'HWD'[i])).filter(Boolean);
-    const seat = [dims?.seatHeight && `Seat height ${dims.seatHeight}″`,!sectionalPlan && dims?.seatDepth && `Seat depth ${dims.seatDepth}″`].filter(Boolean);
+    const seat = [dims?.seatHeight && `Seat height ${dims.seatHeight}″`,dims?.seatDepth && `Seat depth ${dims.seatDepth}″`].filter(Boolean);
     dimensionsLine.replaceChildren(header,document.createTextNode(' — '+[overall.join(' × '),...seat].filter(Boolean).join(' · ')));
   }
   spec.append(specs,depthSpec);
@@ -630,7 +630,7 @@
     // left before mirroring. The corner has its own space on the plan.
     const leftRun = horizontal;
     const rightRun = returnBays;
-    const unit = 25, arm = 4, cornerSize = deep ? 40 : 36;
+    const unit = 25, arm = panel.dataset.config.startsWith('roll-') ? 7 : 4, cornerSize = deep ? 40 : 36;
     const width = leftRun*unit+cornerSize+arm;
     const height = rightRun*unit+cornerSize+arm;
     const board = document.createElement('div');

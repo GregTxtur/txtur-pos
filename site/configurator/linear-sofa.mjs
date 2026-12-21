@@ -110,7 +110,10 @@ export function linearCatalogPrice(matrix, quote, build, result) {
   const selections={layout:product.default.layout, depth:layout.depth===40&&system!=='block'?'deep':'standard',
     insert,legWood:wood,legFinish:finish,legShape:leg,
     material:['carroll','leather'].includes(cover)?'leather':'crypton'};
-  if(chaise) selections.orientation=chaise==='L'?'Left Chaise':'Right Chaise';
+  if(chaise) {
+    selections.orientation=chaise==='L'?'Left Chaise':'Right Chaise';
+    selections.chaiseExtension=layout.linear.extension;
+  }
   if(cover==='burch') selections.burchSwatch=swatchFile;
   if(cover==='carroll') selections.carrollSwatch=swatchFile;
   const priced=quote(product,matrix,Object.fromEntries(Object.entries(selections).filter(([,value])=>value!=null)));

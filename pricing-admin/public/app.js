@@ -588,7 +588,7 @@ function productDetail() {
 function sectionals() {
   const p = panel(
     null,
-    "Edit individual module price and material requirements. Shared module rules are managed in Controls.",
+    "Edit individual module prices and material requirements. Sofa System module rows marked Initial leather estimate use 110 square feet per 8 fabric yards until factory quantities are confirmed. Shared module rules are managed in Controls.",
   );
   const { wrap, body } = table([
     "System / module",
@@ -617,6 +617,8 @@ function sectionals() {
         const row = el("tr");
         const title = cell(row, module.name);
         title.append(el("small", system, "muted"));
+        if (system === "Sofa system" && id.startsWith("SS-"))
+          title.append(el("small", "Initial leather estimate", "muted"));
         cell(row, module.factorySku || id);
         for (const key of [
           "price",

@@ -112,15 +112,15 @@
       const shared = quote(anchor, pricing, {
         ...selections, ...(layout ? {layout} : {}), ...(orientation ? {orientation} : {}),
       });
-      if (!variant || (shared.deep && !variant.deepSku) || shared.factoryPending) {
-        return {...shared, variant: variant ? {...variant, sku:null, deepSku:null} : null,
-          factoryPending:true, detail:'Price shown. Ordering awaits factory SKU confirmation.'};
-      }
-      if (product.chaiseExtensions && shared.variant) {
+      if (variant && product.chaiseExtensions && shared.variant) {
         variant = {...variant,
           dimensions:{...variant.dimensions, depth:shared.variant.dimensions.depth},
           deepDimensions:{...variant.deepDimensions, depth:shared.variant.deepDimensions.depth},
         };
+      }
+      if (!variant || (shared.deep && !variant.deepSku) || shared.factoryPending) {
+        return {...shared, variant: variant ? {...variant, sku:null, deepSku:null} : null,
+          factoryPending:true, detail:'Price shown. Ordering awaits factory SKU confirmation.'};
       }
       return {...shared, variant};
     }
