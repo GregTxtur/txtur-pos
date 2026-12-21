@@ -56,7 +56,7 @@ case "${1:-}" in
       ( cd "$new/deploy/stage1/vendor/thread-beta" && sudo -u ubuntu -H npm ci --silent --omit=dev )
     fi
     install -d -m 700 -o "$RUN_AS" -g "$RUN_AS" "$DATA/thread"
-    # The import runs as the CRM's user, which already holds the Shopify connection. Thread can only read the result.
+    # The import runs as the CRM's user, which can read the synced Airtable orders. Thread can only read the result.
     install -d -m 2750 -o crm -g "$RUN_AS" "$IMPORTS"
     [ -e "$DATA/thread/imports" ] || ln -s "$IMPORTS" "$DATA/thread/imports"
 
@@ -85,6 +85,8 @@ Group=$RUN_AS
 WorkingDirectory=/opt/txtur-crm
 Environment=PYTHONPATH=/opt/txtur-crm
 Environment=PYTHONDONTWRITEBYTECODE=1
+# Filled in once Greg has chosen the Shopify connection. systemd reads it as root; the import never prints it.
+EnvironmentFile=-/etc/txtur-thread/shopify.env
 ExecStart=/opt/txtur-crm/.venv/bin/python $CODE/hosted_import.py $IMPORTS
 UMask=0027
 UNIT

@@ -14,39 +14,48 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]  # The snapshot script sits beside 
 SHOWROOM = re.compile(r"richmond|roanoke", re.I)
 
 
-def attribution(orders):
-    """Original seller, showroom and delivery date by Shopify order. Unknown facts are left out."""
+def attribution(shopify_orders, airtable_orders):
+    """Original seller, showroom and delivery date by Shopify order. Unknown facts are left blank."""
+    known = {number: rest for number, *rest in airtable_orders}
     result = {}
-    for shopify_id, seller, location, fulfilled, delivered in orders:
-        digits = re.search(r"\d+\Z", shopify_id or "")
-        if not digits:
+    for order in shopify_orders:
+        facts = known.get(order["name"].lstrip("#"))
+        if not facts:
             continue
+        seller, location, delivered = facts
         showroom = SHOWROOM.search(location or "")
-        facts = {"originalSeller": (seller or "").strip(),
-                 "showroom": showroom[0].title() if showroom else "",
-                 # An Airtable delivery date is a plan until Shopify marks the order fulfilled.
-                 "deliveredAt": delivered.date().isoformat() if delivered and fulfilled == "fulfilled" else ""}
-        result["gid://shopify/Order/" + digits[0]] = facts
+        # An Airtable delivery date is a plan until Shopify marks the order fulfilled.
+        arrived = delivered and order.get("displayFulfillmentStatus") == "FULFILLED"
+        result[order["id"]] = {"originalSeller": (seller or "").strip(),
+                               "showroom": showroom[0].title() if showroom else "",
+                               "deliveredAt": delivered.date().isoformat() if arrived else ""}
     return result
 
 
 def main(folder):
+    os.umask(0o027)
+    # The register keeps the same Shopify settings under its own names.
+    for name, source in (("SHOPIFY_SHOP", "TXTUR_SHOPIFY_STORE"), ("SHOPIFY_CLIENT_ID", "TXTUR_SHOPIFY_CLIENT_ID"),
+                         ("SHOPIFY_CLIENT_SECRET", "TXTUR_SHOPIFY_CLIENT_SECRET")):
+        if os.environ.get(source) and not os.environ.get(name):
+            os.environ[name] = os.environ[source]
     import shopify_comms_snapshot
     from sqlalchemy import select
     from app.db import SessionLocal
     from app.models import Order
 
-    os.umask(0o027)
-    shopify_comms_snapshot.main(folder / "shopify-snapshot.private.js")
-    (folder / "shopify-snapshot.private.js").chmod(0o640)
+    snapshot = folder / "shopify-snapshot.private.js"
+    shopify_comms_snapshot.main(snapshot)
+    snapshot.chmod(0o640)
+    orders = json.loads(snapshot.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))["orders"]
     with SessionLocal() as db:
-        facts = attribution(db.execute(select(
-            Order.shopify_id, Order.sales_contact, Order.location, Order.fulfillment_status, Order.delivery_date,
-        ).where(Order.shopify_id.is_not(None), Order.kind == "order")).all())
+        facts = attribution(orders, db.execute(select(
+            Order.order_number, Order.sales_contact, Order.location, Order.delivery_date,
+        ).where(Order.order_number.is_not(None), Order.kind == "order")).all())
     staging = folder / "sales-growth-orders.partial"
     staging.write_text("window.threadGrowthOrders=" + json.dumps(facts) + ";\n", encoding="utf-8")
     os.replace(staging, folder / "sales-growth-orders.private.js")
-    print(f"{len(facts)} orders with seller, showroom or delivery details")
+    print(f"{len(facts)} orders matched to a seller, showroom or delivery date")
 
 
 if __name__ == "__main__":
