@@ -112,17 +112,23 @@
       const shared = quote(anchor, pricing, {
         ...selections, ...(layout ? {layout} : {}), ...(orientation ? {orientation} : {}),
       });
-      if (!variant || (shared.deep && !variant.deepSku) || shared.factoryPending) {
-        return {...shared, variant: variant ? {...variant, sku:null, deepSku:null} : null,
-          factoryPending:true, detail:'Price shown. Ordering awaits factory SKU confirmation.'};
-      }
-      if (product.chaiseExtensions && shared.variant) {
+      if (variant && product.chaiseExtensions && shared.variant) {
         variant = {...variant,
           dimensions:{...variant.dimensions, depth:shared.variant.dimensions.depth},
           deepDimensions:{...variant.deepDimensions, depth:shared.variant.deepDimensions.depth},
         };
       }
-      return {...shared, variant};
+      const selectedSku = shared.deep ? variant?.deepSku : variant?.sku;
+      const extension = Number(selections.chaiseExtension ?? start.verifiedChaiseExtension ?? product.chaiseExtensions?.at(-1));
+      const unverifiedExtension = product.chaiseExtensions && variant?.verifiedChaiseExtension !== extension;
+      if (!selectedSku || unverifiedExtension) {
+        return {...shared, variant: variant ? {...variant, sku:null, deepSku:null} : null,
+          factoryPending:true, detail:product.allowManualFactoryIdentification
+            ? 'Factory SKU to be assigned after configuration review.'
+            : 'Price shown. Ordering awaits factory SKU confirmation.'};
+      }
+      return {...shared, variant, factoryPending:false,
+        detail:shared.factoryPending && Number.isFinite(shared.amount) ? product.priceNote || '' : shared.detail};
     }
     const custom = selections.customUpholstery;
     // The pricing workbook confirms the upholstered Brave Side Chair at the same base price.
@@ -161,10 +167,15 @@
       Number.isFinite(product.chaiseExtensionSurcharge) && Number.isFinite(product.chaisePriceAnchor);
     if (product.tableSizes) amount = product.tableSizes.find(item => item.name === fields.top?.value)?.price;
     if (!variant || (alternate && !samePriceBuild && !explicitPrice && !modeledPrice) ||
-        (deep && !chaisePricing && (!variant.deepSku || !Number.isFinite(variant.deepPrice)))) {
+        (deep && !chaisePricing && (!Number.isFinite(variant.deepPrice) ||
+          (!variant.deepSku && !product.allowManualFactoryIdentification)))) {
       amount = null;
       detail = 'Pricing for this configuration is under review.';
     } else if (deep && amount != null) amount += chaisePricing ? product.chaiseDeepPrice : variant.deepPrice;
+    if (deep && !chaisePricing && variant && !variant.deepSku && Number.isFinite(amount)) {
+      factoryPending = true;
+      detail = 'Factory SKU to be assigned after configuration review.';
+    }
     if (modulePrice && amount != null) {
       if (sectionalModules) {
         amount = modulePrice.base + (deep ? modulePrice.deepPremium + modulePrice.deepBaseDelta : 0);
@@ -250,8 +261,10 @@
           : variant.verifiedChaiseExtension !== extension;
         if (factoryPending) {
           if (!chaisePricing) amount = null;
-          if (Number.isFinite(amount) && !product.allowManualFactoryIdentification)
-            detail = 'Price shown. Ordering awaits factory SKU confirmation.';
+          if (Number.isFinite(amount))
+            detail = product.allowManualFactoryIdentification
+              ? 'Factory SKU to be assigned after configuration review.'
+              : 'Price shown. Ordering awaits factory SKU confirmation.';
           variant = {...variant, sku:null, deepSku:null};
         }
       }

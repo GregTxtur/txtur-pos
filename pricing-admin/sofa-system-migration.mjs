@@ -1,0 +1,50 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
+import {clone,validate} from './model.mjs';
+
+const corrections=JSON.parse(readFileSync(new URL('./sofa-system-corrections.json',import.meta.url),'utf8'));
+const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
+
+export function applySofaSystemCorrections(data,{historical=false}={}) {
+  const updated=clone(data);
+  for(const {path,before,beforeMissing,after} of corrections) {
+    const parent=path.slice(0,-1).reduce((value,key)=>value?.[key],updated);
+    const key=path.at(-1);
+    if(!parent||typeof parent!=='object')throw Error('Pricing migration cannot locate '+path.join('.'));
+    if(isDeepStrictEqual(parent[key],after))continue;
+    const expected=beforeMissing?!Object.hasOwn(parent,key):isDeepStrictEqual(parent[key],before);
+    if(!expected&&!historical)throw Error('Pricing migration requires review of an edited field: '+path.join('.'));
+    parent[key]=clone(after);
+  }
+  const validated=validate(clone(updated));
+  if(!historical&&!isDeepStrictEqual(updated,validated))
+    throw Error('Review existing fixed sectional material overrides before installing the correction.');
+  return validated;
+}
+
+export function migrateSofaSystemLedger(state) {
+  if(state.migrations?.sofaSystemCorrections)return state;
+  const previous=state.releases.at(-1);
+  if(!previous||digest(previous.data)!==previous.digest)throw Error('Matrix approval history failed integrity verification.');
+  const approved=applySofaSystemCorrections(previous.data);
+  const draft=applySofaSystemCorrections(state.draft);
+  const changed=!isDeepStrictEqual(approved,previous.data);
+  const releases=changed?[...state.releases,{
+    version:previous.version+1,created:new Date().toISOString(),
+    note:'Approved Sofa System material quantities and deep-seat corrections',
+    approvedBy:'TXTUR authorized coordinated release',
+    digest:digest(approved),data:approved,
+  }]:state.releases;
+  return {...state,edit:state.edit+Number(changed||!isDeepStrictEqual(draft,state.draft)),draft,releases,
+    migrations:{...state.migrations,sofaSystemCorrections:releases.at(-1).version}};
+}
+
+export function restorePricingDraft(state,release) {
+  const migrationVersion=state.migrations?.sofaSystemCorrections;
+  // Older versions remain exact in the ledger; a working draft keeps the
+  // approved corrections while restoring the earlier pricing controls.
+  return migrationVersion&&release.version<migrationVersion
+    ? applySofaSystemCorrections(release.data,{historical:true})
+    : validate(clone(release.data));
+}

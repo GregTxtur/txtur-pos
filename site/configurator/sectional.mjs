@@ -457,7 +457,7 @@ function updateMaterialPrice() {
           :'Price is based on the modules in this layout.';
       }
       if (!reviewing && swatch && window.TXTURCart) {
-        cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional,inventoryRequirement:{perUnit:sectionalRequirement(catalog,result,opt.block,pricedCover)}};
+        cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional,inventoryRequirement:{perUnit:sectionalRequirement(catalog,result,opt.block,pricedCover,{matrix:pricingMatrix,quote:window.TXTURPricing.quote,build:sectional})}};
         addSectional.disabled=false;
       }
     }
@@ -526,7 +526,10 @@ window.TXTURSwatchPicker(upholsteryButton,upholsteryLibrary,(library,swatch,name
   swatchChoices.set(library==='burch'?'fabric':library==='carroll'?'leather':library,{name,src:image.src,file:swatch.file,library});
   updateMaterialPrice();
 },{burch:document.body.hasAttribute('data-staff-register'),carroll:document.body.hasAttribute('data-staff-register'),inventoryContext:library=>({
-  perUnit:sectionalRequirement(catalog,current?.result,current?.opt?.block,library),quantity:cartQuantity?.valueAsNumber??1,
+  perUnit:sectionalRequirement(catalog,current?.result,current?.opt?.block,library,
+    current&&{matrix:pricingMatrix,quote:window.TXTURPricing.quote,
+      build:{system:current.opt.block?'block':'sofa',family:current.opt.family,layout:current.opt,
+        wood:field('wood').value,insert:field('insert').value,finish:field('finish').value,leg:field('leg').value}}),quantity:cartQuantity?.valueAsNumber??1,
   pricing:pricingMatrix,quote:window.TXTURPricing.quote
 })});
 

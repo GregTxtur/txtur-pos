@@ -100,6 +100,26 @@ export function validate(data) {
       )
         throw Error(`Invalid console ladder for ${width}′ ${board} board.`);
     }
+  // Fixed Sofa System sectionals share the same material quantities as their
+  // modular assemblies. Refresh the derived totals whenever a module changes.
+  for (const product of Object.values(data.matrix.products)) {
+    const module = product.modulePricing;
+    if (!(module?.codes.length > 1)) continue;
+    const sum = (field, deep = false) => module.codes.reduce((total, code) => {
+      const component = data.sectional[deep && code === "SS-CORNER-36" ? "80440D" : code];
+      const quantity=component?.[field];
+      if (!Number.isFinite(quantity) || (field === "fabricCharge" ? quantity < 0 : quantity <= 0))
+        throw Error("Missing sectional material quantity for " + code);
+      return total + quantity;
+    }, 0);
+    const cents = value => Math.round(value * 100) / 100;
+    module.fabricYards = sum("fabricYards");
+    module.leatherArea = sum("leatherArea");
+    module.fabricCharge = cents(sum("fabricCharge"));
+    module.deepFabricYardsDelta = sum("fabricYards", true) - module.fabricYards;
+    module.deepLeatherDelta = sum("leatherArea", true) - module.leatherArea;
+    module.deepFabricDelta = cents(sum("fabricCharge", true) - module.fabricCharge);
+  }
   return data;
 }
 

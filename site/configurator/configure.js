@@ -251,7 +251,10 @@
       label.insertBefore(swatch,label.lastChild);
     }
   }
-  if (product.chaiseDeep || (start.deepSku && Number.isFinite(start.deepPrice)))
+  if (product.chaiseDeep || (Number.isFinite(start.deepPrice) &&
+      (start.deepSku || product.allowManualFactoryIdentification)) ||
+      (product.sharedPriceFrom && product.allowManualFactoryIdentification &&
+       Number.isFinite(window.TXTURPricing.quote(product, pricing, {depth:'deep'}).amount)))
     toggle('depth','Seat Depth',[['standard','Standard'],['deep','Deep']]);
   if (product.chaiseExtensions) {
     const control = productPageControls ? toggle : add;
@@ -261,6 +264,8 @@
   if (!staffMode && panel.dataset.initialLayout && fields.layout) {
     fields.layout.value = panel.dataset.initialLayout;
   }
+  if (plannerLine?.deepSeat != null && fields.depth)
+    fields.depth.value = plannerLine.deepSeat ? 'deep' : 'standard';
   for (const key of ['orientation','layout','chaiseExtension']) {
     if (plannerLine?.[key] != null && fields[key]) fields[key].value = String(plannerLine[key]);
   }
@@ -1176,7 +1181,9 @@
       ].filter(Boolean),
     };
     const dimensions = deep ? finishedBuild?.deepDimensions : finishedBuild?.dimensions;
-    const wrongPlanSize = plannerLine && (dimensions?.width !== plannerLine.width || dimensions?.depth !== plannerLine.depth);
+    const wrongPlanSize = plannerLine && (dimensions?.width !== plannerLine.width || dimensions?.depth !== plannerLine.depth ||
+      (plannerLine.deepSeat!=null&&deep!==plannerLine.deepSeat) ||
+      (plannerLine.chaiseExtension!=null&&Number(selections.chaiseExtension)!==plannerLine.chaiseExtension));
     const wrongPlanOrientation = plannerLine?.orientation && variant?.orientation !== plannerLine.orientation;
     const incomplete = staffMode && product.fabric && !belted && !chosen && !custom;
     const factoryHold = factoryPending && !(product.allowManualFactoryIdentification && variant);

@@ -1,0 +1,6178 @@
+[
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-swivel-wide-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-swivel-wide-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-wide-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-wide-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-lounge-chair-and-a-half",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-lounge-chair-and-a-half",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-wide-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-wide-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-lounge-chair-and-a-half",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-lounge-chair-and-a-half",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-swivel-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-swivel-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-swivel-wide-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-swivel-wide-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-wide-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-wide-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-large-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-large-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-large-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-long-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-long-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-long-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-long-sectional",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-long-sectional",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-7-chaise-sectional",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      3,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      3,
+      "fabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-chaise-sectional",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-large-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-large-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-large-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-long-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-long-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-long-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-long-sectional",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-long-sectional",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      3,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      3,
+      "fabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-chaise-sectional",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      3,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      3,
+      "fabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-chaise-sectional",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-long-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-long-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-long-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-long-sectional",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-long-sectional",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-loveseat",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-loveseat",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-loveseat",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-sofa",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-sofa",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-sofa",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-sofa",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 14
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 391.02
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepDimensions",
+      "width"
+    ],
+    "beforeMissing": true,
+    "after": 58
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepDimensions",
+      "depth"
+    ],
+    "beforeMissing": true,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "beforeMissing": true,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepDimensions",
+      "height"
+    ],
+    "beforeMissing": true,
+    "after": 33
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepDimensions",
+      "seatHeight"
+    ],
+    "beforeMissing": true,
+    "after": 18
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 14
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 391.02
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepDimensions",
+      "width"
+    ],
+    "beforeMissing": true,
+    "after": 58
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepDimensions",
+      "depth"
+    ],
+    "beforeMissing": true,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "beforeMissing": true,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepDimensions",
+      "height"
+    ],
+    "beforeMissing": true,
+    "after": 33
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatHeight"
+    ],
+    "beforeMissing": true,
+    "after": 18
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 14
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 391.02
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepDimensions",
+      "width"
+    ],
+    "beforeMissing": true,
+    "after": 58
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepDimensions",
+      "depth"
+    ],
+    "beforeMissing": true,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "beforeMissing": true,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepDimensions",
+      "height"
+    ],
+    "beforeMissing": true,
+    "after": 33
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatHeight"
+    ],
+    "beforeMissing": true,
+    "after": 18
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-loveseat",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-sofa",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-8-sofa",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-studio-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-studio-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-studio-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-loveseat",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-loveseat",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-loveseat",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "default",
+      "deepDimensions",
+      "depth"
+    ],
+    "before": 36,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "depth"
+    ],
+    "before": 36,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "depth"
+    ],
+    "before": 36,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "variants",
+      2,
+      "deepDimensions",
+      "depth"
+    ],
+    "before": 36,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "variants",
+      3,
+      "deepDimensions",
+      "depth"
+    ],
+    "before": 36,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-7-sofa",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-sofa",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-8-sofa",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-studio-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-studio-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-studio-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-sectional-standard",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-sectional-standard",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-sectional-standard",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-large-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-large-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sway-large-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-studio-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-studio-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-studio-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "default",
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      0,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      1,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-7-chaise-sofa",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      2,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      2,
+      "fabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      3,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      3,
+      "fabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-8-chaise-sofa",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 10
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 279.3
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 165
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 10
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 279.3
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 165
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 8
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 223.44
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 165
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 8
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 223.44
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 165
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-wide-lounge-chair",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 251.37
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 251.37
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-lounge-chair-and-a-half",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 8
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 223.44
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 165
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 8
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 223.44
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 165
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-lounge-chair",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 14
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 391.02
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 14
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 391.02
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 14
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 391.02
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-loveseat",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-studio-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-studio-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-studio-sofa",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 16
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-studio-sofa",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 446.88
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-studio-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-studio-sofa",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 275
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-studio-sofa",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-studio-sofa",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 18
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 502.74
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 18
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 502.74
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 4
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-sofa",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-sofa",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-sofa",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-sofa",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-sofa",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-sofa",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "default",
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      2,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      3,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 20
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 558.6
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-7-chaise-sectional",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "default",
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 385
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      2,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      3,
+      "fabricCharge"
+    ],
+    "before": 0,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 22
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 614.46
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 330
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-8-chaise-sectional",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 32
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 893.76
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 550
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 12
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 32
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 893.76
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 550
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 12
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 32
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 893.76
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 550
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-sectional",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 36
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 1005.48
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 605
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 12
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 36
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 1005.48
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 605
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 12
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 698.25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 605
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      2,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 36
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      2,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 1005.48
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      2,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      2,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 605
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      2,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 12
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      3,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 30
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      3,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 837.9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      3,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      3,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 605
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "variants",
+      3,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-long-sectional",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 1117.2
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 660
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "default",
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 12
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 1117.2
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 660
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      0,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 12
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      1,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 40
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      1,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 1117.2
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      1,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      1,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 660
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "variants",
+      1,
+      "deepLegQty"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-large-sectional",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-swivel-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21.0,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-swivel-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21.0,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-swivel-wide-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21.0,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "sleek-swivel-wide-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21.0,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-swivel-lounge-chair",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21.0,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-swivel-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21.0,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-lounge-chair-and-a-half",
+      "default",
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21.0,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "shelter-lounge-chair-and-a-half",
+      "variants",
+      0,
+      "deepDimensions",
+      "seatDepth"
+    ],
+    "before": 21.0,
+    "after": 25
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "default",
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "default",
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 251.37
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "default",
+      "deepDimensions"
+    ],
+    "before": null,
+    "after": {
+      "width": 43,
+      "depth": 40,
+      "seatDepth": 25,
+      "height": 33,
+      "seatHeight": 18
+    }
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "default",
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "variants",
+      0,
+      "deepFabricYards"
+    ],
+    "before": null,
+    "after": 9
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "variants",
+      0,
+      "deepFabricCharge"
+    ],
+    "before": null,
+    "after": 251.37
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "variants",
+      0,
+      "deepDimensions"
+    ],
+    "before": null,
+    "after": {
+      "width": 43,
+      "depth": 40,
+      "seatDepth": 25,
+      "height": 33,
+      "seatHeight": 18
+    }
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "variants",
+      0,
+      "deepLeatherArea"
+    ],
+    "before": null,
+    "after": 220
+  },
+  {
+    "path": [
+      "matrix",
+      "products",
+      "roll-swivel-wide-lounge-chair",
+      "allowManualFactoryIdentification"
+    ],
+    "beforeMissing": true,
+    "after": true
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-ARMLESS-29",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 123.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CORNER-36",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 55.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-ARC-71",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 220.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-FUSED-25-2",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 206.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-FUSED-25-3",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 302.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-FUSED-29-2",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 233.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-FUSED-29-3",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 343.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-24",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 151.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-28",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 151.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-24",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-28",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-ARM-4",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 13.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-1-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 123.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-1-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 123.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-1-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 137.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-1-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 137.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-1-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 137.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-1-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 151.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-2-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 220.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-2-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 220.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-2-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 233.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-3-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 316.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-3-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 316.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-25-3-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 330.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-2-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 247.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-2-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 247.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-2-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 261.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-3-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 357.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-3-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 357.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-SEAT-29-3-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 371.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-24-25-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-24-25-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-24-25-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-24-29-N",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 151.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-24-29-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-24-29-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-24-29-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-28-25-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-28-25-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-28-25-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-28-29-N",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 151.25
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-28-29-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-28-29-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-36-28-29-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-24-25-N",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-24-25-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-24-25-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-24-25-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 192.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-24-29-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-24-29-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-24-29-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 192.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-28-25-N",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 165.0
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-28-25-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-28-25-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-28-25-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 192.5
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-28-29-L",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-28-29-R",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 178.75
+  },
+  {
+    "path": [
+      "sectional",
+      "SS-CHAISE-40-28-29-B",
+      "leatherArea"
+    ],
+    "before": null,
+    "after": 192.5
+  }
+]

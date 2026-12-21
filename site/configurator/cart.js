@@ -2062,8 +2062,8 @@ if (typeof document !== 'undefined') (() => {
         const originalId=lines[0]?.plannerId;
         if(originalId&&originalId!==plannerId&&lines.every(line=>line.plannerId===originalId)){
           const {plan:original}=await post({posLookup:'quotePlanOpen',session:localStaffSession,id:originalId});
-          const sameItems=plan=>plan.lines.map(({route,size,width,depth,quantity,orientation})=>
-            JSON.stringify([route,size,width,depth,quantity,orientation])).sort().join('\n');
+          const sameItems=plan=>plan.lines.map(({route,size,width,depth,quantity,orientation,deepSeat,chaiseExtension})=>
+            JSON.stringify([route,size,width,depth,quantity,orientation,deepSeat,chaiseExtension])).sort().join('\n');
           if(original.title===plannerRecord.title && original.customer.email===plannerRecord.customer.email &&
              original.customer.name===plannerRecord.customer.name && sameItems(original)===sameItems(plannerRecord)){
             const resume=new URL(plannerUrl());resume.searchParams.set('plan',originalId);
@@ -2089,14 +2089,14 @@ if (typeof document !== 'undefined') (() => {
         back.href=plannerUrl();
         back.textContent='Back to planned products';
         section.append(back);
-        message.textContent=`Choose options for ${plannerLine.name}${plannerLine.orientation?' · '+plannerLine.orientation:''} · ${plannerLine.width}″ × ${plannerLine.depth}″ · Qty ${plannerLine.quantity}`;
+        message.textContent=`Choose options for ${plannerLine.name}${plannerLine.deepSeat===true?' · Deep':''}${plannerLine.orientation?' · '+plannerLine.orientation:''} · ${plannerLine.width}″ × ${plannerLine.depth}″ · Qty ${plannerLine.quantity}`;
         return;
       }
       message.textContent=[plannerRecord.title,plannerRecord.customer.name].filter(Boolean).join(' · ');
       const list=document.createElement('ul');
       for(const line of plannerRecord.lines){
         const item=document.createElement('li');
-        const description=`${line.name}${line.orientation?' · '+line.orientation:''} · ${line.width}″ × ${line.depth}″ · Qty ${line.quantity}`;
+        const description=`${line.name}${line.deepSeat===true?' · Deep':''}${line.orientation?' · '+line.orientation:''} · ${line.width}″ × ${line.depth}″ · Qty ${line.quantity}`;
         if(planLineAdded(line.id))item.textContent=description+' · In sale';
         else {
           const link=document.createElement('a');
@@ -2165,6 +2165,8 @@ if (typeof document !== 'undefined') (() => {
     if(plannerId){
       if(!plannerLine || line.productPath!==plannerLine.route ||
          (plannerLine.orientation&&line.selections?.orientation!==plannerLine.orientation) ||
+         (plannerLine.deepSeat!=null&&(line.selections?.depth==='deep')!==plannerLine.deepSeat) ||
+         (plannerLine.chaiseExtension!=null&&Number(line.selections?.chaiseExtension)!==plannerLine.chaiseExtension) ||
          planLineAdded(plannerLine.id) || !availablePlannerCart())return;
       line={...line,plannerId,plannerLine:plannerLine.id};
       if(!customer&&plannerRecord.customer.email){

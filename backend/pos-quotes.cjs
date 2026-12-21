@@ -262,7 +262,9 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     if (!Array.isArray(lines) || !lines.length || lines.length > 100 || lines.some(line =>
       !/^\/collections\/[a-z0-9-]+\/$/.test(line.route) || typeof line.name !== 'string' ||
       !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99 ||
-      ![line.width,line.depth].every(value => Number.isFinite(value) && value > 0)
+      ![line.width,line.depth].every(value => Number.isFinite(value) && value > 0) ||
+      (line.deepSeat != null && typeof line.deepSeat !== 'boolean') ||
+      (line.chaiseExtension != null && ![24,28].includes(line.chaiseExtension))
     )) throw Error('Choose valid products and quantities before opening the POS.');
     let planProject;
     if(request.salesOpportunityId && projectBridge){
@@ -277,8 +279,8 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
       id, owner:user.id, title:String(request.title || '').slice(0,150),
       customer:{name:String(planProject?.customer || request.client || '').trim().slice(0,120), email},
       ...(request.salesOpportunityId&&{salesOpportunityId:request.salesOpportunityId}),
-      lines:lines.map(({route,name,size,width,depth,quantity,orientation,layout,chaiseExtension},index)=>({
-        id:index,route,name,size,width,depth,quantity,orientation,layout,chaiseExtension,
+      lines:lines.map(({route,name,size,width,depth,quantity,orientation,layout,chaiseExtension,deepSeat},index)=>({
+        id:index,route,name,size,width,depth,quantity,orientation,layout,chaiseExtension,deepSeat,
       })),
     });
     return {id};

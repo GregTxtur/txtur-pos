@@ -1,6 +1,6 @@
 import {assemble} from './sectional-engine.mjs';
 import {assembleBlock} from './sectional-block.mjs';
-import {assembleLinear} from './linear-sofa.mjs';
+import {assembleLinear,linearCatalogMatch} from './linear-sofa.mjs';
 
 // A material is identified by its approved catalog library and swatch file.
 // Each inventory entry is one physical TU; a line quantity must fit on one TU.
@@ -19,8 +19,12 @@ export function productRequirement(product,variant,deep,library) {
   return Number.isFinite(quantity)&&quantity>0?quantity:null;
 }
 
-export function sectionalRequirement(catalog,result,block,library) {
+export function sectionalRequirement(catalog,result,block,library,context) {
   if (!result?.modules?.length) return null;
+  if(context?.build?.layout.shape==='straight'){
+    const match=linearCatalogMatch(context.matrix,context.quote,{...context.build,cover:library},result);
+    if(match)return productRequirement(match.product,match.variant,match.deep,library);
+  }
   const source=block?catalog.block:catalog;
   const key=unitFor(library)==='sq ft'?'leatherArea':'fabricYards';
   let total=0;
@@ -56,13 +60,14 @@ export function cartDemands(lines,pricing,quote,sectionalCatalog) {
         perUnit=productRequirement(product,variant,deep,library);
       } catch { perUnit=null; }
     }
-    if(!Number.isFinite(perUnit)&&line.sectional&&sectionalCatalog) {
+    if(line.sectional&&sectionalCatalog) {
       try {
         const {layout,system,family,assembly}=line.sectional;
         const block=system==='block';
         const result=layout.shape==='straight'?assembleLinear(sectionalCatalog,{...layout,block,family})
           :block?assembleBlock(sectionalCatalog,{...layout,enforceRunLimit:true},assembly):assemble(sectionalCatalog,{...layout,family,enforceRunLimit:true});
-        perUnit=sectionalRequirement(sectionalCatalog,result,block,library);
+        perUnit=sectionalRequirement(sectionalCatalog,result,block,library,
+          {matrix:pricing,quote,build:line.sectional});
       } catch { perUnit=null; }
     }
     const quantity=line.quantity??1;

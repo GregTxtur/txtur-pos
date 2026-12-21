@@ -20,4 +20,6 @@ All 60 Sofa System components and 24 Block components have positive fabric-yard 
 
 The fixed Sofa System records also contain standard and deep upholstery quantities. Missing deep quantities use the matching family configuration where available, otherwise the standard quantity for the same configuration. Existing confirmed values are retained. Seven-foot chaise records use 20 yards and eight-foot chaise records use 22 yards for the corrected gaps. The erroneous 15-yard eight-foot Sway Right Chaise Deep factory record was explicitly corrected to 22 yards.
 
-Before deploying this review to an existing Matrix installation, migrate its private pricing ledger and stage the coordinated release with the application engines. Keep the old approval and draft intact pending the release review.
+The Sectional Module Materials workbook sheet lists the same component quantities and their initial source. Fixed catalog sectional quantities are recalculated from their module references when a module changes in Matrix.
+
+When the updated Matrix server starts against an existing pricing ledger, the approved correction is added as a new version. The previous releases are preserved exactly, and unrelated draft changes are retained. A conflict with an edited correction field stops migration before the existing ledger is written. Restoring an older revision as a working draft keeps the corrected Sofa System data while restoring the other historical values. Run the rollout checks before activating the new shared release alongside the updated application engines.
