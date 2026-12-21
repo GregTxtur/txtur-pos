@@ -131,10 +131,7 @@
   }
   function showPreview(){window.TXTURComparisonDocument.render(documentData,preview);preview.hidden=false;preview.scrollIntoView({block:'nearest'});}
   async function printDocument(){
-    window.TXTURComparisonDocument.render(documentData,printRoot);
-    await Promise.all([...printRoot.querySelectorAll('img')].map(image=>image.decode().catch(()=>{})));
-    document.body.classList.add('comparison-printing');
-    try{window.print();}finally{document.body.classList.remove('comparison-printing');}
+    await window.TXTURComparisonDocument.print(documentData,printRoot);
   }
   async function saveComparison(){
     const active=checkContext();

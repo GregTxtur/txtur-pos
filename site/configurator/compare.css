@@ -35,7 +35,23 @@
 .comparison-upgrades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid #d8e0da;gap:12px 18px;padding:5px 0 13px}.comparison-upgrade{min-width:0;padding:3px 0 8px}.comparison-upgrade:nth-child(even){border-left:1px solid #d8e0da;padding-left:16px}.comparison-upgrade-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.comparison-upgrade-label{font-size:11px}.comparison-upgrade-price{font:22px/1.15 Georgia,serif;white-space:nowrap}.comparison-approximation{font-size:9px;color:#587c66;margin-left:4px;vertical-align:2px}.comparison-upgrade-dimensions{font-size:10px;font-weight:600;color:#4f695b;margin-top:6px!important;line-height:1.35}.comparison-upgrade-note{font-size:9px;color:#526b5d;margin-top:3px!important}.comparison-upgrade-tier{display:flex;justify-content:space-between;gap:10px;font-size:10px;margin-top:4px}
 .comparison-included{display:grid;grid-template-columns:125px 1fr;gap:7px 12px;margin:0;font-size:10.5px}.comparison-included dt{font-weight:600;color:#4f695b}.comparison-included dd{margin:0}
 .comparison-footer{border-top:1px solid #aebdb2;padding-top:9px;margin-top:auto;display:flex;gap:1rem;justify-content:space-between;font-size:9px;color:#65756b}.comparison-footer span{white-space:nowrap}
-@page compare-page{size:letter;margin:0}
-@media print{body.comparison-printing>*{display:none!important}body.comparison-printing>#comparison-print-root{display:block!important}#comparison-print-root .comparison-sheet{page:compare-page;width:8.5in;min-height:11in;margin:0;break-after:page;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}#comparison-print-root .comparison-sheet:last-child{break-after:auto}body.comparison-printing{margin:0!important;padding:0!important}}
+/* A small safety margin avoids fractional-pixel overflow at the page edge. */
 #comparison-print-root{display:none}
+#comparison-print-root.comparison-preparing{display:block;position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;width:7.5in}
+#comparison-print-root .comparison-print-page{box-sizing:border-box;position:relative;display:block;width:7.48in;height:8.9in;margin:0;padding:0;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+#comparison-print-root .comparison-sheet{position:relative;display:block;width:7.48in;min-height:0;height:auto;margin:0;padding:.12in .10in;box-shadow:none;transform-origin:top center;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#comparison-print-root .comparison-sheet > * + *{margin-top:10px}
+#comparison-print-root .comparison-sheet .comparison-footer{margin-top:14px}
+#comparison-print-root .comparison-print-dense > * + *{margin-top:7px}
+#comparison-print-root .comparison-print-dense .comparison-intro{min-height:110px}
+#comparison-print-root .comparison-print-dense .comparison-product-image{height:115px}
+#comparison-print-root .comparison-print-dense .comparison-materials{gap:3px;font-size:8.5px}
+#comparison-print-root .comparison-print-dense .comparison-tier{padding:8px}
+@media print{
+  html:has(body.comparison-printing){background:white;margin:0;padding:0}
+  body.comparison-printing{background:white;margin:0!important;padding:0!important;width:7.5in;height:auto!important;min-height:0!important}
+  body.comparison-printing>*{display:none!important}
+  body.comparison-printing>#comparison-print-root{display:block!important;position:static!important;visibility:visible!important;width:7.5in;margin:0;padding:0;overflow:visible}
+  #comparison-print-root .comparison-print-page + .comparison-print-page{break-before:page;page-break-before:always}
+}
 @media(max-width:650px){.compare-item{grid-template-columns:1fr}.compare-item-actions{justify-content:flex-start}.comparison-preview .comparison-sheet{width:7.5in;max-width:none}.staff-register-actions{flex-wrap:wrap}}

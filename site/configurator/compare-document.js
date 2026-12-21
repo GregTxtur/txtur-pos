@@ -100,5 +100,43 @@
       sheet.append(footer);container.append(sheet);
     });
   }
-  root.TXTURComparisonDocument={render};
+  async function preparePrint(documentData,container){
+    render(documentData,container);
+    for(const sheet of [...container.children]){
+      const page=document.createElement('div');
+      page.className='comparison-print-page';
+      sheet.replaceWith(page);
+      page.append(sheet);
+      const longestList=Math.max(0,...[...sheet.querySelectorAll('.comparison-tier')]
+        .map(tier=>tier.querySelectorAll('.comparison-swatch-row').length));
+      if(longestList>8)sheet.classList.add('comparison-print-dense');
+    }
+    container.classList.add('comparison-preparing');
+    try{
+      await Promise.all([...container.querySelectorAll('img')].map(image=>image.decode().catch(()=>{})));
+      if(document.fonts)await document.fonts.ready;
+      // Measure at print width after fonts and images have loaded, then fit the
+      // entire sheet within its own page. The physical wrapper never fragments.
+      for(const page of container.children){
+        const sheet=page.firstElementChild;
+        const height=Math.max(sheet.scrollHeight,sheet.getBoundingClientRect().height);
+        const scale=Math.min(1,(page.clientHeight-2)/height);
+        if(scale<1)sheet.style.transform=`scale(${scale})`;
+      }
+    }finally{container.classList.remove('comparison-preparing');}
+  }
+  async function printComparison(documentData,container){
+    await preparePrint(documentData,container);
+    // Use standard paper sizing only while printing Compare. Safari can
+    // insert extra pages when a named page size is used for these sheets.
+    const paper=document.createElement('style');
+    paper.textContent='@page { size: letter; margin: .35in; }';
+    document.head.append(paper);
+    document.body.classList.add('comparison-printing');
+    try{window.print();}finally{
+      document.body.classList.remove('comparison-printing');
+      paper.remove();
+    }
+  }
+  root.TXTURComparisonDocument={render,print:printComparison};
 })(globalThis);
