@@ -57,14 +57,17 @@ Out of 1,633 sampled configurations, compared with txtur-pos `main`, 67 change p
 
 The cause is that deep seating now adds a flat premium instead of scaling with the material.
 
-## What Thread needs before it can be hosted
+## Thread is hosted
 
-- Browser code calls services at `127.0.0.1`: `workspace.js`, `outlook-mail.js`, `postcard-campaigns.js`, `email-quote.js`, `draft-polish.js`, `comms.js` and `sales-link.js`, all in `thread-beta/after-hours/`. Hosted, that means each visitor's own computer. These calls need same-origin paths on the server.
-- `sales_bridge.py` writes one shared token into a JavaScript file for the browser. Hosted staff need their own sessions, tied to the Microsoft sign-in. On this server nginx passes the signed-in address in the `X-Auth-Request-Email` header.
-- Worklists saved in a browser need an export and a server-side home.
-- Outlook tracking stays off until its matching has been checked against real mailboxes.
+Live at https://thread.txturtools.com since 2026-12-21. Source: -txtur-crm branch `claude/project-thread-xlxacw` (built on `crm-beta` 982ef0d). Start the next Thread version from that branch.
 
-The current CRM at txturtools.com/crm/ stays up in the meantime.
+- `thread-beta/hosted_server.py` serves the page and every service on one address. It takes the person from the Microsoft sign-in, so there is no shared browser token.
+- In browser code, check `window.threadHosted` before calling `127.0.0.1` or adding sample records. Local use on the Mac still works as before.
+- `after-hours/hosted-state.js` saves every `txtur-` browser storage key per person on the server. Keep that prefix for new keys.
+- `thread-beta/hosted_import.py` loads Shopify and the synced Airtable orders nightly.
+- Not hosted: postcard campaigns, the homeowner calendar, Apple headline summaries. Outlook tracking of projects is off.
+- Tests: `python3 -m unittest tests.test_hosted_server` in `thread-beta/`.
+- Install and update: `deploy/live/thread.sh` in this repository.
 
 ## Website beta
 
