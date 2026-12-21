@@ -65,3 +65,18 @@ export function migrateFlatDeepPricingLedger(state,{fresh=false}={}) {
   return {...state,edit:state.edit+Number(!fresh),releases,
     migrations:{...state.migrations,flatDeepPricing:releases.at(-1).version}};
 }
+
+
+export function migrateRoundedDeepPricingLedger(state,{fresh=false}={}) {
+  if(state.migrations?.roundedDeepPricing)return state;
+  const previous=state.releases.at(-1);
+  if(!previous||digest(previous.data)!==previous.digest)throw Error('Matrix approval history failed integrity verification.');
+  const releases=fresh?state.releases:[...state.releases,{
+    version:previous.version+1,created:new Date().toISOString(),
+    note:'Apply fixed upgrades before final configured-price rounding',
+    approvedBy:'TXTUR authorized coordinated release',
+    digest:previous.digest,data:clone(previous.data),
+  }];
+  return {...state,edit:state.edit+Number(!fresh),releases,
+    migrations:{...state.migrations,roundedDeepPricing:releases.at(-1).version}};
+}
