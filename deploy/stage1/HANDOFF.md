@@ -65,6 +65,7 @@ Live at https://thread.txturtools.com since 2026-12-21. Source: -txtur-crm branc
 - In browser code, check `window.threadHosted` before calling `127.0.0.1` or adding sample records. Local use on the Mac still works as before.
 - `after-hours/hosted-state.js` saves every `txtur-` browser storage key per person on the server. Keep that prefix for new keys.
 - `thread-beta/hosted_import.py` loads Shopify and the synced Airtable orders nightly.
+- `thread-beta/hosted_live.py` (service `txtur-thread-live`) brings in Shopify changes within seconds; open pages ask `/shopify-live` for them.
 - Not hosted: postcard campaigns, the homeowner calendar, Apple headline summaries. Outlook tracking of projects is off.
 - Tests: `python3 -m unittest tests.test_hosted_server` in `thread-beta/`.
 - Install and update: `deploy/live/thread.sh` in this repository.

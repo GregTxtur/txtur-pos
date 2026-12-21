@@ -90,6 +90,31 @@ EnvironmentFile=/etc/txtur-pos/shopify.env
 ExecStart=/opt/txtur-crm/.venv/bin/python $CODE/hosted_import.py $IMPORTS
 UMask=0027
 UNIT
+    cat > /etc/systemd/system/txtur-thread-live.service <<UNIT
+[Unit]
+Description=Bring new Shopify sales into Thread within seconds (read-only)
+After=network-online.target postgresql.service
+
+[Service]
+User=crm
+Group=$RUN_AS
+WorkingDirectory=/opt/txtur-crm
+Environment=PYTHONPATH=/opt/txtur-crm
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/etc/txtur-pos/shopify.env
+ExecStart=/opt/txtur-crm/.venv/bin/python $CODE/hosted_live.py $IMPORTS
+Restart=always
+RestartSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=$IMPORTS
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
+UNIT
     cat > /etc/systemd/system/txtur-thread-import.timer <<UNIT
 [Unit]
 Description=Refresh Thread's customer history every night
@@ -110,9 +135,9 @@ DROP
     ln -sfn "$new" "$APP/next"
     mv -T "$APP/next" "$APP/current"
     systemctl daemon-reload
-    systemctl enable -q txtur-thread txtur-thread-polish txtur-thread-import.timer
+    systemctl enable -q txtur-thread txtur-thread-polish txtur-thread-live txtur-thread-import.timer
     systemctl start txtur-thread-import.timer
-    systemctl restart txtur-thread txtur-thread-polish txtur-pos
+    systemctl restart txtur-thread txtur-thread-polish txtur-thread-live txtur-pos
     sleep 4
     bash "$0" check
     ;;
@@ -149,7 +174,7 @@ NGINX
     ;;
   check)
     echo "release: $(readlink -f "$APP/current")"
-    for s in txtur-thread txtur-thread-polish txtur-registry txtur-pos txtur-thread-import.timer; do echo "$s: $(systemctl is-active "$s" || true)"; done
+    for s in txtur-thread txtur-thread-polish txtur-thread-live txtur-registry txtur-pos txtur-thread-import.timer; do echo "$s: $(systemctl is-active "$s" || true)"; done
     echo "thread: $(status http://127.0.0.1:8018/health)   unsigned visitor: $(status http://127.0.0.1:8018/)   register: $(status http://127.0.0.1:8008/configurator/staff-study.html)"
     ls -l "$IMPORTS"
     ;;

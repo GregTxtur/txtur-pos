@@ -53,7 +53,8 @@ def complete_line_items(client, record, query_graphql):
 
 
 
-def fetch_records(client, resource, *, include_address=False):
+def fetch_records(client, resource, *, include_address=False, since=None):
+    """Every record, or with since only those updated from that time on, completed drafts included."""
     from app.services.orders_sync import _shopify_gql
 
     fields = QUERIES[resource]
@@ -61,10 +62,11 @@ def fetch_records(client, resource, *, include_address=False):
         fields += (f" defaultAddress {{ {ADDRESS} }} addressesV2(first: 10) {{ nodes {{ {ADDRESS} }} "
                    f"pageInfo {{ hasNextPage endCursor }} }}" if resource == "customers"
                    else f" shippingAddress {{ {ADDRESS} }} billingAddress {{ {ADDRESS} }}")
-    page_size = 100 if resource == "customers" else 20
+    page_size = 5 if since else 100 if resource == "customers" else 20
+    changed = f', query: "updated_at:>=\'{since}\'"' if since else ""
     query = f"""
       query ($cursor: String) {{
-        {resource}(first: {page_size}, after: $cursor) {{
+        {resource}(first: {page_size}, after: $cursor{changed}) {{
           nodes {{ {fields} }}
           pageInfo {{ hasNextPage endCursor }}
         }}
@@ -75,7 +77,7 @@ def fetch_records(client, resource, *, include_address=False):
     while True:
         page = _shopify_gql(client, query, {"cursor": cursor})[resource]
         for row in page["nodes"]:
-            if resource == "draftOrders" and row["status"] == "COMPLETED":
+            if resource == "draftOrders" and row["status"] == "COMPLETED" and not since:
                 continue
             if row.get("lineItems", {}).get("pageInfo", {}).get("hasNextPage"):
                 complete_line_items(client, row, _shopify_gql)

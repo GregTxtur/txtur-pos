@@ -2,10 +2,12 @@
 
     cd /opt/txtur-crm && PYTHONPATH=/opt/txtur-crm .venv/bin/python <release>/hosted_import.py <imports folder>
 """
+import fcntl
 import json
 import os
 import re
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,13 +34,36 @@ def attribution(shopify_orders, airtable_orders):
     return result
 
 
-def main(folder):
-    os.umask(0o027)
-    # The register keeps the same Shopify settings under its own names.
+def use_register_connection():
+    """The register keeps the same Shopify settings under its own names."""
     for name, source in (("SHOPIFY_SHOP", "TXTUR_SHOPIFY_STORE"), ("SHOPIFY_CLIENT_ID", "TXTUR_SHOPIFY_CLIENT_ID"),
                          ("SHOPIFY_CLIENT_SECRET", "TXTUR_SHOPIFY_CLIENT_SECRET")):
         if os.environ.get(source) and not os.environ.get(name):
             os.environ[name] = os.environ[source]
+
+
+@contextmanager
+def only_writer(folder):
+    """The nightly import and the live updates take turns with the snapshot."""
+    with (folder / "import.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def replace_file(path, text):
+    staging = path.with_suffix(".partial")
+    staging.write_text(text, encoding="utf-8")
+    staging.chmod(0o640)
+    os.replace(staging, path)
+
+
+def read_snapshot(path):
+    return json.loads(path.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))
+
+
+def main(folder):
+    os.umask(0o027)
+    use_register_connection()
     import shopify_comms_snapshot
     from sqlalchemy import select
     from app.db import SessionLocal
@@ -47,17 +72,16 @@ def main(folder):
     snapshot = folder / "shopify-snapshot.private.js"
     shopify_comms_snapshot.main(snapshot)
     snapshot.chmod(0o640)
-    orders = json.loads(snapshot.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))["orders"]
+    orders = read_snapshot(snapshot)["orders"]
     with SessionLocal() as db:
         facts = attribution(orders, db.execute(select(
             Order.order_number, Order.sales_contact, Order.location, Order.delivery_date,
         ).where(Order.order_number.is_not(None), Order.kind == "order")).all())
-    staging = folder / "sales-growth-orders.partial"
-    staging.write_text("window.threadGrowthOrders=" + json.dumps(facts) + ";\n", encoding="utf-8")
-    os.replace(staging, folder / "sales-growth-orders.private.js")
+    replace_file(folder / "sales-growth-orders.private.js", "window.threadGrowthOrders=" + json.dumps(facts) + ";\n")
     print(f"{len(facts)} orders matched to a seller, showroom or delivery date")
 
 
 if __name__ == "__main__":
     sys.argv, target = sys.argv[:1], Path(sys.argv[1])
-    main(target)
+    with only_writer(target):
+        main(target)

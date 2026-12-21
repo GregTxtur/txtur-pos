@@ -44,12 +44,14 @@
     return [...indexes].sort((a,b)=>b-a);
   };
   const formatAddress=address=>[address?.address1,address?.address2,address?.city,address?.provinceCode,address?.zip,address?.countryCodeV2].filter(Boolean).join(', ');
-  const orderCoverage=snapshot?.allOrdersAccess?'Shopify order history through the last import.':'Thread has the recent 60-day Shopify order snapshot. Open the Shopify customer to see older orders.';
-  const shopifyContacts = (snapshot?.customers || []).map(row => ({
+  const orderCoverage=window.threadHosted?(snapshot?.allOrdersAccess?'Shopify order history. New sales appear within seconds.':'Shopify orders from the last 60 days. New sales appear within seconds. Open the Shopify customer to see older orders.'):
+    snapshot?.allOrdersAccess?'Shopify order history through the last import.':'Thread has the recent 60-day Shopify order snapshot. Open the Shopify customer to see older orders.';
+  const shopifyContact = row => ({
     id:row.id,name:row.displayName||'Shopify customer',email:row.defaultEmailAddress?.emailAddress,
     address:formatAddress(row.defaultAddress),addresses:(row.addressesV2?.nodes||[]).map(formatAddress).filter(Boolean),
     city:row.defaultAddress?.city,createdAt:row.createdAt
-  }));
+  });
+  const shopifyContacts = (snapshot?.customers || []).map(shopifyContact);
   contacts.push(...shopifyContacts);
   const contactById = new Map(contacts.map(row=>[row.id,row]));
   const linksKey='txtur-thread-contact-links-v1';
@@ -122,14 +124,16 @@
     {id:'D-1049',customer:12,project:'Dining chairs',owner:'You',store:'Roanoke',stage:3,touch:date(-2),total:2400,status:'Converted',order:'1058'},
     {id:'D-1050',customer:13,project:'Media room',owner:'',store:'Richmond',stage:0,total:1600,status:'Unreviewed'},
   ]);
+  const orderRecord=row=>({...sourceRecord(row),status:row.displayFinancialStatus||'Status unavailable'});
+  const draftRecord=row=>({...sourceRecord(row),status:'Unreviewed',owner:'',store:''});
   const orders = [...samples([{id:'1058',customer:12,project:'Dining chairs',total:2400,status:'Payment pending',fulfillment:'Unfulfilled',draft:'D-1049'}]),
-    ...(snapshot?.orders || []).map(row=>({...sourceRecord(row),status:row.displayFinancialStatus||'Status unavailable'}))];
+    ...(snapshot?.orders || []).map(orderRecord)];
   const key = 'txtur-thread-worklist-v1';
   let restored={};
   let sampleRevisions={};
   try { restored=JSON.parse(localStorage.getItem(key))||{}; } catch {}
   try { sampleRevisions=JSON.parse(localStorage.getItem('txtur-thread-sample-revisions-v1'))||{}; } catch {}
-  const records = [...seed,...(snapshot?.draftOrders || []).map(row=>({...sourceRecord(row),status:'Unreviewed',owner:'',store:''}))]
+  const records = [...seed,...(snapshot?.draftOrders || []).map(draftRecord)]
     .map(row=>({...row,...restored[row.key||row.id]}));
   records.push(...samples([
     {...{id:'AREA-01',customer:14,project:'Living room seating plan',owner:'You',store:'Richmond',stage:0,source:'Area · Sample'},...restored['AREA-01']},
@@ -321,12 +325,13 @@
     input.oninput=update; result.append(wrap,list); update();
   }
   const byNumber = new Map();
-  for(const row of [...records,...orders]){
+  function indexNumber(row){
     const number=norm(row.id);
     const linked=byNumber.get(number)||new Map();
     linked.set(row.customer,row);
     byNumber.set(number,linked);
   }
+  for(const row of [...records,...orders])indexNumber(row);
   function showRows(list, rows, makeRow, empty) {
     let offset=0;
     list.replaceChildren();
@@ -341,14 +346,14 @@
     appendPage();
   }
   const contactActivity = new Map();
-  for(const [kind,rows] of [['orders',orders],['drafts',records]]){
-    for(const row of rows){
-      if(!row.customer)continue;
-      const activity=contactActivity.get(row.customer)||{orders:[],drafts:[]};
-      activity[kind].push(row);
-      contactActivity.set(row.customer,activity);
-    }
+  function indexActivity(kind,row){
+    if(!row.customer)return;
+    const activity=contactActivity.get(row.customer)||{orders:[],drafts:[]};
+    if(!activity[kind].includes(row))activity[kind].push(row);
+    contactActivity.set(row.customer,activity);
   }
+  for(const row of orders)indexActivity('orders',row);
+  for(const row of records)indexActivity('drafts',row);
   function activityFor(id){
     if(typeof id!=='string')return contactActivity.get(id)||{orders:[],drafts:[]};
     const group=members(id);
@@ -422,7 +427,7 @@
       const currency=row.currency||'USD';
       totals.set(currency,(totals.get(currency)||0)+Number(row.total||0));
     }
-    aside.append(element('h3','This month'),element('small',company?'Company-wide · Shopify snapshot':scoreView+' showroom'));
+    aside.append(element('h3','This month'),element('small',company?window.threadHosted?'Company-wide · Shopify':'Company-wide · Shopify snapshot':scoreView+' showroom'));
     for(const [currency,total] of totals)aside.append(element('strong',cash(total,currency)));
     const goal=monthlyGoal(scoreView);
     const hasSalesData=Array.isArray(snapshot?.orders)&&(company||attributed.length>0);
@@ -542,7 +547,7 @@
     result.append(controls);
     if(deliverySandboxOpen&&deliverySandbox?.canOpen()){deliverySandbox.mount(result);return;}
     searchList(result,list=>{
-      const rows=(history?records.filter(row=>(disposition==='All'||(row.status||'Active')===disposition||disposition==='Archived'&&['Cold','Lost','Converted','Closed'].includes(row.status))&&(!recentDraftsOnly||row.source==='Shopify'&&(age(row.updated?.slice(0,10)||row.created)??999)<=60)):orders)
+      const rows=(history?records.filter(row=>(disposition==='All'||(row.status||'Active')===disposition||disposition==='Archived'&&['Cold','Lost','Converted','Closed'].includes(row.status))&&(!recentDraftsOnly||row.source==='Shopify'&&(age(row.updated?.slice(0,10)||row.created)??999)<=60)):window.threadHosted?[...orders].sort((a,b)=>(b.created||'').localeCompare(a.created||'')||b.id.localeCompare(a.id,undefined,{numeric:true})):orders)
         .filter(row=>[row.id,row.salesNumber,salesDisplay(row),row.project,...(row.titleAliases||[]),person(row).name,person(row).email,row.status].some(value=>norm(value).includes(norm(query))));
       showRows(list,rows,row=>history?draftRow(row):orderRow(row),'No matching records.');
     });
@@ -1977,4 +1982,56 @@
     const controls=panel.querySelector('.drafting-appointment-edit');if(controls){controls.open=true;controls.scrollIntoView({block:'center'});}
   });
   setInterval(()=>{if(tab==='Sales'&&!detail&&!profile)loadSalesDirectory();},60000);
+
+  // Hosted Thread: bring Shopify sales into an open page without disturbing work in progress.
+  let liveSince=snapshot?.syncedAt, liveWaiting=false, liveBusy=false;
+  function applyShopify(change){
+    for(const row of change.customers||[]){
+      const known=contactById.get(row.id), contact=shopifyContact(row);
+      if(known){Object.assign(known,contact);continue;}
+      snapshot.customers.push(row);shopifyContacts.push(contact);contacts.push(contact);contactById.set(row.id,contact);
+    }
+    if(change.customers)rebuildGroups();
+    for(const [kind,source] of [['orders',change.orders],['drafts',change.draftOrders]])for(const row of source||[]){
+      const list=kind==='orders'?orders:records;
+      let record=list.find(item=>item.key===row.id);
+      if(kind==='drafts'&&row.status==='COMPLETED'){
+        if(!record||record===detail)continue;
+        list.splice(list.indexOf(record),1);
+        const activity=contactActivity.get(record.customer);
+        if(activity)activity.drafts=activity.drafts.filter(item=>item!==record);
+        continue;
+      }
+      if(record){
+        // Stage and project name may have been set by staff since the draft arrived.
+        const {stage,project,...fresh}=kind==='orders'?orderRecord(row):sourceRecord(row);
+        Object.assign(record,fresh);
+      }
+      else{
+        record=kind==='orders'?orderRecord(row):{...draftRecord(row),...restored[row.id]};
+        list.push(record);
+        if(kind==='orders')snapshot.orders.push(row);else snapshot.draftOrders.push(row);
+      }
+      indexNumber(record);indexActivity(kind,record);
+    }
+  }
+  async function checkShopify(){
+    if(document.hidden||liveBusy)return;
+    liveBusy=true;
+    try{
+      const response=await fetch('/shopify-live?since='+encodeURIComponent(liveSince),{redirect:'error'});
+      if(response.ok)for(const change of await response.json()){
+        applyShopify(change);liveSince=snapshot.syncedAt=change.at;liveWaiting=true;
+      }
+    }catch{}finally{liveBusy=false;}
+    const typing=panel.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select');
+    if(liveWaiting&&tab!=='Comms'&&!detail&&!profile&&!typing&&!document.querySelector('dialog[open]')){
+      liveWaiting=false;
+      const top=window.scrollY;render();window.scrollTo(0,top);
+    }
+  }
+  if(window.threadHosted&&liveSince){
+    setInterval(checkShopify,8000);
+    document.addEventListener('visibilitychange',checkShopify);
+  }
 })();

@@ -14,7 +14,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 from uuid import NAMESPACE_URL, uuid5
 
@@ -111,6 +111,13 @@ class ThreadHandler(mail.MailHandler):
             body = compressed[path][1]
         return self.reply(200, body, "text/javascript; charset=utf-8", (("Content-Encoding", "gzip"), ("ETag", tag)))
 
+    def shopify_live(self, since):
+        """Shopify changes since the page's last look, from the journal that hosted_live.py writes."""
+        journal = DATA / "imports/shopify-changes.json"
+        changes = json.loads(journal.read_text(encoding="utf-8")) if journal.exists() else []
+        body = json.dumps([entry for entry in changes if entry["at"] > since]).encode()
+        return self.reply(200, body, "application/json")
+
     def private_script(self, path):
         if path in IMPORTS:
             return self.imported(path)
@@ -133,6 +140,8 @@ class ThreadHandler(mail.MailHandler):
             return self.reply(403, b"Sign in with an active TXTUR staff account to open Thread.", "text/plain; charset=utf-8")
         if url.path == CALLBACK:
             return self.finish_sign_in(url)
+        if url.path == "/shopify-live":
+            return self.shopify_live(parse_qs(url.query).get("since", [""])[0])
         path = "/index.html" if url.path == "/" else url.path
         if path.endswith(".private.js"):
             return self.private_script(path)

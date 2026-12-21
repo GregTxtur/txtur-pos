@@ -2,6 +2,6 @@ Copies used only by the staging installer, because the server's GitHub token rea
 Do not edit here. Sources:
 
 - `area/`: GregTxtur/Txtur_Apps, branch `claude/project-thread-xlxacw`, commit b7568c6, `work/txtur-space-planner/`
-- `thread-beta/`: GregTxtur/-txtur-crm, branch `claude/project-thread-xlxacw`, commit 8d6af97 (Sales ID service and hosted Thread)
+- `thread-beta/`: GregTxtur/-txtur-crm, branch `claude/project-thread-xlxacw`, commit f31414d (Sales ID service and hosted Thread)
 
 Remove this folder once the server's token can read those repositories.
