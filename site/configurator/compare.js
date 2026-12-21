@@ -14,13 +14,32 @@
   const actions=el('div',undefined,'compare-actions');
   const clear=button('New comparison',()=>{
     if(state.items.length&&!state.saved&&!confirm('Discard this unsaved comparison?'))return;
-    state=initial();documentData=null;persist();render();
+    state=initial();documentData=null;emailForm.hidden=true;emailAddress.value='';persist();render();
   });
   const previewButton=button('Preview document',()=>run(async()=>{await loadPreview();showPreview();}));
   const save=button('Save to Sales ID',()=>run(saveComparison),'txtur-add-cart');
   const print=button('Print / Save PDF',()=>run(async()=>{await loadPreview();await printDocument();}));
-  actions.append(clear,previewButton,print,save);
-  dialog.append(header,identity,items,actions,status,preview);document.body.append(dialog);
+  const emailButton=button('Email PDF',()=>run(openEmail));
+  const emailForm=el('form',undefined,'compare-email');emailForm.hidden=true;
+  const emailLabel=el('label','Recipient email');
+  const emailAddress=el('input');emailAddress.type='email';emailAddress.required=true;emailAddress.autocomplete='email';
+  emailLabel.append(emailAddress);
+  const draft=el('button','Open email draft');draft.type='submit';
+  emailForm.append(emailLabel,draft,el('p','Save the PDF using Print / Save PDF, then attach it to your email draft.'));
+  emailForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    run(async()=>{
+      checkContext();
+      const recipient=emailAddress.value.trim();
+      if(!emailAddress.reportValidity())return;
+      const subject='Your TXTUR product and pricing comparison';
+      const body='Hello,\n\nPlease find your TXTUR product and pricing comparison attached. Let us know if you have any questions or would like to explore your options further.\n\nThank you,\nTXTUR';
+      location.href='mailto:'+encodeURIComponent(recipient).replaceAll('%40','@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+      status.textContent='Attach the saved Compare PDF to your email draft before sending.';
+    });
+  });
+  actions.append(clear,previewButton,print,emailButton,save);
+  dialog.append(header,identity,items,actions,emailForm,status,preview);document.body.append(dialog);
   const printRoot=el('div');printRoot.id='comparison-print-root';document.body.append(printRoot);
   const key=()=>`txtur-compare-${owner}`;
   function persist(){if(owner)sessionStorage.setItem(key(),JSON.stringify(state));}
@@ -62,7 +81,9 @@
     save.textContent=state.saved?'Saved':'Save to Sales ID';
     for(const node of actions.querySelectorAll('button'))node.disabled=busy;
     for(const node of items.querySelectorAll('button'))node.disabled=busy;
-    previewButton.disabled=print.disabled=save.disabled=busy||!state.items.length;
+    previewButton.disabled=print.disabled=emailButton.disabled=save.disabled=busy||!state.items.length;
+    draft.disabled=busy||!state.items.length;
+    if(!state.items.length)emailForm.hidden=true;
     save.disabled=save.disabled||Boolean(state.saved);
   }
   function badge(){
@@ -130,6 +151,18 @@
     }
   }
   function showPreview(){window.TXTURComparisonDocument.render(documentData,preview);preview.hidden=false;preview.scrollIntoView({block:'nearest'});}
+  async function openEmail(){
+    const active=checkContext();
+    if(!state.items.length)return;
+    let recipient=active.customer?.email||'';
+    if(state.salesId){
+      const result=await window.TXTURSalesLink.request('get',{id:state.salesId});
+      recipient=result.opportunity.email||'';
+    }
+    emailAddress.value=recipient;
+    emailForm.hidden=false;
+    emailAddress.focus();
+  }
   async function printDocument(){
     await window.TXTURComparisonDocument.print(documentData,printRoot);
   }
@@ -152,13 +185,14 @@
     const active=checkContext();
     if(active.id&&active.id!==result.opportunity.id||active.customer&&customerKey(active.customer)!==customerKey(result.opportunity)||active.hasCart&&!active.id&&!active.customer)throw Error('Save or clear your current cart before opening this comparison.');
     state={id,items:result.comparison.items.map((item,index)=>({...item,title:result.comparison.document.pages[index].title})),salesId:result.opportunity.id,customer:customerKey(result.opportunity),saved:{salesId:result.opportunity.salesId,title:result.opportunity.title}};
-    documentData=result.comparison.document;persist();
+    documentData=result.comparison.document;emailForm.hidden=true;emailAddress.value='';persist();
     if(!result.opportunity.archivedStatus)cart().attachComparison(result.opportunity);
     render();showPreview();
   }
   async function staffReady(){
     const active=context();if(!active?.staff)return;
     if(owner!==active.staff.id){
+      emailForm.hidden=true;emailAddress.value='';
       owner=active.staff.id;state=initial();documentData=null;
       try{state=JSON.parse(sessionStorage.getItem(key()))||state;}catch{}
       // Reopened saved documents always use their persisted price snapshot.
@@ -169,7 +203,7 @@
     const incoming=new URLSearchParams(location.search).get('comparison');
     if(incoming){dialog.showModal();await run(()=>loadSaved(incoming));}
   }
-  function staffChanged(){persist();owner=null;state=initial();documentData=null;dialog.close();render();}
+  function staffChanged(){persist();emailForm.hidden=true;emailAddress.value='';owner=null;state=initial();documentData=null;dialog.close();render();}
   trigger.onclick=()=>{render();if(!dialog.open)dialog.showModal();};
   window.TXTURCompare={
     supports:product=>Boolean(product.fabric&&!product.shopHidden&&!product.tableVariants&&!product.tableSizes&&!product.seatStyles&&!product.chaiseExtensions&&!product.skuHold),

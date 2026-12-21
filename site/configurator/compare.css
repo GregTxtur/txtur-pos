@@ -55,3 +55,5 @@
   #comparison-print-root .comparison-print-page + .comparison-print-page{break-before:page;page-break-before:always}
 }
 @media(max-width:650px){.compare-item{grid-template-columns:1fr}.compare-item-actions{justify-content:flex-start}.comparison-preview .comparison-sheet{width:7.5in;max-width:none}.staff-register-actions{flex-wrap:wrap}}
+
+.compare-email:not([hidden]){display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem;margin-top:.85rem;padding:.85rem;border:1px solid #d6ded8;border-radius:4px;background:#f7f9f7}.compare-email label{display:grid;gap:.25rem;flex:1 1 16rem;font-size:.88rem;color:#385347}.compare-email input{box-sizing:border-box;width:100%;min-height:40px;padding:.5rem;border:1px solid #a0aba3;border-radius:4px;background:white;color:inherit;font:inherit}.compare-email p{flex:1 0 100%;margin:0;color:#587064;font-size:.85rem}
