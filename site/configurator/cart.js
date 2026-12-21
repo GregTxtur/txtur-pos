@@ -66,7 +66,7 @@ if (typeof document !== 'undefined') (() => {
   const study = document.body.hasAttribute('data-staff-study');
   const oldLanPreview = study && location.port === '60446';
   const lanDemo = oldLanPreview || (study && location.port === '60448');
-  const connectedStudy = lanDemo || (study && ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456', '60526', '60623'].includes(location.port));
+  const connectedStudy = lanDemo || (study && (document.body.hasAttribute('data-staff-hosted') || ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456', '60526', '60623'].includes(location.port)));
   if (lanDemo) {
     const banner = document.querySelector('.staff-preview-note');
     if (banner) {
