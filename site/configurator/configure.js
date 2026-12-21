@@ -1024,13 +1024,8 @@
     inventoryBuild={variant,deep};
     if (staffUpholstery) {
       staffUpholstery.hidden = belted || !variant;
-      const modules = product.modulePricing;
-      const fabricYards = modules?.codes.length > 1
-        ? modules.fabricYards + (deep ? modules.deepFabricYardsDelta : 0)
-        : deep ? variant?.deepFabricYards : variant?.fabricYards;
-      const leatherArea = modules?.codes.length > 1
-        ? modules.leatherArea + (deep ? modules.deepLeatherDelta : 0)
-        : deep ? variant?.deepLeatherArea : variant?.leatherArea;
+      const fabricYards = deep ? variant?.deepFabricYards : variant?.fabricYards;
+      const leatherArea = deep ? variant?.deepLeatherArea : variant?.leatherArea;
       const [fabric, leatherQuantity] = staffUpholstery.querySelectorAll('dd');
       fabric.textContent = fabricYards > 0 ? `${fabricYards} yd` : 'Not listed';
       leatherQuantity.textContent = leatherArea > 0 ? `${leatherArea} sq ft` : 'Not listed';
@@ -1456,12 +1451,9 @@
         refresh();
       },{burch:true,carroll:true,...(staffMode&&{inventoryContext:library=>{
         const variant=inventoryBuild?.variant,deep=inventoryBuild?.deep;
-        const modules=product.modulePricing;
         const leather=['leather','carroll'].includes(library);
         const key=leather?'leatherArea':'fabricYards';
-        const perUnit=modules?.codes.length>1
-          ? modules[key]+(deep?(leather?modules.deepLeatherDelta:modules.deepFabricYardsDelta):0)
-          : variant?.[deep?(leather?'deepLeatherArea':'deepFabricYards'):key];
+        const perUnit=variant?.[deep?(leather?'deepLeatherArea':'deepFabricYards'):key];
         return {perUnit,quantity:cartQuantity?.valueAsNumber??1,pricing,quote:window.TXTURPricing.quote};
       }})});
   }
