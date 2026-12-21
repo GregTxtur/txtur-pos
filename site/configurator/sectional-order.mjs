@@ -1,4 +1,4 @@
-import {assembleLinear,linearCatalogPrice} from './linear-sofa.mjs';
+import {assembleLinear,sectionalCatalogMatch} from './linear-sofa.mjs';
 import {assemble} from './sectional-engine.mjs';
 import {assembleBlock,blockRunUnits,blockRunKey} from './sectional-block.mjs';
 import {materialPrice} from './sectional-materials.mjs';
@@ -35,8 +35,12 @@ export function sectionalQuote(catalog, build, matrix, quote) {
   }
   const result=straight ? assembleLinear(catalog,{...layout,block,family})
     : block?assembleBlock(catalog,{...layout,enforceRunLimit:true},assembly):assemble(catalog,{...layout,family,enforceRunLimit:true});
-  const catalogAmount=straight ? linearCatalogPrice(matrix,quote,build,result) : null;
-  const amount=catalogAmount ?? materialPrice(catalog,result,system,build);
+  const match=sectionalCatalogMatch(matrix,quote,build,result);
+  const standardResult=!block&&layout.depth===40&&!match
+    ? straight?assembleLinear(catalog,{...layout,block,family,depth:36})
+      :assemble(catalog,{...layout,family,depth:36,enforceRunLimit:true})
+    :undefined;
+  const amount=match?.amount ?? materialPrice(catalog,result,system,build,standardResult);
   if (!Number.isFinite(amount) || amount<=0) throw Error('This configuration needs a price review.');
   const widths=[result.width,result.rightDepth,...(result.leftDepth?[result.leftDepth]:[])];
   const size=widths.map(width=>width+'″').join(' × ');
@@ -54,5 +58,5 @@ export function sectionalQuote(catalog, build, matrix, quote) {
     const name=source[componentCode].name;
     return [name,run?run.replace(/^./,c=>c.toUpperCase())+' run':'',factorySku?'SKU '+factorySku:''].filter(Boolean).join(' · ');
   });
-  return {amount,title:`${block?'Block':family} ${straight?'Straight Sofa':'Sectional'} · ${size}`,details,components,catalogPriced:catalogAmount!==null};
+  return {amount,title:`${block?'Block':family} ${straight?'Straight Sofa':'Sectional'} · ${size}`,details,components,catalogPriced:Boolean(match)};
 }

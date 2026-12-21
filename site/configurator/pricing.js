@@ -118,6 +118,11 @@
           deepDimensions:{...variant.deepDimensions, depth:shared.variant.deepDimensions.depth},
         };
       }
+      if (shared.deep && Number.isFinite(shared.amount) && Number.isFinite(shared.deepPremium)) {
+        const ownPremium = product.chaiseDeepPrice ?? variant?.deepPrice ?? shared.deepPremium;
+        shared.amount = Math.round((shared.amount - shared.deepPremium + ownPremium) * 100) / 100;
+        shared.deepPremium = ownPremium;
+      }
       const selectedSku = shared.deep ? variant?.deepSku : variant?.sku;
       const extension = Number(selections.chaiseExtension ?? start.verifiedChaiseExtension ?? product.chaiseExtensions?.at(-1));
       const unverifiedExtension = product.chaiseExtensions && variant?.verifiedChaiseExtension !== extension;
@@ -151,6 +156,9 @@
     const explicitPrice = alternate && Number.isFinite(variant.price);
     const modeledPrice = alternate && Number.isFinite(variant.woodModelPrice);
     const deep = fields.depth?.value === 'deep';
+    const flatDeep = deep && /\b(?:Sway|Sleek|Shelter|Roll)\b/.test(product.title) &&
+      !/\b(?:Sleeper|Ottoman)\b/i.test(product.title);
+    const pricingDeep = deep && !flatDeep;
     const belted = variant?.seatStyle === 'belted';
     const leather = !belted && fields.material?.value === 'leather';
     const modulePrice = product.modulePricing;
@@ -171,14 +179,14 @@
           (!variant.deepSku && !product.allowManualFactoryIdentification)))) {
       amount = null;
       detail = 'Pricing for this configuration is under review.';
-    } else if (deep && amount != null) amount += chaisePricing ? product.chaiseDeepPrice : variant.deepPrice;
+    } else if (pricingDeep && amount != null) amount += chaisePricing ? product.chaiseDeepPrice : variant.deepPrice;
     if (deep && !chaisePricing && variant && !variant.deepSku && Number.isFinite(amount)) {
       factoryPending = true;
       detail = 'Factory SKU to be assigned after configuration review.';
     }
     if (modulePrice && amount != null) {
       if (sectionalModules) {
-        amount = modulePrice.base + (deep ? modulePrice.deepPremium + modulePrice.deepBaseDelta : 0);
+        amount = modulePrice.base + (pricingDeep ? modulePrice.deepPremium + modulePrice.deepBaseDelta : 0);
       } else {
         amount += modulePrice.base - product.price;
       }
@@ -187,12 +195,12 @@
       const {unit,rate} = customUpholsteryRate(custom,pricing);
       const area = unit === 'sq ft';
       const qty = sectionalModules
-        ? area ? sectionalModules.leatherArea + (deep ? sectionalModules.deepLeatherDelta : 0)
-          : sectionalModules.fabricYards + (deep ? sectionalModules.deepFabricYardsDelta : 0)
-        : area ? (deep ? variant.deepLeatherArea : variant.leatherArea)
-          : (deep ? variant.deepFabricYards : variant.fabricYards);
-      const included = sectionalModules ? sectionalModules.fabricCharge + (deep ? sectionalModules.deepFabricDelta : 0)
-        : deep ? variant.deepFabricCharge : explicitPrice ? variant.fabricCharge : product.fabricCharge;
+        ? area ? sectionalModules.leatherArea + (pricingDeep ? sectionalModules.deepLeatherDelta : 0)
+          : sectionalModules.fabricYards + (pricingDeep ? sectionalModules.deepFabricYardsDelta : 0)
+        : area ? (pricingDeep ? variant.deepLeatherArea : variant.leatherArea)
+          : (pricingDeep ? variant.deepFabricYards : variant.fabricYards);
+      const included = sectionalModules ? sectionalModules.fabricCharge + (pricingDeep ? sectionalModules.deepFabricDelta : 0)
+        : pricingDeep ? variant.deepFabricCharge : explicitPrice ? variant.fabricCharge : product.fabricCharge;
       if (qty > 0 && Number.isFinite(rate) && Number.isFinite(included))
         amount += Math.round(qty * rate * 100)/100 - included;
       else {
@@ -205,9 +213,9 @@
         ? product.variants.find(item => item.orientation === start.orientation &&
             item.layout === variant.layout && item.wood === variant.wood)
         : variant;
-      const area = sectionalModules ? sectionalModules.leatherArea + (deep ? sectionalModules.deepLeatherDelta : 0) : (deep ? (pricingBuild?.deepLeatherArea ??
+      const area = sectionalModules ? sectionalModules.leatherArea + (pricingDeep ? sectionalModules.deepLeatherDelta : 0) : (pricingDeep ? (pricingBuild?.deepLeatherArea ??
         (chaisePricing ? pricingBuild?.leatherArea : undefined)) : pricingBuild?.leatherArea);
-      const replacedFabric = sectionalModules ? sectionalModules.fabricCharge + (deep ? sectionalModules.deepFabricDelta : 0) : (explicitPrice ? variant.fabricCharge : product.fabricCharge);
+      const replacedFabric = sectionalModules ? sectionalModules.fabricCharge + (pricingDeep ? sectionalModules.deepFabricDelta : 0) : (explicitPrice ? variant.fabricCharge : product.fabricCharge);
       if (area > 0 && Number.isFinite(leatherRate) && Number.isFinite(replacedFabric)) {
         amount += Math.round(area * leatherRate * 100)/100 - replacedFabric;
       } else {
@@ -217,13 +225,13 @@
     }
     if (!custom && !belted && !leather && selections.burchSwatch && Number.isFinite(amount)) {
       const yards = sectionalModules
-        ? (!deep ? sectionalModules.fabricYards :
+        ? (!pricingDeep ? sectionalModules.fabricYards :
           sectionalModules.fabricYards && Number.isFinite(sectionalModules.deepFabricYardsDelta)
             ? sectionalModules.fabricYards + sectionalModules.deepFabricYardsDelta : null)
-        : deep ? variant.deepFabricYards : variant.fabricYards;
+        : pricingDeep ? variant.deepFabricYards : variant.fabricYards;
       const included = sectionalModules
-        ? sectionalModules.fabricCharge + (deep ? sectionalModules.deepFabricDelta : 0)
-        : deep ? variant.deepFabricCharge : (explicitPrice ? variant.fabricCharge : product.fabricCharge);
+        ? sectionalModules.fabricCharge + (pricingDeep ? sectionalModules.deepFabricDelta : 0)
+        : pricingDeep ? variant.deepFabricCharge : (explicitPrice ? variant.fabricCharge : product.fabricCharge);
       if (yards > 0 && Number.isFinite(included) && Number.isFinite(pricing.burchRate)) {
         amount += Math.max(0,Math.round(yards * pricing.burchRate * 100)/100 - included);
       } else {
@@ -233,7 +241,7 @@
     }
     const wood = fields.legWood?.value;
     const premium = wood && wood !== 'German Beech';
-    const qty = sectionalModules ? sectionalModules.legs + (deep ? sectionalModules.deepLegDelta : 0) : (deep ? (variant?.deepLegQty ?? (chaisePricing ? variant?.legQty : undefined)) : variant?.legQty);
+    const qty = sectionalModules ? sectionalModules.legs + (pricingDeep ? sectionalModules.deepLegDelta : 0) : (pricingDeep ? (variant?.deepLegQty ?? (chaisePricing ? variant?.legQty : undefined)) : variant?.legQty);
     const upgrade = product.legs?.surcharge ?? (qty && Number.isFinite(rules.premiumLegRate) ? qty * rules.premiumLegRate : null);
     if (premium) {
       if (upgrade == null) {
@@ -280,8 +288,11 @@
         detail = [detail,'This price exceeds the rounding limit and is under review.'].filter(Boolean).join(' ');
       }
     }
-    amount = adjustAmount(amount, product.priceAdjustment, deep ? variant?.deepSku : variant?.sku);
-    return {amount, detail, variant, deep, leather, wood, premium, factoryPending};
+    amount = adjustAmount(amount, product.priceAdjustment, pricingDeep ? variant?.deepSku : variant?.sku);
+    const deepPremium = flatDeep ? (chaisePricing ? product.chaiseDeepPrice : variant?.deepPrice) : undefined;
+    if (flatDeep && Number.isFinite(amount))
+      amount = Number.isFinite(deepPremium) ? Math.round((amount + deepPremium) * 100) / 100 : null;
+    return {amount, detail, variant, deep, leather, wood, premium, factoryPending, ...(flatDeep && {deepPremium})};
   }
   if (typeof module === 'object') module.exports = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut};
   else root.TXTURPricing = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut};

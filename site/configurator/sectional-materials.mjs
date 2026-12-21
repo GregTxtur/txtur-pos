@@ -1,14 +1,22 @@
 import {approvedBetaOptions,seatingWidth} from './block-pos/beta-block-costs.mjs';
 
-export function materialPrice(catalog, result, system, selections) {
+export function materialPrice(catalog, result, system, selections, standardResult) {
   const block=system==='block';
   const source=block?catalog.block:catalog;
   const rules=catalog.materialRules;
-  const modules=result.modules.map(module=>({module,datum:source[module.componentCode]}));
-  let amount=result.subtotal;
-  if(!block && rules.sofaModulePricing) {
-    amount+=modules.reduce((total,{module,datum})=>
-      total+(module.bodyDepth===40 ? datum.deepPremium ?? 0 : 0),0);
+  const deep=!block&&result.modules.some(module=>module.bodyDepth===40);
+  if(deep&&!standardResult)throw Error('A standard-depth reference assembly is needed for a Deep price.');
+  const pricedResult=deep?standardResult:result;
+  const modules=pricedResult.modules.map(module=>({module,datum:source[module.componentCode]}));
+  let amount=pricedResult.subtotal;
+  let deepPremium=0;
+  if(deep&&rules.sofaModulePricing) {
+    const rate=catalog['80410']?.deepPremium;
+    if(!Number.isFinite(rate)||rate<0)throw Error('The custom Deep-seat rate is unavailable.');
+    const positions=result.modules.reduce((total,module)=>total+(module.type==='corner'
+      ? module.componentCode==='SS-ARC-71'?2:1
+      : module.type==='chaise'?1:module.type==='seat'?module.seats:0),0);
+    deepPremium=positions*rate;
   }
   if(['leather','carroll'].includes(selections.cover)) {
     const leatherRate=selections.cover==='carroll'?rules.carrollRate:rules.leatherRate;
@@ -51,5 +59,6 @@ export function materialPrice(catalog, result, system, selections) {
   amount=Math.round(amount*(1+rules.adjustment)*100)/100;
   const {endings,cap}=catalog.rounding;
   const rounded=Math.min(...endings.map(end=>Math.ceil((amount-end)/10)*10+end));
-  return rounded-amount<=amount*cap+0.000001?rounded:amount;
+  const standardAmount=rounded-amount<=amount*cap+0.000001?rounded:amount;
+  return Math.round((standardAmount+deepPremium)*100)/100;
 }

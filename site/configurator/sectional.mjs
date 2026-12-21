@@ -2,7 +2,6 @@ import {assembleLinear,runLimit,straightSplits} from './linear-sofa.mjs';
 import {assemble,fitSectional} from './sectional-engine.mjs';
 import {assembleBlock,blockRunKey,blockRunUnits,editBlockRun,fitBlockSectional} from './sectional-block.mjs';
 import {sectionalQuote} from './sectional-order.mjs';
-import {materialPrice} from './sectional-materials.mjs';
 import {sectionalRequirement} from './material-inventory.mjs';
 
 const app = document.querySelector('[data-sectionals]');
@@ -441,8 +440,7 @@ function updateMaterialPrice() {
     const swatch=swatchChoices.get(cover);
     const pricedCover=swatch?.library || cover;
     const straight=opt.shape==='straight';
-    if (!straight) price.textContent=money.format(materialPrice(catalog,result,opt.block?'block':'sofa',{cover:pricedCover,insert,wood}));
-    if (straight || !reviewing && swatch && window.TXTURCart) {
+    {
       const sectional={
         system:opt.block?'block':'sofa', family:style, layout:opt,
         ...(opt.block && !straight && {assembly:blockAssembly}), cover:pricedCover, insert, wood,
@@ -450,12 +448,10 @@ function updateMaterialPrice() {
         leg:opt.block?'Block Leg':field('leg').value, swatchFile:swatch?.file,
       };
       const {title,amount,details,catalogPriced}=sectionalQuote(catalog,sectional,pricingMatrix,window.TXTURPricing.quote);
-      if(straight) {
-        price.textContent=money.format(amount);
-        app.querySelector('[data-price-label]').textContent=catalogPriced?'Catalog price':'Estimated module price';
-        app.querySelector('[data-estimate-note]').textContent=catalogPriced?'This configuration matches the catalog build.'
-          :'Price is based on the modules in this layout.';
-      }
+      price.textContent=money.format(amount);
+      app.querySelector('[data-price-label]').textContent=catalogPriced?'Catalog price':'Estimated module price';
+      app.querySelector('[data-estimate-note]').textContent=catalogPriced?'This configuration matches the catalog build.'
+        :'Price is based on the modules in this layout.';
       if (!reviewing && swatch && window.TXTURCart) {
         cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional,inventoryRequirement:{perUnit:sectionalRequirement(catalog,result,opt.block,pricedCover,{matrix:pricingMatrix,quote:window.TXTURPricing.quote,build:sectional})}};
         addSectional.disabled=false;

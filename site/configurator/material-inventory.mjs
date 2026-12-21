@@ -1,6 +1,6 @@
 import {assemble} from './sectional-engine.mjs';
 import {assembleBlock} from './sectional-block.mjs';
-import {assembleLinear,linearCatalogMatch} from './linear-sofa.mjs';
+import {assembleLinear,sectionalCatalogMatch} from './linear-sofa.mjs';
 
 // A material is identified by its approved catalog library and swatch file.
 // Each inventory entry is one physical TU; a line quantity must fit on one TU.
@@ -12,17 +12,16 @@ export function productRequirement(product,variant,deep,library) {
   const leather = unitFor(library)==='sq ft';
   const key = leather?'leatherArea':'fabricYards';
   const deepKey = leather?'deepLeatherArea':'deepFabricYards';
-  const module = product.modulePricing;
-  const quantity = module?.codes?.length>1
-    ? (deep ? module[key]+(leather?module.deepLeatherDelta:module.deepFabricYardsDelta) : module[key])
-    : variant[deep?deepKey:key];
+  // Fixed catalog products use the complete-product factory requirement.
+  // The component quantities remain the basis for genuinely custom sectionals.
+  const quantity = variant[deep?deepKey:key];
   return Number.isFinite(quantity)&&quantity>0?quantity:null;
 }
 
 export function sectionalRequirement(catalog,result,block,library,context) {
   if (!result?.modules?.length) return null;
-  if(context?.build?.layout.shape==='straight'){
-    const match=linearCatalogMatch(context.matrix,context.quote,{...context.build,cover:library},result);
+  if(context?.build?.layout){
+    const match=sectionalCatalogMatch(context.matrix,context.quote,{...context.build,cover:library},result);
     if(match)return productRequirement(match.product,match.variant,match.deep,library);
   }
   const source=block?catalog.block:catalog;

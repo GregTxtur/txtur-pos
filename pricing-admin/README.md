@@ -23,3 +23,8 @@ The fixed Sofa System records also contain standard and deep upholstery quantiti
 The Sectional Module Materials workbook sheet lists the same component quantities and their initial source. Fixed catalog sectional quantities are recalculated from their module references when a module changes in Matrix.
 
 When the updated Matrix server starts against an existing pricing ledger, the approved correction is added as a new version. The previous releases are preserved exactly, and unrelated draft changes are retained. A conflict with an edited correction field stops migration before the existing ledger is written. Restoring an older revision as a working draft keeps the corrected Sofa System data while restoring the other historical values. Run the rollout checks before activating the new shared release alongside the updated application engines.
+
+
+### Fixed Deep-seat pricing
+
+A complete Sofa System catalog configuration uses its recorded Deep premium added exactly to the approved Standard price, regardless of upholstery. An equivalent tight sectional or straight sofa built in the modular configurator uses the catalog calculation. Other Sofa System assemblies use their Standard-depth calculation plus the custom per-position rate in Controls (initially $30). The rate is independent of fabric, leather, and rounding. A tight corner counts as one position, a fused arc as two, and a chaise as one. Block pricing is unaffected. Recorded and estimated material quantities continue to describe material requirements; they do not add a Deep surcharge. Fixed catalog requirements use the complete-product variant record. The Matrix startup records the engine-policy update as a new approved release while preserving prior approvals and drafts.

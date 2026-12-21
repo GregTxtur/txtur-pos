@@ -320,8 +320,16 @@ function controls() {
   sectional.append(
     field(
       "Sofa module pricing",
-      "Apply the current sofa module depth adjustment",
+      "Apply the custom Deep-seat upgrade",
       toggle,
+    ),
+    field(
+      "Custom Deep premium",
+      "Per seating position, for configurations outside the fixed catalog",
+      inputValue(section["80410"].deepPremium, value => {
+        section["80410"].deepPremium = value;
+      }, { min: 0 }),
+      "$/seat",
     ),
   );
   const scope = panel(
@@ -832,7 +840,7 @@ function reviewPage() {
 function history() {
   const p = panel(
     "Approved versions",
-    "Restore earlier pricing as an editable draft, then review and approve it when ready. Restoring a version before the Sofa System correction retains the corrected upholstery quantities and dimensions.",
+    "Restore earlier pricing as an editable draft, then review and approve it when ready. Restoring a version before the Sofa System correction retains the corrected upholstery quantities and dimensions. The current fixed Deep pricing rule remains in effect.",
   );
   for (const version of state.history) {
     const row = el("div", null, "history-entry");
@@ -903,10 +911,12 @@ const explanations = {
     "The two digits define the preferred last whole-dollar digits for adjusted prices. For example, 5 and 9 can turn an eligible $1,571 calculated price into $1,575, subject to the rounding cap. The base catalog prices already recorded in the matrix are retained.",
   "Premium wood legs":
     "Multiplies the recorded leg count by the standard premium when a premium wood selection applies. An explicit product surcharge can override the standard rate. Block-specific component options use separate existing rules.",
+  "Custom Deep premium":
+    "A custom Sofa System layout uses this rate for each seating position. A tight corner counts as one position, a fused arc corner as two, and a chaise as one. The premium is added after the Standard price is calculated, independently of upholstery.",
   "Sectional adjustment":
     "After applicable sectional component and upholstery or finish adjustments, the sectional engine multiplies the amount by one plus this percentage, then applies its rounding rule. The main standard product catalog is unaffected by this sectional adjustment.",
   "Sofa module pricing":
-    "Enables the recorded deep-body premium for eligible Sofa System modules. It changes the way sectional module totals are assembled. Review the results across existing configurations when toggling it.",
+    "Enables the custom Deep-seat charge. Matching catalog products always use their own recorded fixed premium.",
 };
 let fullMode = "workbook",
   workbookSheet = 0,

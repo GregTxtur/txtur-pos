@@ -3,8 +3,9 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {baseline,clone,validate} from './model.mjs';
-import {migrateSofaSystemLedger,restorePricingDraft} from './sofa-system-migration.mjs';
+import {migrateSofaSystemLedger,migrateFlatDeepPricingLedger,restorePricingDraft} from './sofa-system-migration.mjs';
 import {assemble} from '../site/configurator/sectional-engine.mjs';
+import {sectionalQuote} from '../site/configurator/sectional-order.mjs';
 import {assembleLinear,linearCatalogMatch} from '../site/configurator/linear-sofa.mjs';
 import {materialPrice} from '../site/configurator/sectional-materials.mjs';
 import {sectionalRequirement} from '../site/configurator/material-inventory.mjs';
@@ -30,6 +31,10 @@ assert.deepEqual(migrated.releases[0],oldRelease);
 assert.deepEqual(migrated.releases[1].data,baseline);
 assert.deepEqual(restorePricingDraft(migrated,oldRelease),baseline);
 assert.equal(migrateSofaSystemLedger(migrated),migrated);
+const flat=migrateFlatDeepPricingLedger(migrated);
+assert.deepEqual(flat.releases.slice(0,2),migrated.releases);
+assert.equal(flat.releases[2].digest,flat.releases[1].digest);
+assert.equal(migrateFlatDeepPricingLedger(flat),flat);
 const conflict=clone(oldState);
 conflict.draft.sectional['SS-ARMLESS-29'].leatherArea=200;
 assert.throws(()=>migrateSofaSystemLedger(conflict),/edited field/);
@@ -48,7 +53,10 @@ for(const family of ['Sway','Sleek','Roll','Shelter']){
   for(const result of [normal,deep])for(const cover of covers){
    assert(sectionalRequirement(sectional,result,false,cover)>0);
    const options={cover,insert:'foam',wood:'German Beech'};
-   assert.equal(materialPrice(sectional,result,'sofa',options),materialPrice(original.sectional,result,'sofa',options));
+   const standard=materialPrice(sectional,normal,'sofa',options);
+   assert.equal(standard,materialPrice(original.sectional,normal,'sofa',options));
+   const positions=deep.modules.reduce((sum,module)=>sum+(module.type==='corner'?(corner==='arc'?2:1):module.type==='chaise'?1:module.seats),0);
+   assert.equal(materialPrice(sectional,deep,'sofa',options,normal),standard+30*positions);
   }
  }
  for(const bay of [25,29])for(const depth of [36,40])for(const chaise of ['','L','R'])for(const extension of chaise?[24,28]:[28]){
@@ -64,3 +72,28 @@ for(const family of ['Sway','Sleek','Roll','Shelter']){
 }
 assert.equal(matrix.products['sway-8-chaise-sectional'].variants.find(v=>v.sku==='80731').deepFabricYards,22);
 console.log('Sofa System material, geometry, catalog matching and migration checks passed.');
+
+
+const tiers=[['fabric',{}],['burch',{burchSwatch:true}],['leather',{material:'leather'}],['carroll',{material:'leather',carrollSwatch:true}]];
+for(const product of Object.values(matrix.products).filter(p=>/\b(?:Sway|Shelter|Sleek|Roll)\b/.test(p.title)&&!p.skuHold&&!/Sleeper|Ottoman/.test(p.title))) {
+ for(const variant of product.variants) {
+  const selections={...(variant.layout&&{layout:variant.layout}),...(variant.orientation&&{orientation:variant.orientation})};
+  for(const [,tier] of tiers) {
+   const standard=quote(product,matrix,{...selections,...tier,depth:'standard'});
+   const deep=quote(product,matrix,{...selections,...tier,depth:'deep'});
+   const expected=product.chaiseDeepPrice??variant.deepPrice;
+   if(Number.isFinite(expected)&&Number.isFinite(standard.amount)) {
+    assert.equal(deep.amount-standard.amount,expected,product.title);
+   }
+  }
+ }
+}
+for(const count of [2,3,4])for(const [cover] of tiers){
+ const layout={shape:'L',corner:'tight',mirrored:false,mixWidths:false,runs:[{bay:25,seats:count===4?[2,2]:[count],chaise:0},{bay:25,seats:count===4?[2,2]:[count],chaise:0}]};
+ const build={system:'sofa',family:'Sway',layout:{...layout,depth:36},cover,insert:'foam',wood:'German Beech',finish:'Clear Coat',leg:'5¼″ Round Taper'};
+ const normal=sectionalQuote(sectional,build,matrix,quote);
+ const deep=sectionalQuote(sectional,{...build,layout:{...layout,depth:40}},matrix,quote);
+ assert.equal(deep.amount-normal.amount,[150,210,270][count-2]);
+ assert.equal(deep.catalogPriced,count<4);
+}
+console.log('Fixed premiums and custom per-position pricing are independent of upholstery.');

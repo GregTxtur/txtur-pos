@@ -126,3 +126,33 @@ export function linearCatalogMatch(matrix, quote, build, result) {
 export function linearCatalogPrice(matrix, quote, build, result) {
   return linearCatalogMatch(matrix,quote,build,result)?.amount??null;
 }
+
+
+export function sectionalCatalogMatch(matrix, quote, build, result) {
+  const {layout,family,system,cover,wood,finish,leg,insert,swatchFile}=build;
+  if (layout.shape==='straight') return linearCatalogMatch(matrix,quote,build,result);
+  if (!matrix || !quote || system!=='sofa' || layout.shape!=='L' || layout.corner!=='tight' ||
+      !layout.runs.every(run=>run.bay===25&&!run.chaise&&run.seats.length===1&&[2,3].includes(run.seats[0])))return null;
+  const [back,returnRun]=layout.runs.map(run=>run.seats[0]);
+  const style=family.toLowerCase();
+  const key=back===returnRun ? (back===2 ? (style==='shelter'?'shelter-sectional-standard':style+'-sectional')
+    : style+'-large-sectional') : style+'-long-sectional';
+  const product=matrix.products[key];
+  if (!product) return null;
+  const deep=layout.depth===40;
+  const candidate=product.variants.find(variant=>{
+    const dimensions=deep?variant.deepDimensions:variant.dimensions;
+    return dimensions?.width===result.width&&dimensions.depth===result.totalDepth&&
+      (!variant.layout || variant.layout.includes(back+returnRun+1+' seat'));
+  }) || product.variants.find(variant=>{
+    const dimensions=deep?variant.deepDimensions:variant.dimensions;
+    return dimensions?.width===result.width&&dimensions.depth===result.totalDepth;
+  });
+  if(!candidate)return null;
+  const selections={layout:candidate.layout,orientation:candidate.orientation,depth:deep?'deep':'standard',
+    insert,legWood:wood,legFinish:finish,legShape:leg,material:['leather','carroll'].includes(cover)?'leather':'crypton'};
+  if(cover==='burch')selections.burchSwatch=swatchFile||true;
+  if(cover==='carroll')selections.carrollSwatch=swatchFile||true;
+  const priced=quote(product,matrix,Object.fromEntries(Object.entries(selections).filter(([,value])=>value!=null)));
+  return Number.isFinite(priced.amount)?{product,variant:priced.variant,deep:priced.deep,amount:priced.amount}:null;
+}

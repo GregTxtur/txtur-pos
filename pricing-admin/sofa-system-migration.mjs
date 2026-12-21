@@ -48,3 +48,20 @@ export function restorePricingDraft(state,release) {
     ? applySofaSystemCorrections(release.data,{historical:true})
     : validate(clone(release.data));
 }
+
+
+export function migrateFlatDeepPricingLedger(state,{fresh=false}={}) {
+  if(state.migrations?.flatDeepPricing)return state;
+  const previous=state.releases.at(-1);
+  if(!previous||digest(previous.data)!==previous.digest)throw Error('Matrix approval history failed integrity verification.');
+  // The approved pricing rule changes the engine, not the recorded factory
+  // quantities or fixed premiums. Retain the existing data and draft exactly.
+  const releases=fresh?state.releases:[...state.releases,{
+    version:previous.version+1,created:new Date().toISOString(),
+    note:'Fixed Deep-seat upgrades by catalog configuration and custom seating position',
+    approvedBy:'TXTUR authorized coordinated release',
+    digest:previous.digest,data:clone(previous.data),
+  }];
+  return {...state,edit:state.edit+Number(!fresh),releases,
+    migrations:{...state.migrations,flatDeepPricing:releases.at(-1).version}};
+}
