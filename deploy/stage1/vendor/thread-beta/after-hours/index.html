@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TXTUR Thread</title><script src="hosted.private.js"></script><script src="thread-theme.js?v=wordmark"></script><link rel="stylesheet" href="after-hours.css?v=drafting-review-3"><script defer src="outlook-snapshot.private.js?v=manual-sales-lead"></script><script defer src="outlook-threads.private.js"></script><script defer src="sales-bridge.private.js"></script><script defer src="draft-polish.js?v=polish-bootstrap"></script><script defer src="email-quote.js?v=quote-review-link"></script><script defer src="comms.js?v=drafting-review-3"></script><script defer src="shopify-snapshot.private.js"></script><script defer src="outlook-contact-history.private.js"></script><script defer src="sales-link.js?v=quote-review-link"></script><script defer src="outlook-mail.js?v=homeowner"></script><script defer src="sales-growth-orders.private.js"></script><script defer src="sales-growth-staff.private.js"></script><script defer src="sales-growth.js?v=reconnect-controls"></script><script defer src="customer-reminders.js?v=day"></script><script defer src="campaign-admins.private.js"></script><script defer src="postcard-campaigns.js?v=lob-test-layout5"></script><script defer src="delivery-sandbox.js"></script><script defer src="drafting-work.js?v=4"></script><script defer src="workspace.js?v=drafting-review-3"></script><script defer src="outreach-drafts.js?v=edit-send"></script></head>
+<body>
+<header class="masthead">
+  <h1 aria-label="Thread">
+    <svg class="thread-wordmark" viewBox="0 0 860 160" aria-hidden="true">
+      <path d="M0 0h126v25H77v135H49V25H0z M137 0h24v160h-24z M245 0h24v160h-24z
+        M296 0h58c37 0 57 18 57 46 0 22-13 37-36 43l42 71h-34l-38-67h-21v67h-28zm28 24v45h26c21 0 33-8 33-23 0-14-12-22-32-22z
+        M431 0h106v25h-78v41h74v24h-74v45h82v25H431z
+        M611 0h25l69 160h-32l-15-37h-69l-15 37h-32zm-13 99h50l-25-63z
+        M714 0h56c54 0 88 31 88 80s-34 80-88 80h-56zm28 25v110h27c38 0 59-20 59-55s-21-55-59-55z" fill="currentColor" fill-rule="evenodd"/>
+      <path d="M149 45c40 0 66 24 108 24M149 93c40 0 66-24 108-24M149 93c40 0 66 24 108 24" fill="none" stroke="var(--sage)" stroke-width="7"/>
+      <g fill="var(--surface)" stroke="var(--sage)" stroke-width="5">
+        <circle cx="149" cy="45" r="8"/><circle cx="149" cy="93" r="8"/><circle cx="257" cy="69" r="8"/><circle cx="257" cy="117" r="8"/>
+      </g>
+    </svg>
+  </h1>
+  <div>
+    <a href="../index.html">Current beta</a><span id="dataset-label" class="sample"></span>
+    <button id="thread-theme" class="theme-switch" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.8 8.8 0 0 1 8.5 4 8.8 8.8 0 1 0 20 15.5Z"/></svg>
+    </button>
+  </div>
+</header>
+<p id="mail-send-notice" role="status"></p>
+<nav id="workspace-nav" class="workspace-nav" aria-label="Thread workspace"></nav>
+<main>
+<div class="workspace-actions" id="microsoft-controls">
+  <button id="connect-microsoft" type="button">Connect Microsoft</button>
+  <button id="refresh-microsoft" type="button" hidden>Refresh Outlook and Teams</button>
+  <button id="open-teams-channels" type="button" hidden>Teams channels</button>
+  <span id="microsoft-status" role="status"></span>
+  <small id="microsoft-last-check"></small>
+  <details><summary>Hidden senders</summary><div id="hidden-sender-list"></div></details>
+</div>
+<section class="side-panel updates"><h2>Updates</h2><p id="notice" role="status" hidden></p><div id="highlights" role="region" aria-label="Update headlines" tabindex="0"></div></section>
+<section class="inbox-pane" aria-labelledby="inbox-title">
+  <div class="pane-header"><div><h2 class="service-title" id="inbox-title"><img src="icons/outlook.svg" alt="">Outlook</h2><p id="inbox-count"></p></div><div id="filters" class="inbox-filters" aria-label="Inbox filters"></div></div>
+  <div id="inbox"></div>
+  <details class="trash"><summary>Cleared conversations</summary><div id="archive"></div></details><details class="trash"><summary>Trash</summary><div id="trash"></div></details>
+</section>
+<section id="conversation" class="reader" aria-labelledby="conversation-title" hidden>
+  <button id="close-thread" type="button" class="close">← Back to Comms</button>
+  <div id="detail"></div>
+</section>
+<section class="side-panel teams-pane" aria-labelledby="teams-title">
+  <div class="pane-header"><h2 class="service-title" id="teams-title"><img src="icons/teams.svg" alt="">Teams</h2><button id="teams-waiting" type="button" aria-pressed="false">Waiting longest</button></div>
+  <div id="teams-list" role="region" aria-label="Teams conversations" tabindex="0"></div>
+</section>
+<aside aria-label="Work">
+  <section class="side-panel" id="outreach-card">
+    <h2>Agent Outreach</h2>
+    <p id="outreach-drafts-count">Outlook drafts</p>
+    <button type="button" id="open-outreach-drafts">Review drafts</button>
+  </section>
+  <section class="side-panel" id="category-index" hidden><h2>Category Index</h2><div id="category-links"></div></section>
+  <section class="side-panel"><h2>Tasks</h2><div id="customer-reminders-due" hidden></div><div id="tasks"></div><div id="customer-reminder-tasks" hidden></div><details><summary>Completed</summary><div id="completed"></div></details></section>
+  <section class="side-panel"><h2>Active clients</h2><div id="active-client-list"></div></section>
+</aside>
+</main>
+<dialog id="category-dialog" aria-labelledby="category-title"><div class="category-dialog-header"><div><h2 id="category-title"></h2><p id="category-metrics"></p></div><form method="dialog"><button>Close</button></form></div><div id="category-rows"></div></dialog>
+<dialog id="link-dialog" aria-labelledby="link-title">
+  <div class="category-dialog-header"><div><h2 id="link-title">Link related conversation</h2><p>Search loaded conversations, including cleared items and Trash.</p></div><form method="dialog"><button>Close</button></form></div>
+  <div class="link-content"><label>Search by subject, sender, or message text <input id="link-query" type="search"></label><div id="link-results"></div><section id="link-preview" hidden></section></div>
+</dialog>
+<section id="workspace" class="outreach-workspace" hidden aria-labelledby="workspace-title"></section>
+<dialog id="task-dialog" aria-labelledby="task-dialog-title">
+  <h2 id="task-dialog-title">Add task</h2>
+  <form id="task-form" method="dialog">
+    <label for="linked-task-title">Task title</label>
+    <input id="linked-task-title" type="text" autofocus>
+    <div class="workspace-actions">
+      <button type="button" id="cancel-linked-task">Cancel</button>
+      <button type="submit" class="primary-action" id="save-linked-task">Add task</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="outreach-drafts-dialog" aria-labelledby="outreach-drafts-title">
+  <h2 id="outreach-drafts-title">Agent Outreach drafts</h2>
+  <div class="workspace-actions"><button type="button" id="refresh-outreach-drafts">Refresh drafts</button><form method="dialog"><button>Close</button></form></div>
+  <p role="status" id="outreach-drafts-status"></p>
+  <div id="outreach-drafts-list"></div>
+</dialog>
+</body>
+</html>

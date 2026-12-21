@@ -1,0 +1,10 @@
+{
+  "name": "txtur-thread-local-services",
+  "private": true,
+  "scripts": {
+    "polish": "node draft_polish_server.mjs"
+  },
+  "dependencies": {
+    "harper.js": "3.2.0"
+  }
+}

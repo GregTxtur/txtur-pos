@@ -1,0 +1,155 @@
+#!/bin/bash
+# Runs Thread at https://thread.txturtools.com on TxturTools2, beside the register.
+#   sudo bash thread.sh go       # install or update Thread, its proofreader and the nightly import
+#   sudo bash thread.sh web      # nginx and certificate (needs the thread DNS record first)
+#   sudo bash thread.sh import   # refresh customers, drafts and orders now
+#   sudo bash thread.sh check    # read-only
+# Nothing here deletes files. To go back, point /opt/txtur-thread/current at an earlier release and restart txtur-thread.
+set -euo pipefail
+APP=/opt/txtur-thread
+DATA=/var/lib/txtur-pos
+IMPORTS=/var/lib/txtur-thread-imports
+RUN_AS=txtur-pos
+BRANCH=claude/project-thread-xlxacw
+REPO=https://github.com/GregTxtur/txtur-pos.git
+CONF=/etc/nginx/sites-available/txtur-thread
+CODE=$APP/current/deploy/stage1/vendor/thread-beta
+[ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
+
+unit() { # name description command environment writable-folders
+  cat > "/etc/systemd/system/$1.service" <<UNIT
+[Unit]
+Description=$2
+After=network.target txtur-registry.service
+
+[Service]
+User=$RUN_AS
+Group=$RUN_AS
+WorkingDirectory=$DATA
+Environment=PYTHONDONTWRITEBYTECODE=1
+$4
+ExecStart=$3
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+$5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+}
+
+status() { curl -s -m 20 -o /dev/null -w '%{http_code}' "$1" || true; }
+
+case "${1:-}" in
+  go)
+    sha=$(sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git ls-remote "$REPO" "refs/heads/$BRANCH" | cut -c1-7)
+    [ -n "$sha" ] || { echo "GitHub did not answer."; exit 1; }
+    install -d -o ubuntu -g ubuntu "$APP" "$APP/releases"
+    new=$APP/releases/r-$sha
+    if [ ! -d "$new" ]; then
+      sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --single-branch --filter=blob:none --sparse --branch "$BRANCH" "$REPO" "$new"
+      sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git -C "$new" sparse-checkout set deploy
+      ( cd "$new/deploy/stage1/vendor/thread-beta" && sudo -u ubuntu -H npm ci --silent --omit=dev )
+    fi
+    install -d -m 700 -o "$RUN_AS" -g "$RUN_AS" "$DATA/thread"
+    # The import runs as the CRM's user, which already holds the Shopify connection. Thread can only read the result.
+    install -d -m 2750 -o crm -g "$RUN_AS" "$IMPORTS"
+    [ -e "$DATA/thread/imports" ] || ln -s "$IMPORTS" "$DATA/thread/imports"
+
+    unit txtur-thread "TXTUR Thread staff workspace" "/usr/bin/python3 $CODE/hosted_server.py" "Environment=TXTUR_THREAD_PORT=8018
+Environment=TXTUR_THREAD_ORIGIN=https://thread.txturtools.com
+Environment=TXTUR_OUTLOOK_REDIRECT=https://thread.txturtools.com/auth/callback
+Environment=TXTUR_THREAD_STAFF=$DATA/pos-quotes/staff.json
+Environment=TXTUR_THREAD_DATA=$DATA/thread
+Environment=TXTUR_THREAD_SPEC_URL=https://pos.txturtools.com/configurator/staff-study.html
+Environment=TXTUR_THREAD_AREA_URL=https://area.txturtools.com/
+Environment=TXTUR_SALES_PRIVATE_DIR=$DATA/registry
+Environment=TXTUR_SALES_CONFIG=$DATA/thread/unused-local-config.js
+Environment=TXTUR_POLISH_PORT=8019" "ReadWritePaths=$DATA/thread $DATA/registry"
+    unit txtur-thread-polish "TXTUR Thread proofreader" "/usr/bin/node $CODE/draft_polish_server.mjs" \
+      "Environment=TXTUR_POLISH_PORT=8019
+Environment=TXTUR_POLISH_TOKEN_FILE=$DATA/registry/token" ""
+
+    cat > /etc/systemd/system/txtur-thread-import.service <<UNIT
+[Unit]
+Description=Refresh Thread's customers, drafts and orders (reads Shopify and the synced Airtable orders)
+
+[Service]
+Type=oneshot
+User=crm
+Group=$RUN_AS
+WorkingDirectory=/opt/txtur-crm
+Environment=PYTHONPATH=/opt/txtur-crm
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/txtur-crm/.venv/bin/python $CODE/hosted_import.py $IMPORTS
+UMask=0027
+UNIT
+    cat > /etc/systemd/system/txtur-thread-import.timer <<UNIT
+[Unit]
+Description=Refresh Thread's customer history every night
+
+[Timer]
+OnCalendar=*-*-* 05:30 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+    # Lets Spec read the emails staff turn into quotes in Thread.
+    cat > /etc/systemd/system/txtur-pos.service.d/email-quote.conf <<DROP
+[Service]
+Environment=TXTUR_EMAIL_QUOTE_URL=http://127.0.0.1:8014
+Environment=TXTUR_EMAIL_QUOTE_TOKEN_FILE=$DATA/registry/token
+DROP
+    ln -sfn "$new" "$APP/next"
+    mv -T "$APP/next" "$APP/current"
+    systemctl daemon-reload
+    systemctl enable -q txtur-thread txtur-thread-polish txtur-thread-import.timer
+    systemctl start txtur-thread-import.timer
+    systemctl restart txtur-thread txtur-thread-polish txtur-pos
+    sleep 4
+    bash "$0" check
+    ;;
+  web)
+    [ -d /etc/letsencrypt/live/txtur-thread ] || certbot certonly --nginx --cert-name txtur-thread --non-interactive -d thread.txturtools.com
+    cat > "$CONF" <<NGINX
+server { listen 80; listen [::]:80; server_name thread.txturtools.com; return 301 https://\$host\$request_uri; }
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name thread.txturtools.com;
+    ssl_certificate /etc/letsencrypt/live/txtur-thread/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/txtur-thread/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    include /etc/nginx/snippets/oauth2-endpoints.conf;
+    location / {
+        include /etc/nginx/snippets/oauth2-require.conf;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 120s;
+        client_max_body_size 10m;
+        proxy_pass http://127.0.0.1:8018;
+    }
+}
+NGINX
+    ln -sfn "$CONF" /etc/nginx/sites-enabled/txtur-thread
+    if nginx -t; then systemctl reload nginx; echo "thread.txturtools.com is on"
+    else mv /etc/nginx/sites-enabled/txtur-thread "$APP/nginx-refused.conf"; echo "nginx refused the config; nothing changed"; exit 1; fi
+    ;;
+  import)
+    systemctl start txtur-thread-import || true
+    journalctl -u txtur-thread-import -n 6 --no-pager -o cat
+    ;;
+  check)
+    echo "release: $(readlink -f "$APP/current")"
+    for s in txtur-thread txtur-thread-polish txtur-registry txtur-pos txtur-thread-import.timer; do echo "$s: $(systemctl is-active "$s" || true)"; done
+    echo "thread: $(status http://127.0.0.1:8018/health)   unsigned visitor: $(status http://127.0.0.1:8018/)   register: $(status http://127.0.0.1:8008/configurator/staff-study.html)"
+    ls -l "$IMPORTS"
+    ;;
+  *) sed -n 2,7p "$0"; exit 1 ;;
+esac
