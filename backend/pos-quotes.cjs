@@ -232,6 +232,50 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     return signIn(person);
   }
   if (!user) throw Error('Sign in to save or retrieve a TXTUR quote.');
+  // Comparison documents are independent of carts, invoices and payment actions.
+  if (request.posLookup?.startsWith('quoteCompare')) {
+    const {comparison,comparisonMaterials,comparisonItems} = require('./compare.cjs');
+    if (request.posLookup === 'quoteCompareMaterials') return {materials:comparisonMaterials(configPath)};
+    if (request.posLookup === 'quoteComparePreview') return {document:comparison(configPath,request.items)};
+    const id=String(request.id||'');
+    if (!/^CP-[a-f0-9-]{36}$/.test(id)) throw Error('Invalid comparison reference.');
+    const file=id+'.compare.json';
+    if (!projectBridge) throw Error('Connect the shared sales service before saving a comparison.');
+    if (request.posLookup === 'quoteCompareOpen') {
+      if (!fs.existsSync(join(root,file))) throw Error('Comparison could not be found.');
+      const record=read(file);
+      const current=await projectBridge(profile(user),{action:'get',id:record.salesOpportunityId});
+      if (!current.artifacts.some(item=>item.app==='Spec Compare'&&item.record===id)) throw Error('Comparison has not finished saving. Ask the originating associate to retry.');
+      return {comparison:record,opportunity:current.opportunity};
+    }
+    if (request.posLookup !== 'quoteCompareSave') throw Error('Unknown comparison action.');
+    const current=await projectBridge(profile(user),{action:'get',id:String(request.salesOpportunityId||'')});
+    const opportunity=current.opportunity;
+    if (opportunity.archivedStatus) throw Error('Reopen the sales record before saving a comparison.');
+    const items=comparisonItems(request.items);
+    let record;
+    if (fs.existsSync(join(root,file))) record=read(file);
+    else {
+      record={id,salesOpportunityId:opportunity.id,salesId:opportunity.salesId,title:opportunity.title,
+        createdAt:new Date().toISOString(),staff:profile(user),items,document:comparison(configPath,items)};
+      // Publish a complete file exclusively, so simultaneous retries resolve to the same snapshot.
+      const temp=join(root,randomUUID()+'.tmp');
+      fs.writeFileSync(temp,JSON.stringify(record),{mode:0o600});
+      try { fs.linkSync(temp,join(root,file)); }
+      catch(error){if(error.code!=='EEXIST')throw error;record=read(file);}
+      finally {fs.unlinkSync(temp);}
+    }
+    if(record.salesOpportunityId!==opportunity.id||!isDeepStrictEqual(record.items,items))
+      throw Error('This comparison was already saved with different content. Start a new comparison revision.');
+    // Registry promotion and artifact linking happen in one transaction. A failed link can be retried.
+    const count=new Set(record.items.flatMap(item=>item.materials)).size;
+    const materialLabel=count?`${count} material${count===1?'':'s'}`:'No materials';
+    const linked=await projectBridge(profile(user),{action:'linkCompare',id:opportunity.id,record:id,
+      title:'Compare · '+record.document.pages.map(page=>page.title).join(', ').slice(0,145)+' · '+materialLabel,revision:'1',
+      description:record.document.pages.length+' product comparison saved'});
+    return {comparison:record,opportunity:linked.opportunity};
+  }
+
   if (request.posLookup === 'quoteWorkCurrent' || request.posLookup === 'quoteWorkSet') {
     const file = 'ACTIVE-'+user.id+'.json';
     function currentWork() {

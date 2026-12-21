@@ -43,6 +43,7 @@
         if(item.leads?.length)results.append(el('h3','Develop an existing lead'));
         for(const lead of item.leads||[]) {
           results.append(button(label(lead),async event=>{
+            if(context.deferPromotion){chosen=lead;dialog.close();return;}
             const title=window.prompt('Project title',lead.title);
             if(title===null)return;
             if(!title.trim()){status.textContent='Enter a project title.';return;}
@@ -61,7 +62,7 @@
           for(const record of item.archived)archive.append(el('p',label(record)+' · '+record.archivedStatus));
           results.append(archive);
         }
-        createGroup.hidden=false;
+        createGroup.hidden=Boolean(context.existingOnly);
       }
       function newCustomer() {
         selection=undefined;name.readOnly=email.readOnly=phone.readOnly=false;
@@ -96,7 +97,9 @@
       });
       createGroup.append(nameWrap,emailWrap,phoneWrap,titleWrap,create);
       createGroup.hidden=true;
-      dialog.append(el('h2','Find a customer and project'),search,results,button('New customer and project',newCustomer),createGroup,status,button('Cancel',()=>dialog.close()));
+      dialog.append(el('h2','Find a customer and project'),search,results);
+      if(!context.existingOnly)dialog.append(button('New customer and project',newCustomer),createGroup);
+      dialog.append(status,button('Cancel',()=>dialog.close()));
       dialog.addEventListener('close',()=>{dialog.remove();if(chosen)resolve(chosen);else reject(Error('Project selection canceled.'));},{once:true});
       document.body.append(dialog);dialog.showModal();search.focus();if(search.value)lookup();
     });

@@ -15,6 +15,9 @@
 <script src="/configurator/product-layout.js?v=table-thumbnails" defer></script>
 <script src="/configurator/swatch-picker.js?v=plant-inventory" defer></script>
 <script src="/configurator/email-quote.js?v=quote-review-guards" defer></script>
+<link rel="stylesheet" href="/configurator/compare.css">
+<script src="/configurator/compare-document.js" defer></script>
+<script src="/configurator/compare.js" defer></script>
 <script src="/configurator/staff.js?v=staff-upholstery" defer></script>
 <script type="module" src="/configurator/showroom-qr/scan-tag.mjs"></script>
 <link rel="stylesheet" href="/configurator/staff-facelift.css?v=register-layout">
@@ -26,7 +29,7 @@
     <div class="staff-register-context">
       <p class="staff-preview-note">Test register · Sample invoice only</p>
     </div>
-    <button type="button" class="staff-review-primary" data-staff-review>Review sale</button>
+    <div class="staff-register-actions"><button type="button" class="staff-review-primary" data-staff-review>Review sale</button><button type="button" data-compare-open>Compare <span data-compare-count></span></button></div>
   </div>
   <nav class="staff-tools" aria-label="Sale tools">
     <div data-customer-tile></div>

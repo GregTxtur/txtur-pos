@@ -66,7 +66,7 @@ if (typeof document !== 'undefined') (() => {
   const study = document.body.hasAttribute('data-staff-study');
   const oldLanPreview = study && location.port === '60446';
   const lanDemo = oldLanPreview || (study && location.port === '60448');
-  const connectedStudy = lanDemo || (study && ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456'].includes(location.port));
+  const connectedStudy = lanDemo || (study && ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456', '60526'].includes(location.port));
   if (lanDemo) {
     const banner = document.querySelector('.staff-preview-note');
     if (banner) {
@@ -917,9 +917,10 @@ if (typeof document !== 'undefined') (() => {
       count.textContent = units;
       count.hidden = !lines.length;
     }
-    if (reviewSale) reviewSale.textContent = lines.length
-      ? `Review sale · ${money.format(pricing.merchandise/100)}`
-      : 'Review sale';
+    if (reviewSale) {
+      const label=document.querySelector('[data-compare-open]')?'Cart':'Review sale';
+      reviewSale.textContent=lines.length?`${label} · ${money.format(pricing.merchandise/100)}`:label;
+    }
     if (printTags) printTags.disabled = !localStaff || !lines.length;
     list.replaceChildren();
     for (const [index, line] of lines.entries()) {
@@ -1300,6 +1301,7 @@ if (typeof document !== 'undefined') (() => {
     let linkedProject=null;
     if(salesBridge)salesBridge.proxy=request=>post({posLookup:'quoteSalesBridge',session:localStaffSession,request});
     function attachProject(opportunity) {
+      window.TXTURCompare?.assertProject(opportunity);
       if(!opportunity.projectId)throw Error('Move this lead to Drafting in Thread before creating project work.');
       const sameCustomer=sharedCustomerId===opportunity.customerId||
         Boolean(customer?.email&&customer.email.toLowerCase()===opportunity.email);
@@ -1347,6 +1349,22 @@ if (typeof document !== 'undefined') (() => {
       }
       return opportunity;
     }
+    dialog.comparisonContext=()=>({id:salesId||pendingSalesId,customer,hasCart:Boolean(lines.length||localQuote),staff:localStaff,ready:cartReady});
+    dialog.chooseComparison=async()=>{
+      if(!cartReady||!salesBridge)throw Error('Sign in to Spec first.');
+      if(salesId||pendingSalesId)return (await salesBridge.request('get',{id:salesId||pendingSalesId})).opportunity;
+      const opportunity=await salesBridge.choose({email:customer?.email,customer:customer?.name,existingOnly:true,deferPromotion:true});
+      if(customer?.email&&customer.email.toLowerCase()!==opportunity.email)throw Error('Select the sales record belonging to the current customer.');
+      if(customer?.phone&&!customer.email&&customer.phone!==opportunity.phone)throw Error('Select the sales record belonging to the current customer.');
+      return opportunity;
+    };
+    dialog.attachComparison=opportunity=>{
+      if((salesId||pendingSalesId)&&(salesId||pendingSalesId)!==opportunity.id)throw Error('Save or clear the current sale before changing Sales ID.');
+      if(customer?.email&&customer.email.toLowerCase()!==opportunity.email)throw Error('Save or clear the current customer before opening another comparison.');
+      if(customer&&!customer.email&&customer.phone!==opportunity.phone)throw Error('Save or clear the current customer before opening another comparison.');
+      attachProject(opportunity);save();
+    };
+    dialog.comparisonRequest=(action,data)=>post({posLookup:'quoteCompare'+action,session:localStaffSession,...data});
     dialog.emailQuoteCustomer=emailQuoteCustomer;
     dialog.syncEmailQuoteCart=()=>pushWorkspace(workspace());
     const linkSales=document.createElement('button');
@@ -1605,6 +1623,7 @@ if (typeof document !== 'undefined') (() => {
       sessionStorage.removeItem(versionKey);
       localStaffSession = '';
       window.TXTURStaffAuthenticated = false;
+      window.TXTURCompare?.staffChanged();
       localStaff = null;
       sessionStorage.removeItem('txtur-quote-staff');
       sessionStorage.removeItem(paymentKey);
@@ -2128,6 +2147,10 @@ if (typeof document !== 'undefined') (() => {
     return recipients.filter(({email}) => email.toLowerCase() !== customerEmail?.trim().toLowerCase());
   }
   window.TXTURCart = {
+    comparisonContext:()=>dialog.comparisonContext?.(),
+    chooseComparison:()=>dialog.chooseComparison?.(),
+    attachComparison:opportunity=>dialog.attachComparison?.(opportunity),
+    comparisonRequest:(action,data)=>dialog.comparisonRequest?.(action,data),
     inventoryLines:()=>lines.map(({product,selections,sectional,quantity,inventoryRequirement})=>({product,selections,sectional,quantity,inventoryRequirement})),
     emailQuoteCustomer: id => {
       if (!dialog.emailQuoteCustomer) throw Error('Open the connected Spec beta to start an email quote.');

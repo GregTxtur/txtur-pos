@@ -729,6 +729,12 @@
   cartButton.textContent = 'Add to Cart';
   cartButton.disabled = true;
   note.after(cartButton);
+  if (staffMode && window.TXTURCompare?.supports(product)) {
+    const compareButton=document.createElement('button');
+    compareButton.type='button';compareButton.className='txtur-compare-add';compareButton.textContent='Add to Compare';
+    compareButton.addEventListener('click',()=>window.TXTURCompare.add(panel.dataset.config,panel.dataset.productPath));
+    cartButton.after(compareButton);
+  }
   const staffItemNote = window.TXTURCart?.staffNote(cartButton);
   const cartQuantity = window.TXTURCart?.quantity(cartButton);
   if (plannerLine && cartQuantity) cartQuantity.value = plannerLine.quantity;

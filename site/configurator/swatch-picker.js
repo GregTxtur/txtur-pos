@@ -22,10 +22,10 @@ window.TXTURViewSwatch = function (image, name, trigger) {
   dialog.showModal();
 };
 
-window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch = false, carroll = false, inventoryContext} = {}) {
+window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch = false, carroll = false, inventoryContext, multiple} = {}) {
     const dialogs = {};
     async function openLibrary(library) {
-      if (dialogs[library]) { dialogs[library].showModal(); dialogs[library].refreshInventory?.(); return; }
+      if (dialogs[library]) { dialogs[library].showModal(); dialogs[library].refreshChoices?.(); dialogs[library].refreshInventory?.(); return; }
       swatchButton.disabled = true;
       try {
         const isCarroll = library === 'carroll';
@@ -37,10 +37,10 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
         dialog.className = 'txtur-swatches';
         dialog.setAttribute('aria-label', isCarroll ? 'Carroll Leather' : isLeather ? 'Moore & Giles Leather' : isBurch ? 'Burch Fabrics' : 'Crypton Home Fabrics');
         dialog.innerHTML = '<header><h2>Crypton Home Fabrics</h2><button type="button">Close</button></header><div class="txtur-fabric-filters"><label>Search Pattern or Colorway <input type="search"></label><label>Color Family <select></select></label></div><p class="txtur-filter-status" aria-live="polite"></p><div class="txtur-families"></div>';
-        if (burch && !isLeather || carroll && isLeather) {
+        if (multiple || burch && !isLeather || carroll && isLeather) {
           const tabs = document.createElement('div');
           tabs.className = 'txtur-swatch-libraries';
-          const libraries = isLeather ? [['leather','Moore & Giles'],['carroll','Carroll']]
+          const libraries = multiple ? [['fabric','Crypton Home'],['burch','Burch'],['carroll','Carroll'],['leather','Moore & Giles']] : isLeather ? [['leather','Moore & Giles'],['carroll','Carroll']]
             : [['fabric','Crypton Home'],['burch','Burch']];
           for (const [target,label] of libraries) {
             const choice = document.createElement('button');
@@ -125,9 +125,17 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
           image.loading = 'lazy';
           const name = `${swatch.pattern} · ${swatch.color}`;
           button.append(image,name);
+          const updateChoice=()=>{
+            if(!multiple)return;
+            const selected=multiple.selected(library,swatch);
+            button.setAttribute('aria-pressed',String(selected));
+            button.classList.toggle('compare-considering',selected);
+          };
+          updateChoice();
           button.addEventListener('click', () => {
             onChoose(library, swatch, name, image);
-            dialog.close();
+            if(multiple){updateChoice();dialog.querySelector('header button').textContent=`Done · ${multiple.count()} considering`;}
+            else dialog.close();
           });
           const card = document.createElement('div');
           card.className = 'txtur-swatch-card';
@@ -234,6 +242,10 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
             populate();
             list.append(group);
           }
+        }
+        if(multiple){
+          dialog.querySelector('header button').textContent=`Done · ${multiple.count()} considering`;
+          dialog.refreshChoices=()=>{dialog.querySelector('header button').textContent=`Done · ${multiple.count()} considering`;render();};
         }
         dialog.querySelector('header button').addEventListener('click',() => dialog.close());
         search.addEventListener('input',render);
