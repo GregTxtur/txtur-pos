@@ -16,7 +16,7 @@
       identity.append(el('p','Made in Roanoke, Virginia.','comparison-maker'));intro.append(identity);
       if(page.photo){const image=el('img',undefined,'comparison-product-image');image.src=page.photo;image.alt=page.title;intro.append(image);}
       sheet.append(intro);
-      const base=el('p',undefined,'comparison-base');base.append(el('strong','Reference configuration'),document.createTextNode('  '+page.base.join(' · ')));sheet.append(base);
+      const base=el('p',undefined,'comparison-base');base.append(el('strong','Reference image configuration'),document.createTextNode('  '+page.base.join(' · ')));sheet.append(base);
       sheet.append(el('h2','Upholstery pricing'));
       const tiers=el('div',undefined,'comparison-tiers');
       for(const tier of page.tiers){
@@ -26,32 +26,68 @@
         materials.append(el('span','Considering','comparison-materials-label'));
         if(tier.materials.length){
           for(const choice of tier.materials){
-            const row=el('div',undefined,'comparison-swatch-row');const sample=el('img');sample.src=choice.image;sample.alt='';
-            row.append(sample,el('span',choice.pattern+' · '+choice.color),el('span','✓','comparison-check'));materials.append(row);
+            const row=el('div',undefined,'comparison-swatch-row');
+            row.append(el('span','✓','comparison-check'),el('span',choice.pattern+' · '+choice.color));materials.append(row);
           }
         }else materials.append(el('span','—','comparison-none'));
         cell.append(materials);tiers.append(cell);
       }
       sheet.append(tiers);
       if(page.options.length){
-        sheet.append(el('h2','Options that change pricing'));
-        const table=el('table',undefined,'comparison-options');
-        const head=el('thead'),headerRow=el('tr');headerRow.append(el('th','Configuration'));
-        for(const tier of page.tiers)headerRow.append(el('th',tier.name));head.append(headerRow);table.append(head);
-        const body=el('tbody');
+        const upgrades=el('div',undefined,'comparison-upgrades');
         for(const group of page.options){
+          if(group.label==='Deep + premium legs')continue;
           const merged=new Map();
           for(const entry of group.entries){
-            if(entry.amounts.every((amount,i)=>amount===page.tiers[i].amount))continue;
-            const key=JSON.stringify(entry.amounts);
-            if(!merged.has(key))merged.set(key,{names:[],amounts:entry.amounts});
+            const deltas=entry.amounts.map((amount,i)=>Number.isFinite(amount)&&Number.isFinite(page.tiers[i].amount)
+              ? Math.round((amount-page.tiers[i].amount)*100)/100:null);
+            if(deltas.every(delta=>delta===0))continue;
+            const key=JSON.stringify(deltas);
+            if(!merged.has(key))merged.set(key,{names:[],deltas});
             merged.get(key).names.push(entry.name);
           }
           for(const entry of merged.values()){
-            const row=el('tr');row.append(el('th',entry.names.join(' / ')));entry.amounts.forEach(amount=>row.append(el('td',money(amount))));body.append(row);
+            const label=group.label==='Seat depth'&&entry.names.includes('Deep')?'Deep seat upgrade':
+              group.label==='Leg species'&&entry.names.every(name=>['White Oak','Walnut'].includes(name))
+                ? entry.names.join(' or ')+' legs':entry.names.join(' / ');
+            const section=el('section',undefined,'comparison-upgrade');
+            const heading=el('div',undefined,'comparison-upgrade-head');
+            const title=el('span',label,'comparison-upgrade-label');
+            const numeric=entry.deltas.filter(Number.isFinite);
+            if(!numeric.length)continue;
+            const near=numeric.length>0&&Math.max(...numeric)-Math.min(...numeric)<=2;
+            const approximate=near&&(group.label==='Leg species'||Math.max(...numeric)!==Math.min(...numeric));
+            if(approximate)title.append(el('sup','≈','comparison-approximation'));
+            heading.append(title);
+            const priceLabel=value=>value>=0?'+'+money(value):'−'+money(-value);
+            if(near){
+              const amount=approximate?Math.round(numeric.reduce((sum,value)=>sum+value,0)/numeric.length):numeric[0];
+              heading.append(el('span',priceLabel(amount),'comparison-upgrade-price'));
+            }
+            section.append(heading);
+            if(group.label==='Seat depth'&&page.deepDimensions){
+              const d=page.deepDimensions;
+              const overall=[[d.width,'W'],[d.depth,'D'],[d.height,'H']].filter(([value])=>value).map(([value,symbol])=>`${value}″ ${symbol}`).join(' × ');
+              section.append(el('p','Deep dimensions · '+overall,'comparison-upgrade-dimensions'));
+              if(d.seatDepth){
+                const runs=d.width===dims.width+4&&d.depth===dims.depth+4?' · +4″ on both runs':'';
+                section.append(el('p',`${d.seatDepth}″ seat depth${runs}`,'comparison-upgrade-note'));
+              }
+            }
+            if(!near){
+              for(let i=0;i<page.tiers.length;i++){
+                if(entry.deltas[i]===null)continue;
+                const row=el('div',undefined,'comparison-upgrade-tier');
+                row.append(el('span',page.tiers[i].name),el('span',priceLabel(entry.deltas[i])));
+                section.append(row);
+              }
+            }else if(numeric.length<page.tiers.length){
+              section.append(el('p','Available with priced materials only.','comparison-upgrade-note'));
+            }
+            upgrades.append(section);
           }
         }
-        table.append(body);sheet.append(table);
+        if(upgrades.childElementCount){sheet.append(el('h2','Optional upgrades'),upgrades);}
       }
       if(page.included.length){
         sheet.append(el('h2','Included choices'));
@@ -59,7 +95,7 @@
         for(const group of page.included){list.append(el('dt',group.label),el('dd',group.choices.join(' · ')));}sheet.append(list);
       }
       const footer=el('footer',undefined,'comparison-footer');
-      footer.append(el('p','For exploration and planning. Prices reflect the reference configuration and approved material tiers. Confirm final configuration, pricing, delivery and tax with your TXTUR associate.'),el('span',`${index+1} / ${documentData.pages.length}`));
+      footer.append(el('p','For exploration and planning. Prices reflect the reference image configuration and material tiers. Final upgrade prices may vary slightly due to rounding. Confirm your configuration, delivery and tax with your TXTUR associate.'),el('span',`${index+1} / ${documentData.pages.length}`));
       sheet.append(footer);container.append(sheet);
     });
   }

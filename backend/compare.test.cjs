@@ -7,8 +7,9 @@ const product='sway-7-sofa';
 test('Sway comparison reproduces approved prices and exact combined options',()=>{
   const page=comparison(config,[{product}]).pages[0];
   assert.deepEqual(page.tiers.map(tier=>tier.amount),[3589,4335,4515,5789]);
-  assert.deepEqual(page.options.find(group=>group.label==='Seat depth').entries[1].amounts,[3695,4439,4619,5895]);
-  assert.deepEqual(page.options.find(group=>group.label==='Deep + premium legs').entries[0].amounts,[3795,4539,4719,5995]);
+  assert.deepEqual(page.options.find(group=>group.label==='Seat depth').entries[1].amounts,[3694,4440,4620,5894]);
+  assert.deepEqual(page.options.find(group=>group.label==='Deep + premium legs').entries[0].amounts,[3794,4540,4720,5994]);
+  assert.deepEqual(page.deepDimensions,{height:33,width:83,depth:40,seatHeight:18,seatDepth:25});
   assert.deepEqual(page.included.find(group=>group.label==='Seat feel').choices,['High-Tech Foam','Spring Core']);
   assert(page.tiers.every(tier=>tier.materials.length===0));
 });
@@ -26,4 +27,15 @@ test('one comparison supports separate products with independent pricing and sho
   assert.equal(results.pages.length,2);
   assert.notEqual(results.pages[0].tiers[0].amount,results.pages[1].tiers[0].amount);
   assert.throws(()=>comparison(config,[{product},{product}]),/once/);
+});
+
+test('standard and large sectionals show one flat Deep premium and corrected dimensions',()=>{
+  for(const [product,premium,width,depth] of [['sway-sectional',150,94,94],['sway-large-sectional',210,119,119]]){
+    const page=comparison(config,[{product}]).pages[0];
+    const deep=page.options.find(group=>group.label==='Seat depth').entries[1].amounts;
+    assert.deepEqual(deep.map((amount,i)=>amount-page.tiers[i].amount),[premium,premium,premium,premium]);
+    assert.equal(page.deepDimensions.width,width);
+    assert.equal(page.deepDimensions.depth,depth);
+    assert.equal(page.deepDimensions.seatDepth,page.dimensions.seatDepth+4);
+  }
 });

@@ -53,7 +53,9 @@ function comparison(configPath, items) {
       const entries=choices.map(([value,name])=>({name,amounts:tiers.map(tier=>evaluate({...base,...tier.selection,[key]:value}))}));
       groups.push({label,entries,included:entries.every(entry=>entry.amounts.every((amount,i)=>amount===tiers[i].amount))});
     }
-    if(start.deepSku&&Number.isFinite(start.deepPrice)||product.chaiseDeep)group('Seat depth','depth',[['standard','Standard'],['deep','Deep']]);
+    const deepQuote=quote(product,pricing,{...base,depth:'deep'});
+    const deepAvailable=Number.isFinite(deepQuote.amount)&&deepQuote.variant?.deepDimensions?.depth>0;
+    if(deepAvailable)group('Seat depth','depth',[['standard','Standard'],['deep','Deep']]);
     if(product.legs)group('Leg species','legWood',[['German Beech','German Beech'],['White Oak','White Oak'],['Walnut','Walnut']]);
     if(product.inserts)group('Seat feel','insert',[['foam','High-Tech Foam'],['spring','Spring Core']]);
     for(const [key,label] of [['layout','Cushion layout'],['orientation','Orientation'],['wood','Frame species']]){
@@ -72,9 +74,10 @@ function comparison(configPath, items) {
     const photo=artwork[item.product]?.bySku?.[start.sku]?.primary;
     const route=artwork[item.product]?.routes?.[0] || (typeof item.route==='string'&&/^\/collections\/[a-z0-9-]+\/$/.test(item.route)?item.route:'');
     return {product:item.product,title:product.title,route,photo:photo||null,dimensions:start.dimensions,
+      ...(deepAvailable&&{deepDimensions:deepQuote.variant.deepDimensions}),
       base:[start.layout?.replace(' back / ',' over ').replace(' seat',''),start.orientation,product.legs?'German Beech legs':start.wood!=='N/A'?start.wood:null,
         product.legs||product.frameWood||product.frameFinish||product.woodDetailFinish?'Clear Coat':null,
-        start.deepSku?'Standard seat depth':null,product.inserts?'High-Tech Foam':null].filter(Boolean),
+        deepAvailable?'Standard seat depth':null,product.inserts?'High-Tech Foam':null].filter(Boolean),
       tiers:tiers.map(({key,name,amount})=>({key,name,amount,materials:shortlist.filter(swatch=>swatch.library===key)})),options,included};
   });
   return {pricingVersion:source.version,pages};
