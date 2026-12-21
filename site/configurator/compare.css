@@ -11,6 +11,7 @@
 .compare-context{color:#51675a;font-size:.88rem;padding:.7rem 0;border-bottom:1px solid #d6ded8}
 .compare-item{display:grid;grid-template-columns:1fr auto;gap:1rem;padding:1.1rem .1rem;border-bottom:1px solid #d6ded8;align-items:center}
 .compare-item h3{margin:0 0 .3rem;font-size:1.1rem}.compare-item p{margin:0;color:#68756d;font-size:.9rem}.compare-item-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.compare-material-list{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-top:.35rem}.compare-material-chip{display:inline-flex;align-items:center;gap:.25rem;max-width:100%;padding:.18rem .25rem .18rem .55rem;border:1px solid #d5dfd8;border-radius:1rem;background:#f1f5f2;color:#385347;font-size:.86rem;line-height:1.25}.compare-material-chip span{overflow-wrap:anywhere}.compare-dialog .compare-material-remove:not(.txtur-add-cart){display:grid;place-items:center;flex:0 0 1.65rem;width:1.65rem;height:1.65rem;padding:0;border:0;border-radius:50%;background:transparent;color:#536b60;font:1.1rem/1 Arial,sans-serif}.compare-dialog .compare-material-remove:not(.txtur-add-cart):hover,.compare-dialog .compare-material-remove:not(.txtur-add-cart):focus-visible{background:#dbe6de;color:#25372f}
 .compare-actions{justify-content:flex-end;margin-top:1rem}.compare-dialog .txtur-add-cart{width:auto;margin:0}
 .compare-dialog .compare-state{font-size:.85rem;color:#587064;min-height:1.5em}
 .txtur-swatch-card .compare-considering{outline:2px solid #476554;position:relative;background:#e9efe9}

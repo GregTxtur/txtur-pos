@@ -85,8 +85,25 @@
     if(!state.items.length)items.append(el('p','Browse products and choose Add to Compare to begin.'));
     for(const item of state.items){
       const card=el('section',undefined,'compare-item');const text=el('div');const h=el('h3',productName(item));
-      const names=el('p');const update=()=>{
-        names.textContent=item.materials.length?item.materials.map(id=>{const material=materialCatalog?.get(id);return material?`${material.pattern} ${material.color}`:'Considering material';}).join(' · '):'No materials marked for consideration';
+      const names=el('div',undefined,'compare-material-list');
+      const update=()=>{
+        names.replaceChildren();
+        if(!item.materials.length)names.append(el('p','No materials marked for consideration'));
+        for(const [index,id] of item.materials.entries()){
+          const material=materialCatalog?.get(id);
+          const name=material?`${material.pattern} ${material.color}`:'Considering material';
+          const chip=el('span',undefined,'compare-material-chip');
+          const remove=button('×',()=>{
+            item.materials=item.materials.filter(value=>value!==id);
+            modified();update();setButtons();
+            const remaining=names.querySelectorAll('button');
+            (remaining[Math.min(index,remaining.length-1)]||browse).focus();
+          },'compare-material-remove');
+          remove.setAttribute('aria-label','Remove '+name+' from '+productName(item));
+          remove.title='Remove '+name;
+          chip.append(el('span',name),remove);
+          names.append(chip);
+        }
         browse.textContent=`Materials${item.materials.length?` (${item.materials.length})`:''}`;
       };
       const browse=button('Materials',()=>{});browse.onclick=null;
