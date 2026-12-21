@@ -50,7 +50,13 @@ function comparison(configPath, items) {
     const groups=[];
     function group(label,key,choices) {
       if (choices.length<2) return;
-      const entries=choices.map(([value,name])=>({name,amounts:tiers.map(tier=>evaluate({...base,...tier.selection,[key]:value}))}));
+      const entries=choices.map(([value,name])=>{
+        const selections={...base,...tiers[0].selection,[key]:value};
+        const quoted=quote(product,pricing,selections);
+        const nominalPremium=key==='depth'?quoted.deepPremium:key==='legWood'?quoted.legPremium:undefined;
+        return {name,amounts:tiers.map(tier=>evaluate({...base,...tier.selection,[key]:value})),
+          ...(Number.isFinite(nominalPremium)&&{nominalPremium})};
+      });
       groups.push({label,entries,included:entries.every(entry=>entry.amounts.every((amount,i)=>amount===tiers[i].amount))});
     }
     const deepQuote=quote(product,pricing,{...base,depth:'deep'});

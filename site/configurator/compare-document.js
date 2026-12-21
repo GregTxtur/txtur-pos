@@ -42,8 +42,8 @@
             const deltas=entry.amounts.map((amount,i)=>Number.isFinite(amount)&&Number.isFinite(page.tiers[i].amount)
               ? Math.round((amount-page.tiers[i].amount)*100)/100:null);
             if(deltas.every(delta=>delta===0))continue;
-            const key=JSON.stringify(deltas);
-            if(!merged.has(key))merged.set(key,{names:[],deltas});
+            const key=JSON.stringify([deltas,entry.nominalPremium]);
+            if(!merged.has(key))merged.set(key,{names:[],deltas,nominalPremium:entry.nominalPremium});
             merged.get(key).names.push(entry.name);
           }
           for(const entry of merged.values()){
@@ -55,13 +55,14 @@
             const title=el('span',label,'comparison-upgrade-label');
             const numeric=entry.deltas.filter(Number.isFinite);
             if(!numeric.length)continue;
-            const near=numeric.length>0&&Math.max(...numeric)-Math.min(...numeric)<=2;
-            const approximate=near&&(group.label==='Leg species'||Math.max(...numeric)!==Math.min(...numeric));
+            const near=Math.max(...numeric)-Math.min(...numeric)<=2;
+            const nominal=Number.isFinite(entry.nominalPremium);
+            const approximate=nominal||(near&&(group.label==='Seat depth'||group.label==='Leg species'||Math.max(...numeric)!==Math.min(...numeric)));
             if(approximate)title.append(el('sup','≈','comparison-approximation'));
             heading.append(title);
             const priceLabel=value=>value>=0?'+'+money(value):'−'+money(-value);
-            if(near){
-              const amount=approximate?Math.round(numeric.reduce((sum,value)=>sum+value,0)/numeric.length):numeric[0];
+            if(nominal||near){
+              const amount=nominal?entry.nominalPremium:approximate?Math.round(numeric.reduce((sum,value)=>sum+value,0)/numeric.length):numeric[0];
               heading.append(el('span',priceLabel(amount),'comparison-upgrade-price'));
             }
             section.append(heading);
@@ -74,7 +75,7 @@
                 section.append(el('p',`${d.seatDepth}″ seat depth${runs}`,'comparison-upgrade-note'));
               }
             }
-            if(!near){
+            if(!nominal&&!near){
               for(let i=0;i<page.tiers.length;i++){
                 if(entry.deltas[i]===null)continue;
                 const row=el('div',undefined,'comparison-upgrade-tier');
