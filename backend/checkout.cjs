@@ -60,6 +60,7 @@ function draftInput(configPath, cart, delivery) {
     const product = Object.hasOwn(catalog.products, line.product) && catalog.products[line.product];
     if (!product || !line.selections || typeof line.selections !== 'object') throw Error('Unknown configuration.');
     if (product.shopHidden) throw Error('This product is currently unavailable. Remove it from your cart.');
+    if (product.skuHold) throw Error(product.skuHold);
     const options = line.selections;
     const lvlTable = product.tabletopMaterial === 'German Beech LVL' ||
       (product.tableSizes && product.title.startsWith('LVL '));
@@ -139,7 +140,8 @@ function draftInput(configPath, cart, delivery) {
         || 'Leg style to confirm')],
       ['Finished height', product.tableVariants && `${variant.dimensions.height}″`],
       ['Factory tabletop SKU', product.tableVariants && variant.sku],
-      ['Factory review', product.tableVariants && !variant.sku && 'Match tabletop SKU in Airtable'],
+      ['Factory review', manualFactory ? 'Assign factory SKU after configuration review' :
+        product.tableVariants && !variant.sku && 'Match tabletop SKU in Airtable'],
       ['Factory SKU', !product.tableVariants && !manualFactory && (premium ? null : deep ? variant.deepSku : variant.sku)],
       ...componentDetails(modules),
     ];

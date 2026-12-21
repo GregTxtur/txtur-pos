@@ -32,3 +32,10 @@ The integration is inactive on a deployed service until `TXTUR_MATRIX_RELEASE` i
 - The quoted price scenario comparison retains all pre-existing pricing holds. It is representative and does not exhaust every possible customization. Crypton custom rates, custom paid-cost markup and Block-specific options are still code-defined rules and need their own review before exposing new administrative controls.
 
 No live Shopify transactions, Airtable changes or hosted deployment actions were needed for this baseline test. Hosted enablement is a separate server configuration step.
+
+
+## Sofa System correction release
+
+Back up the private Matrix ledger and approved release before the coordinated deployment. Install the updated Spec (including Matrix), Website and Area code together. The pricing engine checksums must agree before a shared release is accepted. Restart Matrix first with its existing PRICING_STATE; it migrates the ledger, retaining the earlier approved versions, and writes the corrected shared release. If a correction conflicts with an existing manual edit, startup stops before changing the ledger. Resolve that field against the preserved draft and approval history before retrying. Then restart the three consumer services and refresh their configurator assets. Confirm that /api/pricing-version and Area's catalog read the current release. No Shopify or Airtable write is required for this release.
+
+The material estimates preserve current modeled pricing. The duplicate factory reference for the two Roll chair configurations remains a review hold. Unconfirmed but priceable Sofa System builds carry their complete configuration and a factory-review attribute when there is no verified SKU.

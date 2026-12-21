@@ -96,7 +96,7 @@ export function assembleLinear(catalog, options) {
       seats:p.count,bodyDepth:depth,width:p.w,depth:p.h,x:p.x,y:p.y,run:'straight'}))};
 }
 
-export function linearCatalogPrice(matrix, quote, build, result) {
+export function linearCatalogMatch(matrix, quote, build, result) {
   if (!matrix || !quote) return null;
   const {layout, family, system, cover, wood, finish, leg, insert, swatchFile}=build;
   const {bay,count,chaise}=layout.linear;
@@ -110,12 +110,19 @@ export function linearCatalogPrice(matrix, quote, build, result) {
   const selections={layout:product.default.layout, depth:layout.depth===40&&system!=='block'?'deep':'standard',
     insert,legWood:wood,legFinish:finish,legShape:leg,
     material:['carroll','leather'].includes(cover)?'leather':'crypton'};
-  if(chaise) selections.orientation=chaise==='L'?'Left Chaise':'Right Chaise';
-  if(cover==='burch') selections.burchSwatch=swatchFile;
-  if(cover==='carroll') selections.carrollSwatch=swatchFile;
+  if(chaise) {
+    selections.orientation=chaise==='L'?'Left Chaise':'Right Chaise';
+    selections.chaiseExtension=layout.linear.extension;
+  }
+  if(cover==='burch') selections.burchSwatch=swatchFile||true;
+  if(cover==='carroll') selections.carrollSwatch=swatchFile||true;
   const priced=quote(product,matrix,Object.fromEntries(Object.entries(selections).filter(([,value])=>value!=null)));
   const dimensions=priced.deep?priced.variant?.deepDimensions:priced.variant?.dimensions;
   const expectedDepth=chaise?result.totalDepth:layout.depth;
   return dimensions?.width===result.width && dimensions.depth===expectedDepth && Number.isFinite(priced.amount)
-    ? priced.amount : null;
+    ? {product,variant:priced.variant,deep:priced.deep,amount:priced.amount} : null;
+}
+
+export function linearCatalogPrice(matrix, quote, build, result) {
+  return linearCatalogMatch(matrix,quote,build,result)?.amount??null;
 }

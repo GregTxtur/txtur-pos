@@ -251,7 +251,10 @@
       label.insertBefore(swatch,label.lastChild);
     }
   }
-  if (product.chaiseDeep || (start.deepSku && Number.isFinite(start.deepPrice)))
+  if (product.chaiseDeep || (Number.isFinite(start.deepPrice) &&
+      (start.deepSku || product.allowManualFactoryIdentification)) ||
+      (product.sharedPriceFrom && product.allowManualFactoryIdentification &&
+       Number.isFinite(window.TXTURPricing.quote(product, pricing, {depth:'deep'}).amount)))
     toggle('depth','Seat Depth',[['standard','Standard'],['deep','Deep']]);
   if (product.chaiseExtensions) {
     const control = productPageControls ? toggle : add;
@@ -261,6 +264,8 @@
   if (!staffMode && panel.dataset.initialLayout && fields.layout) {
     fields.layout.value = panel.dataset.initialLayout;
   }
+  if (plannerLine?.deepSeat != null && fields.depth)
+    fields.depth.value = plannerLine.deepSeat ? 'deep' : 'standard';
   for (const key of ['orientation','layout','chaiseExtension']) {
     if (plannerLine?.[key] != null && fields[key]) fields[key].value = String(plannerLine[key]);
   }
@@ -528,7 +533,7 @@
   const spec = document.createElement('section');
   const pairedMaterials = frameWood && product.fabric &&
     !fields.depth && !fields.insert && !fields.layout && !start.layout && !fields.orientation;
-  const sectionalPlan = /^(sleek|sway|shelter)-(?:large-|long-)?sectional$/.test(panel.dataset.config);
+  const sectionalPlan = /^(sleek|sway|shelter|roll)-(?:large-|long-)?sectional(?:-standard)?$/.test(panel.dataset.config);
   spec.className = sectionalPlan ? 'txtur-spec txtur-sectional-spec' : pairedMaterials ? 'txtur-spec txtur-material-pair' : 'txtur-spec';
   spec.hidden = true;
   spec.innerHTML = '<h3>Configuration Specs</h3>';
@@ -574,7 +579,7 @@
     const header = document.createElement('strong');
     header.textContent = 'Dimensions';
     const overall = ['height','width','depth'].map((k,i) => dims?.[k] && formatOverallDimension(k, dims[k], 'HWD'[i])).filter(Boolean);
-    const seat = [dims?.seatHeight && `Seat height ${dims.seatHeight}″`,!sectionalPlan && dims?.seatDepth && `Seat depth ${dims.seatDepth}″`].filter(Boolean);
+    const seat = [dims?.seatHeight && `Seat height ${dims.seatHeight}″`,dims?.seatDepth && `Seat depth ${dims.seatDepth}″`].filter(Boolean);
     dimensionsLine.replaceChildren(header,document.createTextNode(' — '+[overall.join(' × '),...seat].filter(Boolean).join(' · ')));
   }
   spec.append(specs,depthSpec);
@@ -630,7 +635,7 @@
     // left before mirroring. The corner has its own space on the plan.
     const leftRun = horizontal;
     const rightRun = returnBays;
-    const unit = 25, arm = 4, cornerSize = deep ? 40 : 36;
+    const unit = 25, arm = panel.dataset.config.startsWith('roll-') ? 7 : 4, cornerSize = deep ? 40 : 36;
     const width = leftRun*unit+cornerSize+arm;
     const height = rightRun*unit+cornerSize+arm;
     const board = document.createElement('div');
@@ -1182,7 +1187,9 @@
       ].filter(Boolean),
     };
     const dimensions = deep ? finishedBuild?.deepDimensions : finishedBuild?.dimensions;
-    const wrongPlanSize = plannerLine && (dimensions?.width !== plannerLine.width || dimensions?.depth !== plannerLine.depth);
+    const wrongPlanSize = plannerLine && (dimensions?.width !== plannerLine.width || dimensions?.depth !== plannerLine.depth ||
+      (plannerLine.deepSeat!=null&&deep!==plannerLine.deepSeat) ||
+      (plannerLine.chaiseExtension!=null&&Number(selections.chaiseExtension)!==plannerLine.chaiseExtension));
     const wrongPlanOrientation = plannerLine?.orientation && variant?.orientation !== plannerLine.orientation;
     const incomplete = staffMode && product.fabric && !belted && !chosen && !custom;
     const factoryHold = factoryPending && !(product.allowManualFactoryIdentification && variant);

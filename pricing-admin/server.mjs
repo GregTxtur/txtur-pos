@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { baseline, clone, validate, difference, equal } from "./model.mjs";
 import { exportSharedRelease } from "./shared-release.mjs";
+import { migrateSofaSystemLedger, restorePricingDraft } from "./sofa-system-migration.mjs";
 
 const host = "127.0.0.1"; // Review service is deliberately local until hosting/auth integration is approved.
 const port = Number(process.env.PRICING_PORT || 60489);
@@ -36,7 +37,8 @@ const initial = {
 let state = existsSync(statePath)
   ? JSON.parse(readFileSync(statePath, "utf8"))
   : { edit: 1, draft: clone(baseline), releases: [initial] };
-validate(state.draft);
+const migrated = migrateSofaSystemLedger(state);
+validate(migrated.draft);
 function persist(next) {
   mkdirSync(dirname(statePath), { recursive: true, mode: 0o700 });
   const temp = statePath + ".tmp";
@@ -44,7 +46,7 @@ function persist(next) {
   renameSync(temp, statePath);
   state = next;
 }
-if (!existsSync(statePath)) persist(state);
+if (!existsSync(statePath) || migrated !== state) persist(migrated);
 const approved = () => state.releases.at(-1);
 const releasePath = resolve(
   process.env.PRICING_RELEASE_PATH ||
@@ -256,7 +258,7 @@ http
         persist({
           ...state,
           edit: state.edit + 1,
-          draft: clone(release.data),
+          draft: restorePricingDraft(state, release),
           lastEditor: admin.name,
         });
         return respond(res, 200, info(admin));
