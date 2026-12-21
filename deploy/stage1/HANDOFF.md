@@ -1,6 +1,8 @@
 # Staging handoff for Nick and Nick's coding agent
 
-As of December 21, 2026. Matrix, Spec and Area are staged for testing. Nothing in production has changed: pos.txturtools.com still runs the earlier register with its current prices, and www.txtur.com is untouched.
+**Update, December 21, 2026, 5:30 PM ET:** Greg approved going live. Spec is now the live register at https://pos.txturtools.com, and spec.txturtools.com opens it. Matrix and Area are live at their own addresses. All three use the register's real data, and Spec uses its real Shopify connection, so orders and invoices made there are real. The new prices are in effect. `deploy/live/live.sh` runs the live setup and its rollback. Live Sales IDs start at 100001.
+
+Where the staging notes below differ, the update above is right. www.txtur.com is unchanged.
 
 ## What is running
 
@@ -70,7 +72,7 @@ It stays a private preview at beta.txturtools.com with checkout off. Before any 
 
 ## Questions for Nick
 
+Greg confirmed that the Mac registry holds only test records and copies of Shopify and Airtable data. Nothing needs to be moved.
+
 1. Are the lower deep-seat prices intended?
-2. Does the Sales ID registry on the Mac hold real customers, or only test records?
-3. If real, which saved Area plans and Matrix price ledger go with it? Move these privately with Greg, not by email or GitHub.
-4. For Thread, who should be campaign administrators?
+2. For Thread, who should be campaign administrators?
