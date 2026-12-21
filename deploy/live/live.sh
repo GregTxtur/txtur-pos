@@ -110,7 +110,7 @@ Environment=TXTUR_SPEC_CHECKOUT=$new/backend/checkout.cjs"
       sleep 1
     done
     # Live Sales IDs start at 100001, so records from Nick's Mac can be merged later without number clashes.
-    sudo -u "$RUN_AS" python3 "$HERE/first-sales-id.py" "$DATA/registry/registry.sqlite"
+    sudo -u "$RUN_AS" python3 "$new/deploy/live/first-sales-id.py" "$DATA/registry/registry.sqlite"
 
     register_start "" "$shared
 Environment=PYTHONDONTWRITEBYTECODE=1"
