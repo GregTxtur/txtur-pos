@@ -72,18 +72,19 @@ def check(client, query, fetch, folder, seen):
         return latest
     now = datetime.now(timezone.utc)
     snapshot = read_snapshot(folder / "shopify-snapshot.private.js")
-    fetched = {}
+    fetched, handled = {}, dict(latest)
     for name in moved:
         # Go back to the last change already handled; after a restart, to the snapshot itself.
         before = ((seen or {}).get(name) or {}).get("updatedAt") or snapshot["syncedAt"]
         since = (datetime.fromisoformat(before.replace("Z", "+00:00")) - OVERLAP).strftime("%Y-%m-%dT%H:%M:%SZ")
         fetched[name] = fetch(client, name, include_address=name in snapshot["addressCoverage"], since=since)
+        # Shopify's search can trail a change by a moment. Look again until it returns the record.
+        if latest[name]["updatedAt"] > since and all(row["id"] != latest[name]["id"] for row in fetched[name]):
+            handled[name] = (seen or {}).get(name)
     changes = save(folder, fetched, now)
     if changes:
         print("Updated " + ", ".join(f"{len(rows)} {name}" for name, rows in changes.items()), flush=True)
-    # Shopify's search can trail a change by a moment. Look again until it returns the record.
-    return {name: latest[name] if name not in fetched or any(row["id"] == latest[name]["id"] for row in fetched[name])
-            else (seen or {}).get(name) for name in RESOURCES}
+    return handled
 
 
 def main(folder):
