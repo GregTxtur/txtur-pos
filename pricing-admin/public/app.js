@@ -912,7 +912,7 @@ const explanations = {
   "Premium wood legs":
     "Multiplies the recorded leg count by the standard premium when a premium wood selection applies. An explicit product surcharge can override the standard rate. Block-specific component options use separate existing rules.",
   "Custom Deep premium":
-    "A custom Sofa System layout uses this rate for each seating position. A tight corner counts as one position, a fused arc corner as two, and a chaise as one. The premium is added after the Standard price is calculated, independently of upholstery.",
+    "A custom Sofa System layout uses this rate for each seating position. A tight corner counts as one position, a fused arc corner as two, and a chaise as one. The premium is independent of upholstery and is included before the final configured price is rounded.",
   "Sectional adjustment":
     "After applicable sectional component and upholstery or finish adjustments, the sectional engine multiplies the amount by one plus this percentage, then applies its rounding rule. The main standard product catalog is unaffected by this sectional adjustment.",
   "Sofa module pricing":

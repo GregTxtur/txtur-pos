@@ -43,3 +43,5 @@ The material estimates preserve current modeled pricing. The duplicate factory r
 ### Fixed Deep-seat premium release
 
 The current Deep pricing policy is an engine update. Matrix records this as an additional approved version when opening an existing ledger; the saved catalog quantities, fixed premiums and earlier versions are retained. Coordinate the Spec and Website engine deployments with this Matrix restart. Area uses the same approved pricing source and does not need a separate calculation.
+
+The final-price rounding policy adds each fixed premium to the configured amount before the existing rounding cap and preferred endings are applied. Matrix records this engine update as a further approval version, retaining prior data and history.

@@ -66,7 +66,7 @@
     return `${width}″ long × ${depth}″ wide`;
   }
 
-  function quote(product, pricing, selections) {
+  function quote(product, pricing, selections, deepPremiumOverride) {
     if (selections.customCut != null) {
       const {shape = 'rectangle', width, depth} = selections.customCut;
       const blank = tabletopCutOptions(product, pricing, selections.tableLeg)
@@ -109,19 +109,15 @@
     if (product.sharedPriceFrom) {
       const anchor = pricing.products[product.sharedPriceFrom];
       const {layout, orientation} = variant ?? {};
+      const ownPremium = deepPremiumOverride ?? product.chaiseDeepPrice ?? variant?.deepPrice;
       const shared = quote(anchor, pricing, {
         ...selections, ...(layout ? {layout} : {}), ...(orientation ? {orientation} : {}),
-      });
+      }, ownPremium);
       if (variant && product.chaiseExtensions && shared.variant) {
         variant = {...variant,
           dimensions:{...variant.dimensions, depth:shared.variant.dimensions.depth},
           deepDimensions:{...variant.deepDimensions, depth:shared.variant.deepDimensions.depth},
         };
-      }
-      if (shared.deep && Number.isFinite(shared.amount) && Number.isFinite(shared.deepPremium)) {
-        const ownPremium = product.chaiseDeepPrice ?? variant?.deepPrice ?? shared.deepPremium;
-        shared.amount = Math.round((shared.amount - shared.deepPremium + ownPremium) * 100) / 100;
-        shared.deepPremium = ownPremium;
       }
       const selectedSku = shared.deep ? variant?.deepSku : variant?.sku;
       const extension = Number(selections.chaiseExtension ?? start.verifiedChaiseExtension ?? product.chaiseExtensions?.at(-1));
@@ -278,6 +274,9 @@
       }
     }
     if ((product.factoryReview || variant?.factoryReview) && !detail) detail = 'Factory build pending confirmation.';
+    const deepPremium = flatDeep ? (deepPremiumOverride ?? (chaisePricing ? product.chaiseDeepPrice : variant?.deepPrice)) : undefined;
+    if (flatDeep && Number.isFinite(amount))
+      amount = Number.isFinite(deepPremium) ? amount + deepPremium : null;
     if (Number.isFinite(amount) && !product.tableSizes && (amount !== product.price || sectionalModules)) {
       const unrounded = Math.round(amount * 100) / 100;
       const rounded = Math.min(...product.pricingRules.roundingEndings.map(ending => Math.ceil((unrounded-ending)/10)*10+ending));
@@ -289,10 +288,8 @@
       }
     }
     amount = adjustAmount(amount, product.priceAdjustment, pricingDeep ? variant?.deepSku : variant?.sku);
-    const deepPremium = flatDeep ? (chaisePricing ? product.chaiseDeepPrice : variant?.deepPrice) : undefined;
-    if (flatDeep && Number.isFinite(amount))
-      amount = Number.isFinite(deepPremium) ? Math.round((amount + deepPremium) * 100) / 100 : null;
-    return {amount, detail, variant, deep, leather, wood, premium, factoryPending, ...(flatDeep && {deepPremium})};
+    return {amount, detail, variant, deep, leather, wood, premium, factoryPending,
+      ...(flatDeep && {deepPremium}), ...(premium && Number.isFinite(upgrade) && {legPremium:upgrade})};
   }
   if (typeof module === 'object') module.exports = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut};
   else root.TXTURPricing = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut};

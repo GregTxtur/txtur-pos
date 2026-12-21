@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { baseline, clone, validate, difference, equal } from "./model.mjs";
 import { exportSharedRelease } from "./shared-release.mjs";
-import { migrateSofaSystemLedger, migrateFlatDeepPricingLedger, restorePricingDraft } from "./sofa-system-migration.mjs";
+import { migrateSofaSystemLedger, migrateFlatDeepPricingLedger, migrateRoundedDeepPricingLedger, restorePricingDraft } from "./sofa-system-migration.mjs";
 
 const host = "127.0.0.1"; // Review service is deliberately local until hosting/auth integration is approved.
 const port = Number(process.env.PRICING_PORT || 60489);
@@ -38,7 +38,8 @@ const freshInstallation = !existsSync(statePath);
 let state = freshInstallation
   ? { edit: 1, draft: clone(baseline), releases: [initial] }
   : JSON.parse(readFileSync(statePath, "utf8"));
-const migrated = migrateFlatDeepPricingLedger(migrateSofaSystemLedger(state), { fresh: freshInstallation });
+const fixedDepth = migrateFlatDeepPricingLedger(migrateSofaSystemLedger(state), { fresh: freshInstallation });
+const migrated = migrateRoundedDeepPricingLedger(fixedDepth, { fresh: freshInstallation });
 validate(migrated.draft);
 function persist(next) {
   mkdirSync(dirname(statePath), { recursive: true, mode: 0o700 });

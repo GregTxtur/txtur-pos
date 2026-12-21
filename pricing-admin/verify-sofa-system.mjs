@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {baseline,clone,validate} from './model.mjs';
-import {migrateSofaSystemLedger,migrateFlatDeepPricingLedger,restorePricingDraft} from './sofa-system-migration.mjs';
+import {migrateSofaSystemLedger,migrateFlatDeepPricingLedger,migrateRoundedDeepPricingLedger,restorePricingDraft} from './sofa-system-migration.mjs';
 import {assemble} from '../site/configurator/sectional-engine.mjs';
 import {sectionalQuote} from '../site/configurator/sectional-order.mjs';
 import {assembleLinear,linearCatalogMatch} from '../site/configurator/linear-sofa.mjs';
@@ -35,6 +35,10 @@ const flat=migrateFlatDeepPricingLedger(migrated);
 assert.deepEqual(flat.releases.slice(0,2),migrated.releases);
 assert.equal(flat.releases[2].digest,flat.releases[1].digest);
 assert.equal(migrateFlatDeepPricingLedger(flat),flat);
+const rounded=migrateRoundedDeepPricingLedger(flat);
+assert.deepEqual(rounded.releases.slice(0,3),flat.releases);
+assert.equal(rounded.releases[3].digest,flat.releases[2].digest);
+assert.equal(migrateRoundedDeepPricingLedger(rounded),rounded);
 const conflict=clone(oldState);
 conflict.draft.sectional['SS-ARMLESS-29'].leatherArea=200;
 assert.throws(()=>migrateSofaSystemLedger(conflict),/edited field/);
@@ -56,7 +60,8 @@ for(const family of ['Sway','Sleek','Roll','Shelter']){
    const standard=materialPrice(sectional,normal,'sofa',options);
    assert.equal(standard,materialPrice(original.sectional,normal,'sofa',options));
    const positions=deep.modules.reduce((sum,module)=>sum+(module.type==='corner'?(corner==='arc'?2:1):module.type==='chaise'?1:module.seats),0);
-   assert.equal(materialPrice(sectional,deep,'sofa',options,normal),standard+30*positions);
+   const configured=materialPrice(sectional,deep,'sofa',options,normal);
+   assert(Math.abs(configured-standard-30*positions)<=6);
   }
  }
  for(const bay of [25,29])for(const depth of [36,40])for(const chaise of ['','L','R'])for(const extension of chaise?[24,28]:[28]){
@@ -83,7 +88,8 @@ for(const product of Object.values(matrix.products).filter(p=>/\b(?:Sway|Shelter
    const deep=quote(product,matrix,{...selections,...tier,depth:'deep'});
    const expected=product.chaiseDeepPrice??variant.deepPrice;
    if(Number.isFinite(expected)&&Number.isFinite(standard.amount)) {
-    assert.equal(deep.amount-standard.amount,expected,product.title);
+    assert.equal(deep.deepPremium,expected,product.title);
+    assert(Math.abs(deep.amount-standard.amount-expected)<=6,product.title);
    }
   }
  }
@@ -96,4 +102,4 @@ for(const count of [2,3,4])for(const [cover] of tiers){
  assert.equal(deep.amount-normal.amount,[150,210,270][count-2]);
  assert.equal(deep.catalogPriced,count<4);
 }
-console.log('Fixed premiums and custom per-position pricing are independent of upholstery.');
+console.log('Nominal fixed premiums are independent of upholstery and final prices use the rounding rule.');

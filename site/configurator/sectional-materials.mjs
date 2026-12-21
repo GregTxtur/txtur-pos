@@ -56,9 +56,8 @@ export function materialPrice(catalog, result, system, selections, standardResul
       : rules.sofaPremiumLeg;
     amount+=legs*premium;
   }
-  amount=Math.round(amount*(1+rules.adjustment)*100)/100;
+  amount=Math.round((amount*(1+rules.adjustment)+deepPremium)*100)/100;
   const {endings,cap}=catalog.rounding;
   const rounded=Math.min(...endings.map(end=>Math.ceil((amount-end)/10)*10+end));
-  const standardAmount=rounded-amount<=amount*cap+0.000001?rounded:amount;
-  return Math.round((standardAmount+deepPremium)*100)/100;
+  return rounded-amount<=amount*cap+0.000001?rounded:amount;
 }
