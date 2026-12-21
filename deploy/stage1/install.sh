@@ -17,21 +17,17 @@ RUN_AS=txtur-stage
 HOSTS="matrix area spec"
 SERVICES="registry matrix spec area"
 SPEC_REPO=https://github.com/GregTxtur/txtur-pos.git
-AREA_REPO=https://github.com/GregTxtur/Txtur_Apps.git
-THREAD_REPO=https://github.com/GregTxtur/-txtur-crm.git
 SPEC_BRANCH=claude/project-thread-xlxacw
-AREA_BRANCH=claude/project-thread-xlxacw
-THREAD_BRANCH=crm-beta
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
 
 get() { # folder repo branch   (ubuntu holds the server's GitHub token)
   if [ -d "$APP/$1/.git" ]; then
-    sudo -u ubuntu git -C "$APP/$1" fetch -q --depth 1 origin "$3"
-    sudo -u ubuntu git -C "$APP/$1" checkout -q --detach FETCH_HEAD
+    sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git -C "$APP/$1" fetch -q --depth 1 origin "$3"
+    sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git -C "$APP/$1" checkout -q --detach FETCH_HEAD
   else
-    sudo -u ubuntu git clone -q --depth 1 --single-branch --branch "$3" "$2" "$APP/$1"
+    sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --single-branch --branch "$3" "$2" "$APP/$1"
   fi
-  echo "$1 at $(sudo -u ubuntu git -C "$APP/$1" log -1 --format='%h %s')"
+  echo "$1 at $(sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git -C "$APP/$1" log -1 --format='%h %s')"
 }
 
 unit() { # name command [environment lines]
@@ -72,8 +68,6 @@ case "${1:-}" in
     id -u $RUN_AS >/dev/null 2>&1 || useradd --system --home-dir $DATA --shell /usr/sbin/nologin $RUN_AS
     mkdir -p $APP; chown ubuntu:ubuntu $APP
     get spec $SPEC_REPO $SPEC_BRANCH
-    get area $AREA_REPO $AREA_BRANCH
-    get thread $THREAD_REPO $THREAD_BRANCH
     install -d -m 700 -o $RUN_AS -g $RUN_AS $DATA $DATA/registry $DATA/matrix $DATA/matrix/shared $DATA/area
     if [ ! -d $DATA/pos-quotes ]; then
       cp -r $LIVE_DATA $DATA/pos-quotes
@@ -84,7 +78,7 @@ case "${1:-}" in
     shared="Environment=TXTUR_MATRIX_RELEASE=$DATA/matrix/shared/approved-release.json
 Environment=TXTUR_PROJECT_SERVICE_URL=http://127.0.0.1:8014
 Environment=TXTUR_PROJECT_SERVICE_TOKEN_FILE=$DATA/registry/project-service-token"
-    unit registry "/usr/bin/python3 $APP/thread/thread-beta/sales_bridge.py" "Environment=TXTUR_SALES_PRIVATE_DIR=$DATA/registry
+    unit registry "/usr/bin/python3 $APP/spec/deploy/stage1/vendor/thread-beta/sales_bridge.py" "Environment=TXTUR_SALES_PRIVATE_DIR=$DATA/registry
 Environment=TXTUR_SALES_CONFIG=$DATA/registry/sales-bridge.private.js
 Environment=TXTUR_SALES_BRIDGE_PORT=8014"
     unit matrix "/usr/bin/node $APP/spec/pricing-admin/server.mjs" "Environment=PRICING_PORT=8015
@@ -94,7 +88,7 @@ Environment=PRICING_STAFF_CONFIG=$APP/spec/site/configurator
 Environment=PRICING_ADMIN_ORIGIN=https://matrix.txturtools.com"
     unit spec "/usr/bin/python3 $APP/spec/backend/server.py $APP/spec/site 8016" "$shared
 Environment=TXTUR_POS_ORIGIN=https://spec.txturtools.com"
-    unit area "/usr/bin/python3 $APP/area/work/txtur-space-planner/serve.py 8017" "$shared
+    unit area "/usr/bin/python3 $APP/spec/deploy/stage1/vendor/area/serve.py 8017" "$shared
 Environment=TXTUR_AREA_ORIGIN=https://area.txturtools.com
 Environment=TXTUR_AREA_SPEC_URL=https://spec.txturtools.com/configurator/staff-study.html
 Environment=TXTUR_AREA_PROJECT_STORE=$DATA/area

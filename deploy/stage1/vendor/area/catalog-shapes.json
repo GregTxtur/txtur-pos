@@ -1,0 +1,13 @@
+{
+  "ellipse": [
+    "^Macaron Swivel Lounge Chair",
+    "^Pouf Ottoman$",
+    "^Rota (?:30|40)"
+  ],
+  "contour": [
+    "\\bContour\\b"
+  ],
+  "barrel": [
+    "^(?:X|Axis|Smoke|Salon|Arc(?: Dining)?|Cinco|Cove|Disc|Fla(?:re|ir)|Gallery|Uno|V) Chair$"
+  ]
+}

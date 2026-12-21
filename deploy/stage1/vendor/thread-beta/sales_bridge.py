@@ -1,0 +1,192 @@
+"""Loopback-only opportunity registry for the three local TXTUR betas."""
+
+import os
+import project_registry
+import hmac
+import hashlib
+import json
+import re
+import secrets
+import sqlite3
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from time import time
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parent
+PRIVATE = Path(os.environ.get("TXTUR_SALES_PRIVATE_DIR", ROOT / ".sales-bridge"))
+PRIVATE.mkdir(mode=0o700, exist_ok=True)
+TOKEN_FILE = PRIVATE / "token"
+if not TOKEN_FILE.exists():
+    with TOKEN_FILE.open("x") as file:
+        TOKEN_FILE.chmod(0o600)
+        file.write(secrets.token_urlsafe(32))
+TOKEN = TOKEN_FILE.read_text()
+PROJECT_TOKEN_FILE = Path(os.environ.get("TXTUR_PROJECT_SERVICE_TOKEN_FILE", PRIVATE / "project-service-token"))
+if not PROJECT_TOKEN_FILE.exists():
+    with PROJECT_TOKEN_FILE.open("x") as file:
+        PROJECT_TOKEN_FILE.chmod(0o600)
+        file.write(secrets.token_urlsafe(32))
+PROJECT_TOKEN = PROJECT_TOKEN_FILE.read_text()
+CONFIG = Path(os.environ.get("TXTUR_SALES_CONFIG", ROOT / "after-hours/sales-bridge.private.js"))
+with CONFIG.open("w") as file:
+    CONFIG.chmod(0o600)
+    file.write("window.txturSalesBridgeToken=" + json.dumps(TOKEN) + ";\n")
+DB = PRIVATE / "registry.sqlite"
+ORIGINS = {"null", "http://127.0.0.1:60445", "http://127.0.0.1:60454", "http://127.0.0.1:60455"}
+ID = re.compile(r"SALE-[a-zA-Z0-9_-]{1,90}\Z")
+QUOTE_KEY = re.compile(r"[a-zA-Z0-9_-]{43}\Z")
+
+
+def connect():
+    connection = sqlite3.connect(DB, timeout=10)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys=ON")
+    return connection
+
+
+with connect() as db:
+    db.executescript("""
+        CREATE TABLE IF NOT EXISTS opportunity (
+            id TEXT PRIMARY KEY, title TEXT NOT NULL, email TEXT NOT NULL, customer TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS opportunity_email ON opportunity(email);
+        CREATE TABLE IF NOT EXISTS artifact (
+            app TEXT NOT NULL, record TEXT NOT NULL, opportunity TEXT NOT NULL,
+            title TEXT NOT NULL, PRIMARY KEY (app, record),
+            FOREIGN KEY (opportunity) REFERENCES opportunity(id)
+        );
+        CREATE TABLE IF NOT EXISTS quote_handoff (
+            digest TEXT PRIMARY KEY, expires INTEGER NOT NULL, draft TEXT NOT NULL
+        );
+    """)
+    project_registry.initialize(db)
+DB.chmod(0o600)
+
+
+def text(data, key, limit=200):
+    value = data.get(key, "")
+    if not isinstance(value, str) or len(value) > limit:
+        raise ValueError("Invalid " + key)
+    return value.strip()
+
+
+def dispatch(db, data):
+    action = data.get("action")
+    opportunity = text(data, "id")
+    if opportunity and not ID.fullmatch(opportunity):
+        raise ValueError("Invalid Sales ID")
+    if action in {"quoteStage", "quoteRead"}:
+        now = int(time())
+        db.execute("DELETE FROM quote_handoff WHERE expires<=?", (now,))
+        if action == "quoteRead":
+            key = text(data, "key")
+            if not QUOTE_KEY.fullmatch(key):
+                raise ValueError("Invalid email quote link.")
+            digest = hashlib.sha256(key.encode()).hexdigest()
+            row = db.execute("SELECT draft FROM quote_handoff WHERE digest=?", (digest,)).fetchone()
+            if not row:
+                raise ValueError("This email quote link expired. Prepare it again in Thread.")
+            return {"draft": json.loads(row["draft"])}
+        if not db.execute("SELECT 1 FROM opportunity WHERE id=?", (opportunity,)).fetchone():
+            raise ValueError("Choose a Sales project before preparing the quote.")
+        messages = data.get("messages")
+        if not isinstance(messages, list) or not 1 <= len(messages) <= 12:
+            raise ValueError("Choose at least one source email.")
+        sources = []
+        for message in messages:
+            if not isinstance(message, dict) or type(message.get("number")) is not int or not 1 <= message["number"] <= 12:
+                raise ValueError("Invalid source email.")
+            body = text(message, "text", 6000)
+            if not body:
+                raise ValueError("A source email is missing its text.")
+            sources.append(dict(number=message["number"], text=body, sender=text(message, "sender", 160),
+                                at=text(message, "at", 80)))
+        draft = dict(opportunity=opportunity, title=text(data, "title"), url=text(data, "url", 2048), messages=sources)
+        key = secrets.token_urlsafe(32)
+        digest = hashlib.sha256(key.encode()).hexdigest()
+        db.execute("INSERT INTO quote_handoff VALUES (?,?,?)", (digest, now + 1800, json.dumps(draft)))
+        return {"key": key}
+    raise ValueError("Unknown email quote action.")
+
+
+class Handler(BaseHTTPRequestHandler):
+    quote_only = False
+
+    def send_json(self, code, data):
+        payload = json.dumps(data).encode()
+        self.send_response(code)
+        origin = self.headers.get("Origin")
+        if origin in ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-TXTUR-Sales")
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_OPTIONS(self):
+        self.send_json(200 if self.headers.get("Origin") in ORIGINS else 403, {})
+
+    def do_POST(self):
+        origin = self.headers.get("Origin")
+        if self.path == "/projects":
+            if self.quote_only or not hmac.compare_digest(self.headers.get("X-TXTUR-Project-Service", ""), PROJECT_TOKEN):
+                self.send_json(403, {"error": "Open an authenticated TXTUR application."})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 300000 or self.headers.get_content_type() != "application/json":
+                    raise ValueError("Invalid project request.")
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict) or payload.get("app") not in {"Spec", "Area"}:
+                    raise ValueError("Invalid application.")
+                with connect() as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    result = project_registry.dispatch(db, payload["request"], payload["actor"], payload["app"])
+                self.send_json(200, result)
+            except (ValueError, TypeError, KeyError) as error:
+                self.send_json(400, {"error": str(error)})
+            except sqlite3.Error:
+                self.send_json(503, {"error": "The shared project registry is unavailable."})
+            return
+
+        if (self.path != "/sales" or origin not in ORIGINS or
+                (origin == "null" and not hmac.compare_digest(self.headers.get("X-TXTUR-Sales", ""), TOKEN))):
+            self.send_json(403, {"error": "Open an authorized local TXTUR beta."})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 300000 or self.headers.get_content_type() != "application/json":
+                raise ValueError("Invalid request.")
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError("Invalid request.")
+            action = data.get("action")
+            if action not in {"quoteStage", "quoteRead"}:
+                self.send_json(404, {"error": "This service only handles email quotes."})
+                return
+            if length > 8192 and action != "quoteStage":
+                raise ValueError("Invalid request.")
+            if ((action == "quoteStage" and origin != "null") or
+                    (action == "quoteRead" and (origin != "http://127.0.0.1:60445" or
+                     not hmac.compare_digest(self.headers.get("X-TXTUR-Sales", ""), TOKEN)))):
+                self.send_json(403, {"error": "Open the email quote from the authorized beta."})
+                return
+            with connect() as db:
+                db.execute("BEGIN IMMEDIATE")
+                result = dispatch(db, data)
+            self.send_json(200, result)
+        except ValueError as error:
+            self.send_json(400, {"error": str(error)})
+        except sqlite3.Error:
+            self.send_json(503, {"error": "The local Sales registry is unavailable."})
+
+
+if __name__ == "__main__":
+    Handler.quote_only = "--email-quotes" in sys.argv[1:]
+    ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("TXTUR_EMAIL_QUOTE_PORT", 60472)) if Handler.quote_only else int(os.environ.get("TXTUR_SALES_BRIDGE_PORT", 60459))), Handler).serve_forever()

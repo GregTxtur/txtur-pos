@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TXTUR</title>
+  <link rel="stylesheet" href="planner.css?v=layout-gaps">
+  <script src="sales-link.js" defer></script>
+  <script type="module" src="planner.js?v=delete-layout"></script>
+<link rel="stylesheet" href="planner-facelift.css?v=workspace-controls">
+</head>
+<body>
+  <header class="app-header" inert>
+    <div class="brand"><img src="area-wordmark.svg" alt="Area" width="306" height="87"></div>
+    <div class="header-actions">
+      <div class="actions document-actions"><button id="new-plan">New Plan</button><button id="reference-import">Import File</button><button id="open-project">Open</button>
+        <button id="save-project">Save</button></div>
+      <button id="prepare-sale">Send to Spec</button><button id="print" class="primary">Format PDF</button>
+      <button id="staff-account" class="account-signout" aria-label="Sign out">Sign Out</button>
+    </div>
+  </header>
+  <section class="project-bar" aria-label="Project details" inert>
+    <details class="project-context" id="project-context">
+      <summary><span id="project-label">Unassigned plan</span><span id="project-client-summary"></span></summary>
+      <div class="project-detail-fields">
+        <label>Plan title<input id="project-title" placeholder="Untitled plan" maxlength="150"></label>
+        <label>Client<input id="project-client" maxlength="120"></label>
+        <label>Client Email<input id="project-email" type="email" maxlength="254"></label>
+        <span id="project-edit"></span>
+      </div>
+    </details>
+    <p id="project-status" role="status"></p>
+  </section>
+  <dialog id="entry-gate" aria-labelledby="entry-title">
+    <form id="entry-form">
+      <div class="area-entry-mark"><img src="area-wordmark.svg" alt="Area" width="306" height="87"><p>Space Planner</p></div>
+      <h2 id="entry-title">Sign in</h2>
+      <label>PIN<input id="entry-pin" type="password" required inputmode="numeric" pattern="[0-9]{4}|[0-9]{6,12}" maxlength="12" autocomplete="off"></label>
+      <button class="primary" type="submit">Sign in</button><p id="entry-status" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="project-dialog"><h2 id="dialog-title"></h2><div id="dialog-content"></div>
+    <button id="dialog-close" type="button">Close</button></dialog>
+  <main inert>
+    <section class="workbench" aria-label="Floor plan">
+      <div class="toolbar">
+        <div class="plan-tools" role="group" aria-label="Drawing tools">
+          <button data-mode="select" aria-pressed="false" aria-keyshortcuts="S">Select <kbd class="tool-shortcut" aria-hidden="true">S</kbd></button>
+          <div class="modes" role="group" aria-label="Wall drawing">
+            <button data-mode="draw" aria-pressed="true" aria-keyshortcuts="L">Line <kbd class="tool-shortcut" aria-hidden="true">L</kbd></button>
+            <button data-mode="connect" aria-pressed="false" aria-keyshortcuts="C">Connect <kbd class="tool-shortcut" aria-hidden="true">C</kbd></button>
+            <button data-mode="curve" aria-pressed="false" aria-keyshortcuts="V">Curve <kbd class="tool-shortcut" aria-hidden="true">V</kbd></button>
+          </div>
+          <button data-mode="opening" aria-pressed="false" aria-keyshortcuts="E">Elements <kbd class="tool-shortcut" aria-hidden="true">E</kbd></button>
+          <button data-mode="measure" aria-pressed="false" aria-keyshortcuts="M">Measure <kbd class="tool-shortcut" aria-hidden="true">M</kbd></button>
+          <button data-mode="paths" aria-pressed="false" aria-keyshortcuts="P">Paths <kbd class="tool-shortcut" aria-hidden="true">P</kbd></button>
+        </div>
+        <div class="actions viewport-controls"><button id="undo" aria-keyshortcuts="U Meta+Z Control+Z">Undo <kbd class="tool-shortcut" aria-hidden="true">U</kbd></button><button id="fit" aria-keyshortcuts="F">Fit Plan <kbd class="tool-shortcut" aria-hidden="true">F</kbd></button><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
+        <div class="side-tools"><button class="catalog-toggle" id="browse-toggle" aria-expanded="false" aria-controls="browse-panel">Browse Products</button>
+        <button id="queue-toggle" aria-expanded="false" aria-controls="queue-panel">Placement Queue</button><button id="custom-item">Custom Item</button></div>
+      </div>
+      <nav id="layout-tabs" class="layout-tabs" aria-label="Layout options"></nav>
+      <div class="plan-stage">
+      <svg id="plan" viewBox="-30 -30 360 300" tabindex="0" aria-label="Scaled floor plan. Use arrow keys to set a wall direction or nudge selected furniture.">
+        <defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#e3eae4" stroke-width=".4"/></pattern></defs>
+        <g id="reference-layer" pointer-events="none"></g>
+        <rect x="-10000" y="-10000" width="20000" height="20000" fill="url(#grid)" data-grid/>
+        <g id="drawing"></g>
+        <g id="reference-guide" pointer-events="none"></g>
+      </svg>
+        <section id="browse-panel" class="side-panel plan-drawer" aria-labelledby="browse-title" hidden>
+          <header class="drawer-header">
+            <h2 id="browse-title">Products</h2><button type="button" id="browse-close" aria-label="Close product search">Close</button>
+          </header>
+          <label>Search<input id="search" type="search" placeholder="8′ Block Sofa"></label>
+          <div class="filters"><label>Category<select id="category"></select></label><label>Family<select id="family"></select></label></div>
+          <div id="results" aria-label="Catalog results"></div>
+        </section>
+        <section id="queue-panel" class="side-panel plan-drawer" aria-labelledby="queue-title" hidden>
+          <header class="drawer-header">
+            <h2 id="queue-title">Placement Queue</h2><button type="button" id="queue-close" aria-label="Close placement queue">Close</button>
+          </header>
+          <button id="link-draft" type="button">Import from Spec</button>
+          <div id="queue-results"></div>
+        </section>
+      </div>
+      <div id="reference-controls" class="tool-controls" hidden>
+        <label><input id="reference-visible" type="checkbox" checked> Show reference plan</label>
+        <button type="button" id="reference-calibrate">Set Scale Again</button>
+        <button type="button" id="reference-check">Check Scale</button><label><input type="checkbox" id="reference-lock"> Lock reference</label><output id="reference-verification"></output>
+        <button type="button" id="reference-remove">Remove Reference</button>
+      </div>
+      <form id="reference-scale" class="tool-controls" hidden>
+        <label id="reference-distance-label" hidden>Known distance
+          <input id="reference-distance" placeholder="36″ or 3 ft" autocomplete="off">
+        </label>
+        <button id="reference-confirm" type="submit" hidden>Apply Scale</button>
+        <button id="reference-cancel" type="button">Cancel</button>
+      </form>
+      <form id="wall">
+        <fieldset><legend>Direction</legend><div class="arrows">
+          <button type="button" data-direction="up" aria-label="Up">↑</button><button type="button" data-direction="right" aria-label="Right">→</button><button type="button" data-direction="down" aria-label="Down">↓</button><button type="button" data-direction="left" aria-label="Left">←</button>
+        </div></fieldset>
+        <label>Wall Length<input id="length" placeholder="20′ or 240 in" autocomplete="off" required></label>
+        <button class="primary">Add Wall</button>
+        <button type="button" id="wall-turn">Turn 45°</button>
+        <details class="angle-controls"><summary>Wall Angle</summary>
+          <label>Angle (°)<input id="wall-angle" type="number" step="any" value="0"></label>
+          <label>Direction Dial<input id="wall-dial" type="range" min="0" max="359" step="1" value="0"></label>
+        </details>
+      </form>
+      <div id="curve-options" class="tool-controls" hidden>
+        <label>Bow <input id="bow" type="range" min="-100" max="100" step="5" value="50"></label>
+        <output id="bow-value" for="bow"></output>
+        <button id="apply-curve" type="button" disabled>Apply Curve</button>
+      </div>
+      <form id="opening-options" class="tool-controls" hidden>
+        <fieldset aria-label="Element type"><div class="segments">
+          <label><input type="radio" name="opening-type" value="door" checked><span>Door</span></label>
+          <label><input type="radio" name="opening-type" value="window"><span>Window</span></label>
+          <label><input type="radio" name="opening-type" value="stairs"><span>Stairs</span></label>
+          <label><input type="radio" name="opening-type" value="column"><span>Column</span></label>
+          <label><input type="radio" name="opening-type" value="light"><span>Light Fixture</span></label>
+        </div></fieldset>
+        <div class="element-settings">
+          <fieldset id="door-width-label" aria-label="Door width"><div class="segments">
+            <label><input type="radio" name="door-width" value="30"><span>30″</span></label>
+            <label><input type="radio" name="door-width" value="34"><span>34″</span></label>
+            <label><input type="radio" name="door-width" value="36" checked><span>36″</span></label>
+            <label><input type="radio" name="door-width" value="custom"><span>Custom</span></label>
+          </div><span class="element-caption" aria-hidden="true">Door width</span></fieldset>
+          <label id="opening-width-label" class="element-field" hidden><span>Width (in)</span><input id="opening-width" value="60″"></label>
+          <div id="element-footprint" hidden>
+            <label id="element-shape-label" class="element-field"><span>Shape</span><select id="element-shape"><option value="rectangle">Rectangle</option><option value="circle">Circle</option></select></label>
+            <label class="element-field"><span id="element-width-name">Width (in)</span><input id="element-width" inputmode="decimal"></label>
+            <label id="element-depth-label" class="element-field"><span id="element-depth-name">Depth (in)</span><input id="element-depth" inputmode="decimal"></label>
+          </div>
+          <button id="element-add" type="submit">Add</button>
+          <button id="opening-at-end" type="button">Add at Wall End</button>
+        </div>
+      </form>
+      <div id="measure-options" class="tool-controls" hidden>
+        <label>Units <select id="measure-units"><option value="inches">Inches</option><option value="mixed" selected>Feet + inches</option><option value="both">Both formats</option></select></label>
+        <label class="switch-control"><input id="free-measure" type="checkbox"> Free Measure</label>
+        <label class="switch-control"><input id="wall-dimensions" type="checkbox" checked> Wall Dimensions</label>
+        <label class="switch-control"><input id="gap-enabled" type="checkbox" checked> Furniture Gaps</label>
+      </div>
+      <div id="paths-options" class="tool-controls" hidden>
+        <div class="segments" role="group" aria-label="Path drawing mode">
+          <label><input type="radio" name="path-style" value="brush" checked><span>Brush</span></label>
+          <label><input type="radio" name="path-style" value="straight"><span>Straight</span></label>
+        </div>
+        <div class="segments" role="group" aria-label="Path clear width">
+          <label><input type="radio" name="path-width" value="36" checked><span>36″</span></label>
+          <label><input type="radio" name="path-width" value="42"><span>42″</span></label>
+          <label><input type="radio" name="path-width" value="48"><span>48″</span></label>
+          <label><input type="radio" name="path-width" value="60"><span>60″</span></label>
+          <label><input type="radio" name="path-width" value="custom"><span>Custom</span></label>
+        </div>
+        <label id="path-custom-label" hidden>Clear Width<input id="path-custom-width" inputmode="decimal" value="36"></label>
+        <p id="path-width-note" aria-live="polite"></p>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+    <aside id="inspector" aria-label="Selection controls" hidden>
+      <section id="selected" hidden>
+        <h2 id="selected-name"></h2>
+        <p id="selected-size"></p>
+        <div id="selected-photo" hidden></div>
+        <label id="seating-orientation-control" hidden>Orientation<select id="seating-orientation"></select></label>
+        <label id="seating-depth-control" hidden>Seat depth<select id="seating-depth"><option value="standard">Standard</option><option value="deep">Deep (+4″)</option></select></label>
+        <label id="seating-extension-control" hidden>Chaise extension<select id="seating-extension"></select></label>
+        <label id="table-shape-control" hidden>Tabletop Shape
+          <select id="table-shape">
+            <option value="">Catalog Default</option><option value="rectangle">Rectangle / Square</option>
+            <option value="oval">Oval</option><option value="circle">Circle</option><option value="pill">Pill</option>
+          </select>
+        </label>
+        <fieldset id="custom-footprint" hidden><legend>Custom Footprint</legend>
+          <label>Shape<select id="piece-shape">
+            <option value="rectangle">Rectangle / Square</option><option value="circle">Circle</option>
+            <option value="oval">Oval</option><option value="barrel">Rounded Back</option>
+          </select></label>
+          <div class="filters"><label>Width<input id="piece-width" inputmode="decimal"></label>
+            <label>Depth<input id="piece-depth" inputmode="decimal"></label></div>
+        </fieldset>
+        <div class="filters"><label>Plan Label<input id="label" maxlength="20"></label><label>Fill Color<input id="color" type="color"></label></div>
+        <div class="actions"><button id="rotate">Rotate 90°</button><button id="rotate-45">Rotate 45°</button><button id="clone-piece" type="button">Clone</button><button id="remove">Remove</button></div>
+        <details id="clearance-tools" class="angle-controls" hidden><summary>Clearance</summary>
+          <label class="check" id="coffee-clearance-control"><input id="coffee-clearance" type="checkbox"> Coffee Table Clearance · 15″</label>
+          <label class="check" id="table-clearance-control"><input id="table-clearance" type="checkbox"> Table Clearance · 36″</label>
+        </details>
+        <details id="chair-tools" class="angle-controls" hidden><summary>Dining Chairs</summary>
+          <label>Chair Style<select id="chair-style"></select></label>
+          <label>Chair Count<input id="chair-count" type="number" min="0" max="16" step="1" value="0"></label>
+          <p id="chair-fit" role="status"></p>
+        </details>
+        <details class="angle-controls"><summary>Exact Rotation</summary>
+          <label>Angle (°)<input id="rotation-angle" type="number" step="any"></label>
+          <label>Rotation Dial<input id="rotation-dial" type="range" min="0" max="359" step="1"></label>
+        </details>
+      </section>
+      <section id="selected-segment" hidden>
+        <h2 id="segment-name"></h2><p id="segment-length"></p>
+        <label id="selected-measure-units-control" hidden>Units <select id="selected-measure-units"><option value="inches">Inches</option><option value="mixed" selected>Feet + inches</option><option value="both">Both formats</option></select></label>
+        <div class="actions"><button id="rotate-opening" type="button" hidden>Rotate 90°</button><button id="flip-door" type="button" hidden>Flip Swing Side</button><button id="flip-hinge" type="button" hidden>Flip Hinge</button><button id="remove-segment" type="button">Remove Segment</button></div>
+      </section>
+    </aside>
+  </main>
+  <dialog id="report-dialog" aria-label="Format PDF"></dialog>
+  <section id="print-sheet" aria-label="Printable floor plan"></section>
+</body>
+</html>
