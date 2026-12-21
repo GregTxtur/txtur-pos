@@ -85,8 +85,8 @@ Group=$RUN_AS
 WorkingDirectory=/opt/txtur-crm
 Environment=PYTHONPATH=/opt/txtur-crm
 Environment=PYTHONDONTWRITEBYTECODE=1
-# Filled in once Greg has chosen the Shopify connection. systemd reads it as root; the import never prints it.
-EnvironmentFile=-/etc/txtur-thread/shopify.env
+# Greg chose the register's Shopify connection for this read-only import (2026-12-21).
+EnvironmentFile=/etc/txtur-pos/shopify.env
 ExecStart=/opt/txtur-crm/.venv/bin/python $CODE/hosted_import.py $IMPORTS
 UMask=0027
 UNIT
