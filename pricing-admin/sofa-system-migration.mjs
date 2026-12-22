@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {clone,validate} from './model.mjs';
+import {clone,validate,addUpholsteryFields} from './model.mjs';
 
 const corrections=JSON.parse(readFileSync(new URL('./sofa-system-corrections.json',import.meta.url),'utf8'));
 const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -17,6 +17,7 @@ export function applySofaSystemCorrections(data,{historical=false}={}) {
     if(!expected&&!historical)throw Error('Pricing migration requires review of an edited field: '+path.join('.'));
     parent[key]=clone(after);
   }
+  addUpholsteryFields(updated);
   const validated=validate(clone(updated));
   if(!historical&&!isDeepStrictEqual(updated,validated))
     throw Error('Review existing fixed sectional material overrides before installing the correction.');
@@ -46,7 +47,7 @@ export function restorePricingDraft(state,release) {
   // approved corrections while restoring the earlier pricing controls.
   return migrationVersion&&release.version<migrationVersion
     ? applySofaSystemCorrections(release.data,{historical:true})
-    : validate(clone(release.data));
+    : validate(addUpholsteryFields(clone(release.data)));
 }
 
 
@@ -79,4 +80,19 @@ export function migrateRoundedDeepPricingLedger(state,{fresh=false}={}) {
   }];
   return {...state,edit:state.edit+Number(!fresh),releases,
     migrations:{...state.migrations,roundedDeepPricing:releases.at(-1).version}};
+}
+
+export function migrateUpholsteryLedger(state, {fresh=false}={}) {
+  if (state.migrations?.upholsteryPricing) return state;
+  const previous=state.releases.at(-1);
+  if (!previous || digest(previous.data)!==previous.digest) throw Error('Matrix approval history failed integrity verification.');
+  const data=validate(addUpholsteryFields(clone(previous.data)));
+  const draft=validate(addUpholsteryFields(clone(state.draft)));
+  const releases=fresh ? state.releases : [...state.releases, {
+    version:previous.version+1, created:new Date().toISOString(),
+    note:'Independent upholstery rates and furniture-base pricing',
+    approvedBy:'TXTUR authorized coordinated release', digest:digest(data), data,
+  }];
+  return {...state, edit:state.edit+Number(!fresh), draft, releases,
+    migrations:{...state.migrations, upholsteryPricing:releases.at(-1).version}};
 }

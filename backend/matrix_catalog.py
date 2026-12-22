@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+from catalog_presentation import catalog_prices
 
 CARD = re.compile(r'(<a class="card product-card"[^>]*?href="(/collections/[^"/]+/)"[^>]*>)(.*?)(</a>)', re.S)
 CONFIG = re.compile(r'data-config="([^\"]+)"')
@@ -18,21 +19,29 @@ def display_price(product):
     return product.get('displayPrice') or product.get('price')
 
 
-def product_for(site, route, matrix):
+def product_for(site, route, matrix, presented=None):
     path = site / route.lstrip('/') / 'index.html'
     if not path.is_file() or not path.resolve().is_relative_to(site.resolve()):
         return None
     match = CONFIG.search(path.read_text())
-    return matrix['products'].get(match[1]) if match else None
+    if not match:
+        return None
+    product = matrix['products'].get(match[1])
+    display = presented.get(match[1]) if presented else None
+    if product and display:
+        return {**product, 'price': display['price'], 'displayPrice': display['starting'],
+                'default': {**product['default'], 'price': display['default']}}
+    return product
 
 
 def updated_catalog(site, route, release):
     baseline = json.loads((site / 'configurator/matrix.json').read_text())
+    present = catalog_prices(site / 'configurator', release['data']['matrix'])
     if route in ('/collections/', '/collections/index.html'):
         path = site / 'collections/index.html'
         html = path.read_text()
         def refresh(match):
-            product = product_for(site, match[2], release['data']['matrix'])
+            product = product_for(site, match[2], release['data']['matrix'], present)
             prior = product_for(site, match[2], baseline)
             if not product or not prior or display_price(product) == display_price(prior):
                 return match[0]
@@ -46,7 +55,7 @@ def updated_catalog(site, route, release):
     if not match:
         return None
     route = f'/collections/{match[1]}/'
-    product = product_for(site, route, release['data']['matrix'])
+    product = product_for(site, route, release['data']['matrix'], present)
     prior = product_for(site, route, baseline)
     if not product or not prior:
         return None

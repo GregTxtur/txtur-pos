@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const files = [
   "pricing.js",
+  "catalog-presentation.cjs",
   "console-model.mjs",
   "sectional-materials.mjs",
   "sectional-order.mjs",

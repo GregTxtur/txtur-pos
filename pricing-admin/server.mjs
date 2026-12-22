@@ -11,9 +11,9 @@ import {
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { baseline, clone, validate, difference, equal } from "./model.mjs";
+import { baseline, clone, validate, difference, equal, inspectProduct, rateDependencies } from "./model.mjs";
 import { exportSharedRelease } from "./shared-release.mjs";
-import { migrateSofaSystemLedger, migrateFlatDeepPricingLedger, migrateRoundedDeepPricingLedger, restorePricingDraft } from "./sofa-system-migration.mjs";
+import { migrateSofaSystemLedger, migrateFlatDeepPricingLedger, migrateRoundedDeepPricingLedger, migrateUpholsteryLedger, restorePricingDraft } from "./sofa-system-migration.mjs";
 
 const host = "127.0.0.1"; // Review service is deliberately local until hosting/auth integration is approved.
 const port = Number(process.env.PRICING_PORT || 60489);
@@ -39,7 +39,8 @@ let state = freshInstallation
   ? { edit: 1, draft: clone(baseline), releases: [initial] }
   : JSON.parse(readFileSync(statePath, "utf8"));
 const fixedDepth = migrateFlatDeepPricingLedger(migrateSofaSystemLedger(state), { fresh: freshInstallation });
-const migrated = migrateRoundedDeepPricingLedger(fixedDepth, { fresh: freshInstallation });
+const rounded = migrateRoundedDeepPricingLedger(fixedDepth, { fresh: freshInstallation });
+const migrated = migrateUpholsteryLedger(rounded, { fresh: freshInstallation });
 validate(migrated.draft);
 function persist(next) {
   mkdirSync(dirname(statePath), { recursive: true, mode: 0o700 });
@@ -196,6 +197,8 @@ http
         ![
           "/api/save",
           "/api/review",
+          "/api/inspect-product",
+          "/api/rate-dependencies",
           "/api/publish",
           "/api/restore",
           "/api/sign-in",
@@ -219,7 +222,7 @@ http
         return respond(res, 200, info());
       }
       const admin = await administrator(req);
-      if (url.pathname !== "/api/review" && !admin)
+      if (!["/api/review", "/api/inspect-product", "/api/rate-dependencies"].includes(url.pathname) && !admin)
         return respond(res, 403, {
           error: "Sign in as a Spec administrator to make changes.",
         });
@@ -227,6 +230,10 @@ http
         return respond(res, 409, {
           error: "A newer draft exists. Reload before continuing.",
         });
+      if (url.pathname === "/api/inspect-product")
+        return respond(res, 200, inspectProduct(validate(input.draft), input.id, input.index, input.options));
+      if (url.pathname === "/api/rate-dependencies")
+        return respond(res, 200, rateDependencies(validate(input.draft), input.key));
       if (url.pathname === "/api/review")
         return respond(
           res,
