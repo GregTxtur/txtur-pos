@@ -541,10 +541,26 @@ function pricingInspector(product, id) {
   function addOption(key,label,entries){const field=selectInput(label,entries);selections[key]=field;controls.append(field);return field;}
   if (variants.some(v=>v.deepPrice!=null||v.deepSku)||product.chaiseExtensions) addOption("depth","Seating depth",[["standard","Standard depth"],["deep","Deep depth"]]);
   if (product.legs) addOption("legWood","Leg wood",[["German Beech","German Beech"],["White Oak","White Oak"],["Walnut","Walnut"]]);
+  const varnishes = ["Clear Coat","3AM Black","Lager","Log Cabin","Matte Black","Nightcap","Sandalwood","Stout"];
+  const solidTable = ["German Beech","White Oak"].includes(product.tabletopMaterial);
+  const lvlTable = product.tabletopMaterial === "German Beech LVL" || (product.tableSizes && product.title.startsWith("LVL "));
+  const hasFrameFinish = product.legs || product.frameWood || product.frameFinish || product.woodDetailFinish;
+  let frameFinish;
+  if (lvlTable) addOption("finish","Varnish (included)",[["clear","Osmo Clear"],["white","Osmo White"]]);
+  else if (solidTable) addOption("tableVarnish","Varnish (included)",varnishes.map(finish=>[finish,finish]));
+  else if (hasFrameFinish) frameFinish = addOption("legFinish","Varnish (included)",varnishes.map(finish=>[finish,finish]));
+  function updateFrameFinish(){
+    if (!frameFinish) return;
+    const wood = selections.legWood?.value || variants[Number(choose.value)]?.wood;
+    const selectable = ["German Beech","White Oak","Oak"].includes(wood);
+    if (!selectable) frameFinish.value = "Clear Coat";
+    frameFinish.disabled = !selectable;
+  }
   if (product.inserts) addOption("insert","Seat insert",[["foam","Foam"],["spring","Spring core"]]);
   if (product.chaiseExtensions) addOption("chaiseExtension","Chaise extension",[["","Catalog extension"],...product.chaiseExtensions.map(n=>[String(n),`${n}″ chaise extension`])]);
   const results=el("div");let request=0;let activeTier=0;
   async function calculate(){
+    updateFrameFinish();
     const current=++request;results.replaceChildren(el("p","Calculating…","sub"));
     try {
       const options=Object.fromEntries(Object.entries(selections).filter(([,input])=>input.value).map(([key,input])=>[key,key==="chaiseExtension"?Number(input.value):input.value]));

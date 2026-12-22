@@ -645,7 +645,7 @@ if (typeof document !== 'undefined') (() => {
     const selectionKeys = {
       Orientation:'orientation', 'Cushion layout':'layout', 'Seat feel':'insert',
       Kickplate:'kickplate', 'Belt color':'belt', 'Seat depth':'depth', 'Chaise extension':'chaiseExtension',
-      Tabletop:'top', 'Leg style':'tableLeg', 'Tabletop varnish':'tableVarnish',
+      Tabletop:'top', 'Leg style':'tableLeg', 'Tabletop varnish':'tableVarnish', 'Finish':'finish',
       'Leg shape':'legShape', 'Wood species':'wood',
     };
     function tagDetails(line) {

@@ -301,7 +301,7 @@ export function inspectProduct(data, id, index, options = {}) {
   const variant = variants[index];
   if (!variant) throw Error("Unknown configuration.");
   const selections = selectionsFor(product, variant);
-  for (const key of ["depth", "legWood", "insert", "chaiseExtension"]) {
+  for (const key of ["depth", "legWood", "insert", "chaiseExtension", "tableVarnish", "legFinish", "finish"]) {
     if (options[key] != null && options[key] !== "") selections[key] = options[key];
   }
   const covers = product.fabric && variant.seatStyle !== "belted" ? materialChoices : [["Catalog configuration", {}]];

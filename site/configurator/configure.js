@@ -324,6 +324,7 @@
       }
     }
   }
+  let updateTableWoodLinks, syncTableVarnish;
   if (tableFamily && !plannerLine) {
     const nav = document.createElement('nav');
     nav.className = 'txtur-arm-switch txtur-table-wood-switch';
@@ -331,17 +332,18 @@
     const title = document.createElement('h2');
     title.textContent = 'Tabletop Wood';
     const links = document.createElement('div');
-    function updateWoodLinks() {
+    updateTableWoodLinks = () => {
       for (const link of links.children) {
         const url = new URL(staffMode ? location.href : link.dataset.path, location.origin);
         if (staffMode) {
           url.hash = '';
           url.searchParams.set('product',link.dataset.path);
-          for (const key of ['tabletop','tableLeg','cutLength','cutWidth']) url.searchParams.delete(key);
+          for (const key of ['tabletop','tableLeg','cutLength','cutWidth','tableVarnish','finish']) url.searchParams.delete(key);
         }
         if (!link.hasAttribute('aria-current')) {
           url.searchParams.set('tabletop',fields.top.value);
           if (fields.tableLeg) url.searchParams.set('tableLeg',fields.tableLeg.value);
+          if (fields.tableVarnish && /custom-(?:beech|white-oak)-/.test(link.dataset.path)) url.searchParams.set('tableVarnish',fields.tableVarnish.value);
           if (staffMode && customCutControls?.section.open) {
             const {length,width}=customCutControls;
             if (length.value && width.value) {
@@ -352,7 +354,7 @@
         }
         link.href = url.pathname + url.search;
       }
-    }
+    };
     for (const [wood, label] of tableMaterials) {
       const key = 'custom-' + wood + '-' + tableFamily[1];
       if (!products[key] || products[key].shopHidden) continue;
@@ -365,22 +367,24 @@
     nav.append(title,links);
     if (staffMode) controls.before(nav);
     else panel.before(nav);
-    controls.addEventListener('change',updateWoodLinks);
+    controls.addEventListener('change',updateTableWoodLinks);
     if (staffMode) {
-      controls.addEventListener('input',updateWoodLinks);
-      customCutControls?.section.addEventListener('toggle',updateWoodLinks);
+      controls.addEventListener('input',updateTableWoodLinks);
+      customCutControls?.section.addEventListener('toggle',updateTableWoodLinks);
     }
-    updateWoodLinks();
+    updateTableWoodLinks();
   }
-  if (!staffMode && product.tableVariants && ['German Beech','White Oak'].includes(tabletopMaterial)) {
-    add('tableVarnish','Tabletop Varnish',woodFinishes.map(finish => [finish,finish]));
+  if (product.tableVariants && ['German Beech','White Oak'].includes(tabletopMaterial)) {
+    add('tableVarnish','Varnish',woodFinishes.map(finish => [finish,finish]));
     const field = fields.tableVarnish;
+    const requestedVarnish = new URLSearchParams(location.search).get('tableVarnish');
+    if (woodFinishes.includes(requestedVarnish)) field.value = requestedVarnish;
     field.closest('label').hidden = true;
     panel.classList.add('txtur-table-varnish');
     const finishControl = document.createElement('div');
     finishControl.className = 'txtur-table-varnish-field';
     const label = document.createElement('span');
-    label.textContent = 'Tabletop Varnish';
+    label.textContent = 'Varnish';
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'txtur-table-varnish-trigger';
@@ -388,7 +392,7 @@
     const picker = document.createElement('dialog');
     picker.className = 'txtur-swatches txtur-table-varnish-picker';
     picker.setAttribute('aria-labelledby','txtur-table-varnish-title');
-    picker.innerHTML = '<header><h2 id="txtur-table-varnish-title">Tabletop Varnish</h2><button type="button">Close</button></header><div class="txtur-swatch-grid"></div>';
+    picker.innerHTML = '<header><h2 id="txtur-table-varnish-title">Varnish Options</h2><button type="button">Close</button></header><div class="txtur-swatch-grid"></div>';
     const grid = picker.querySelector('.txtur-swatch-grid');
     for (const finish of woodFinishes) {
       const option = document.createElement('button');
@@ -401,8 +405,7 @@
       option.append(photo,finish);
       option.addEventListener('click', () => {
         field.value = finish;
-        syncVarnish();
-        refresh();
+        field.dispatchEvent(new Event('change',{bubbles:true}));
         picker.close();
       });
       grid.append(option);
@@ -415,13 +418,12 @@
       }
       picker.showModal();
     });
-    const syncVarnish = () => {
+    syncTableVarnish = () => {
       trigger.textContent = field.value;
-      trigger.setAttribute('aria-label','Browse tabletop varnishes, selected ' + field.value);
+      trigger.setAttribute('aria-label','Browse varnish options, selected ' + field.value);
     };
-    field.addEventListener('change',syncVarnish);
-    trigger.addEventListener('focus',syncVarnish);
-    syncVarnish();
+    trigger.addEventListener('focus',syncTableVarnish);
+    syncTableVarnish();
     finishControl.append(label,trigger);
     controls.append(finishControl);
     panel.append(picker);
@@ -764,9 +766,11 @@
     const rows = layout.querySelectorAll('.txtur-cushions > div');
     const fabricSample = printBuild?.swatch?.[1];
     const finishSample = legSpec.querySelector('img');
+    const tabletopSample = tabletopMaterial && layout.querySelector('.txtur-leg-visuals img');
     const thumbnails = [
       fabricSample && {label:printBuild.swatch[0],src:fabricSample.currentSrc || fabricSample.src},
       finishSample && {label:'Leg finish',src:finishSample.currentSrc || finishSample.src},
+      tabletopSample && {label:'Tabletop finish',src:tabletopSample.currentSrc || tabletopSample.src},
     ].filter(Boolean);
     const added=window.TXTURCart.add({
       ...cartLine,
@@ -844,7 +848,8 @@
     supports.className = 'txtur-table-supports';
     supports.dataset.leg = variant.leg;
     const style = variant.leg === 'steel' ? 'Matte Black Steel' : product.tableLegWood;
-    const finish = tableSwatch(style);
+    const finish = variant.leg === 'steel' ? tableSwatch(style) :
+      lvlTable ? tableSwatch(tabletopMaterial,varnish) : tableSwatch(style,varnish);
     const visuals = document.createElement('div');
     visuals.className = 'txtur-leg-visuals';
     visuals.append(supports);
@@ -1077,6 +1082,8 @@
       visuals.append(image);
       legSpec.replaceChildren(visuals,caption);
     }
+    updateTableWoodLinks?.();
+    syncTableVarnish?.();
     if (varnishButton) varnishButton.textContent = 'Browse Varnish Options · ' + fields.legFinish.value;
     if (tableLegNote) {
       tableLegNote.hidden = selections.tableLeg !== 'wood';

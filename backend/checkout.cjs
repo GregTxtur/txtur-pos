@@ -62,6 +62,11 @@ function draftInput(configPath, cart, delivery) {
     if (product.shopHidden) throw Error('This product is currently unavailable. Remove it from your cart.');
     if (product.skuHold) throw Error(product.skuHold);
     const options = line.selections;
+    const solidTable = ['German Beech','White Oak'].includes(product.tabletopMaterial);
+    const varnishes = ['Clear Coat','3AM Black','Lager','Log Cabin','Matte Black','Nightcap','Sandalwood','Stout'];
+    if (solidTable && options.tableVarnish != null && !varnishes.includes(options.tableVarnish)) {
+      throw Error('Choose an available wood varnish.');
+    }
     const lvlTable = product.tabletopMaterial === 'German Beech LVL' ||
       (product.tableSizes && product.title.startsWith('LVL '));
     if (lvlTable && options.finish != null && !['clear','white'].includes(options.finish)) {
@@ -107,7 +112,12 @@ function draftInput(configPath, cart, delivery) {
       }
     }
     const finishSpecies = options.legWood || variant.wood;
-    const legFinish = finishSpecies === 'Walnut' ? 'Clear Coat' : options.legFinish;
+    const hasWoodFinish = product.legs || product.frameWood || product.frameFinish || product.woodDetailFinish;
+    const selectableWood = ['German Beech','White Oak','Oak'].includes(finishSpecies);
+    if (hasWoodFinish && selectableWood && options.legFinish != null && !varnishes.includes(options.legFinish)) {
+      throw Error('Choose an available wood varnish.');
+    }
+    const legFinish = hasWoodFinish && (selectableWood ? options.legFinish || 'Clear Coat' : 'Clear Coat');
     const dimensions = deep ? variant.deepDimensions : variant.dimensions;
     const attributes = [
       ['Cushion layout', variant.layout],
@@ -132,7 +142,8 @@ function draftInput(configPath, cart, delivery) {
       ['Belt color', options.belt],
       ['Leg shape', options.legShape || product.legs?.shapes[0]],
       ['Wood species', finishSpecies === 'Oak' ? 'White Oak' : finishSpecies !== 'N/A' && finishSpecies],
-      ['Finish', lvlTable ? options.finish==='white'?'Osmo White':'Osmo Clear' : options.finish || legFinish],
+      ['Finish', lvlTable ? options.finish==='white'?'Osmo White':'Osmo Clear' :
+        solidTable ? options.tableVarnish || 'Clear Coat' : legFinish || options.finish],
       ['Tabletop', customCut?.top || (product.tableVariants ? variant.size : options.top)],
       ['Custom cut', customCut && formatTabletopCut(customCut)],
       ['Tabletop material', product.tabletopMaterial],

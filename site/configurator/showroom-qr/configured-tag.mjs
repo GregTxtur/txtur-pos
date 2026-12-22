@@ -2,7 +2,7 @@ import QRCode from './encoder/index.mjs';
 
 const keys = ['wood','layout','orientation','top','tableLeg','finish','legShape','legWood','legFinish',
   'belt','depth','insert','kickplate','chaiseExtension','material','fabricSwatch','leatherSwatch',
-  'burchSwatch','carrollSwatch'];
+  'burchSwatch','carrollSwatch','tableVarnish'];
 
 export function configurationHash(selections = {}) {
   const params = new URLSearchParams({showroom:'1'});
