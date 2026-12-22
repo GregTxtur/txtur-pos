@@ -4,179 +4,99 @@ window.TXTURIntroduction = function (categories, catalog) {
   const dialog = document.createElement('dialog');
   dialog.className = 'staff-introduction';
   dialog.setAttribute('aria-labelledby','staff-introduction-title');
-  dialog.innerHTML = `<header><h2 id="staff-introduction-title">Introduction Email</h2><button type="button" data-close>Close</button></header>
-    <p data-recipient></p>
+  dialog.innerHTML = `<header><h2 id="staff-introduction-title">Introduction</h2><button type="button" data-close>Close</button></header>
     <form class="staff-custom-form">
-      <div class="staff-introduction-context">
-      <fieldset><legend>Interests</legend>
-        <label>Category<select name="category"></select></label>
-        <label>Family<select name="family"></select></label>
-        <label>Product<select name="product"></select></label>
-      </fieldset>
-      <label>Next Step<select name="next">
-        <option value="browse">Browse options</option>
-        <option value="dimensions">Share room dimensions</option>
-        <option value="showroom">Visit the showroom</option>
-        <option value="reply">Reply with questions</option>
-      </select></label>
-      </div>
-      <label>Cc (optional)<select name="cc"><option value="">No one</option></select></label>
-      <label>Sales title<input name="salesTitle" maxlength="160" required></label>
-      <label>Subject<input name="subject" maxlength="150" required></label>
-      <label>Message<textarea name="message" rows="8" maxlength="3000" required></textarea></label>
-      <button type="button" data-reset-message>Use Suggested Message</button>
-      <details><summary>Staff Notes</summary><label>Internal notes<textarea name="notes" rows="3" maxlength="3000"></textarea></label></details>
-      <div class="staff-introduction-actions">
-        <button type="button" data-save>Save Draft</button>
-        <button type="submit" class="txtur-add-cart">Preview Email</button>
-      </div>
-    </form>
-    <section data-preview hidden aria-labelledby="staff-introduction-preview-title">
-      <article class="staff-introduction-email"><h3 id="staff-introduction-preview-title" data-subject></h3><p data-addresses></p><p data-message></p></article>
-      <div class="staff-introduction-actions"><button type="button" data-edit>Edit</button><a data-email>Open Email Draft</a></div>
-    </section>
-    <p role="status"></p>`;
+      <div class="intro-name"><label>Title (optional)<select name="honorific"><option value="">—</option><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Miss</option><option>Dr.</option><option>Mx.</option></select></label>
+      <label>First name (optional)<input name="firstName" autocomplete="given-name" maxlength="100"></label><label>Last name (optional)<input name="lastName" autocomplete="family-name" maxlength="100"></label></div>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <div class="staff-introduction-context"><fieldset><legend>Interests</legend><label>Category<select name="category"></select></label><label>Collection<select name="collection"></select></label><label>Product<select name="product"></select></label></fieldset></div>
+      <fieldset class="intro-choice"><legend>Interested in an appointment? (optional)</legend><div data-choice="preference"></div></fieldset>
+      <details data-appointment hidden><summary>Add day, time or address (optional)</summary><div class="intro-name"><label>Preferred day<input type="date" name="preferredDate"></label><label>Time window<select name="preferredWindow"><option value="">Flexible</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label></div><label>Address<textarea name="address" maxlength="500" rows="2"></textarea></label></details>
+      <fieldset class="intro-choice"><legend>Project scope (optional)</legend><div data-choice="scope"></div></fieldset>
+      <details><summary>Add a short note (optional)</summary><label>Internal note<textarea name="note" rows="2" maxlength="1000"></textarea></label></details>
+      <label>Subject<input name="subject" maxlength="150" required></label><label>Message<textarea name="body" rows="10" maxlength="6000" required></textarea></label>
+      <button type="button" data-reset-message>Use suggested message</button>
+      <div class="staff-introduction-actions"><button type="button" data-save>Save</button><button type="submit" class="txtur-add-cart">Send</button></div>
+      <p class="intro-send-note">Save sends a working copy to your inbox. Send schedules the customer email for 30 minutes from now.</p>
+    </form><p role="status"></p>`;
   document.body.append(dialog);
-  const form = dialog.querySelector('form');
-  const fields = form.elements;
-  const preview = dialog.querySelector('[data-preview]');
-  const status = dialog.querySelector('[role="status"]');
+  const form = dialog.querySelector('form'), fields = form.elements, status = dialog.querySelector('[role="status"]');
   const origin = 'https://www.txtur.com';
-  const defaultSubject = 'Great meeting you at TXTUR';
-  let context, draftKey, suggested;
-  const nextStep = {
-    browse:'If anything catches your eye, reply and I can help you narrow it down.',
-    dimensions:'If you have room dimensions handy, reply with them and I can help you work through the fit.',
-    showroom:'If you’d like to see the materials in person, reply and we can plan a showroom visit.',
-    reply:'If you have any questions, just reply here and I’ll be happy to help.',
+  let context, identity, suggested, busy = false, finished = false;
+  const source = window.TXTURCart;
+  function choices(name, options, defaultValue='') {
+    const group=dialog.querySelector(`[data-choice="${name}"]`);
+    for(const [value,label] of options){const wrap=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name=name;input.value=value;input.checked=value===defaultValue;wrap.append(input,document.createTextNode(label));group.append(wrap);}
+  }
+  choices('preference',[['','None yet'],['Showroom','Showroom'],['Remote','Remote'],['In-home','In-home']]);
+  choices('scope',[['','Unspecified'],['single_piece','A single piece'],['one_room','One room'],['several_rooms','Several rooms'],['entire_home','Entire home'],['exploring','Still exploring']]);
+  function setOptions(select, choices, placeholder, selected='') {
+    select.replaceChildren(new Option(placeholder,''), ...choices.map(([key,label])=>new Option(label,key)));
+    select.value = choices.some(([key])=>key===selected) ? selected : '';
+    select.disabled=!choices.length;
+  }
+  function updateTree(collection='',product='') {
+    const rows=catalog.filter(item=>item.category===fields.category.value);
+    const families=[...new Set(rows.map(item=>item.family))];
+    setOptions(fields.collection,families.map(name=>[name,name]),'All collections',collection);
+    setOptions(fields.product,rows.filter(item=>item.family===fields.collection.value).map(item=>[item.path,item.title]),'All products',product);
+  }
+  const slug=value=>value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  function interest() {
+    const category=categories.get(fields.category.value)||'',collection=fields.collection.value;
+    const product=catalog.find(item=>item.path===fields.product.value);
+    const link=product ? new URL(product.path,origin).href : collection ? `${origin}/collections/#${fields.category.value}-${slug(collection)}` : category ? `${origin}/collections/#${fields.category.value}` : `${origin}/`;
+    return {category,collection,product:product?.title||'',link};
+  }
+  function message() {
+    const {category,collection,product,link}=interest();
+    const first=fields.firstName.value.trim(),last=fields.lastName.value.trim(),title=fields.honorific.value;
+    const greeting=last ? (title?`${title} ${last},`:[first,last].filter(Boolean).join(' ')+',') : 'Hello,';
+    let subject,paragraphs;
+    if(product){subject=`The ${product} we discussed`;paragraphs=['Thank you so much for stopping by TXTUR. It was a pleasure speaking with you.',`I’ve included a link to the ${product} we discussed, where you can explore the available configurations, materials and finishes.`,link,'We take great pride in what we make and appreciate your interest in our furniture.'];}
+    else if(collection){subject=`The ${collection} collection at TXTUR`;paragraphs=[`Thank you for visiting TXTUR. I enjoyed our conversation about the ${collection} collection.`,`I've included a link below so you can explore the different pieces and configurations we offer.`,link,'We would be delighted to help you find something that feels right for your home.'];}
+    else if(category){subject=`Exploring our ${category} collection`;paragraphs=['Thank you so much for stopping by TXTUR. It was a pleasure speaking with you.',`As we discussed, I've included a link to our ${category} collection for you to explore at your leisure.`,link,'I hope you enjoy discovering a little more of what we make.'];}
+    else {subject='Thank you for visiting TXTUR';paragraphs=['Thank you so much for stopping by TXTUR. It was a pleasure speaking with you and sharing a little about what we do.','We take great pride in the furniture we make and always enjoy connecting with people who appreciate it.',link];}
+    const appointment={Showroom:'We would love to welcome you back to our showroom and spend some time exploring your ideas together. Our sales team will be in touch to coordinate a convenient time for your visit.',Remote:'We would be delighted to explore your ideas with you remotely. Our sales team will be in touch to coordinate a convenient time for your consultation.','In-home':'We would love the opportunity to learn more about your home and what you have in mind. Our sales team will be in touch to discuss your project and coordinate an in-home consultation.'}[fields.preference.value];
+    if(appointment)paragraphs.push(appointment);
+    return {subject,body:[greeting,...paragraphs,`Warm regards,\n${context?.rep?.name||'TXTUR'}\nTXTUR`].join('\n\n')};
+  }
+  function updateMessage(force=false) {
+    const next=message();
+    for(const key of ['subject','body'])if(force||!suggested||fields[key].value===suggested[key])fields[key].value=next[key];
+    suggested=next;
+  }
+  trigger.onclick=()=>{
+    context=source?.introductionContext?.();form.reset();status.textContent='';finished=false;identity='SALE-'+crypto.randomUUID();
+    setOptions(fields.category,[...categories.entries()],'General');updateTree();
+    const name=(context?.customer?.name||'').trim().split(/\s+/).filter(Boolean);
+    fields.firstName.value=name.slice(0,-1).join(' ');fields.lastName.value=name.at(-1)||'';fields.email.value=context?.customer?.email||'';
+    dialog.querySelector('[data-appointment]').hidden=true;updateMessage(true);setBusy(false);dialog.showModal();fields.email.focus();
   };
-  function setOptions(select, choices, placeholder, value) {
-    select.replaceChildren(new Option(placeholder,''),...choices.map(([key,label])=>new Option(label,key)));
-    select.value = choices.some(([key])=>key===value) ? value : '';
-    select.closest('label').hidden = choices.length === 0;
-  }
-  function updateTree(family = fields.family.value, product = fields.product.value) {
-    const category = catalog.filter(item=>item.category===fields.category.value);
-    const families = [...new Set(category.map(item=>item.family))];
-    setOptions(fields.family,families.map(name=>[name,name]),'Keep it broad',family);
-    const products = category.filter(item=>item.family===fields.family.value);
-    setOptions(fields.product,products.map(item=>[item.path,item.title]),'All products in this family',product);
-  }
-  function proposedMessage() {
-    const person = context.customer?.name?.trim().split(/\s+/)[0];
-    const category = categories.get(fields.category.value);
-    const family = fields.family.value;
-    const product = catalog.find(item=>item.path===fields.product.value);
-    const links = product ? [product] : family
-      ? catalog.filter(item=>item.category===fields.category.value && item.family===family).slice(0,3) : [];
-    const browsing = links.length ? links.map(({title,path})=>`${title}: ${new URL(path,origin)}`).join('\n')
-      : category ? `Browse ${category}: ${origin}/collections/#${encodeURIComponent(fields.category.value)}`
-      : `Browse the collection: ${origin}/collections/`;
-    return [person ? `Hi ${person},` : 'Hi there,',
-      'It was great meeting you at TXTUR. Here are a few places to pick up where we left off.',
-      browsing,nextStep[fields.next.value],`Best,\n${context.rep?.name || 'TXTUR'}`].join('\n\n');
-  }
-  function updateMessage() {
-    const canReplace = fields.message.value === suggested;
-    suggested = proposedMessage();
-    if (canReplace) fields.message.value = suggested;
-  }
-  const showPreview = show => { form.hidden = show; preview.hidden = !show; };
-  trigger.addEventListener('click', async () => {
-    context = window.TXTURCart.introductionContext();
-    status.textContent = '';
-    const email = context.customer?.email;
-    dialog.querySelector('[data-recipient]').textContent = email
-      ? `To ${context.customer.name || email}${context.customer.name ? ' · '+email : ''}`
-      : 'Add a customer with an email address to prepare an introduction.';
-    form.hidden = !email;
-    preview.hidden = true;
-    if (email) {
-      draftKey = 'txtur-introduction:' + (context.rep?.email || 'local') + ':' + email.toLowerCase();
-      let saved;
-      try { saved = JSON.parse(localStorage.getItem(draftKey)); } catch {}
-      form.reset();
-      setOptions(fields.category,[...categories],'Choose a category',saved?.category);
-      updateTree(saved?.family ?? '',saved?.product ?? '');
-      if (Object.hasOwn(nextStep,saved?.next)) fields.next.value = saved.next;
-      suggested = proposedMessage();
-      fields.salesTitle.value = saved?.salesTitle || (context.customer.name ? context.customer.name+' · Introduction' : 'Furniture introduction');
-      fields.subject.value = saved?.subject ?? defaultSubject;
-      fields.message.value = saved?.message ?? suggested;
-      fields.notes.value = saved?.notes ?? '';
-      fields.cc.replaceChildren(new Option('No one',''));
-      fields.cc.disabled = true;
-      const openedContext = context;
-      window.TXTURCart.salesEmailRecipients(email).then(recipients => {
-        if (context !== openedContext) return;
-        for (const {name,email:address} of recipients) fields.cc.add(new Option(name || address,address));
-        fields.cc.value = recipients.some(({email:address}) => address === saved?.cc) ? saved.cc : '';
-        fields.cc.disabled = false;
-      }).catch(() => {
-        if (context === openedContext) status.textContent = 'Sales contacts are unavailable. You can still prepare the email.';
-      });
-    }
-    dialog.showModal();
+  function setBusy(value){busy=value;for(const b of form.querySelectorAll('button'))b.disabled=value||finished;}
+  trigger.disabled=false;dialog.querySelector('[data-close]').onclick=()=>{if(!busy)dialog.close();};
+  form.addEventListener('change',event=>{
+    if(event.target===fields.category)updateTree();
+    if(event.target===fields.collection)updateTree(fields.collection.value);
+    if(event.target.name==='preference')dialog.querySelector('[data-appointment]').hidden=!fields.preference.value;
+    if(!['subject','body'].includes(event.target.name))updateMessage();
   });
-  trigger.disabled = !window.TXTURCart?.introductionContext;
-  dialog.querySelector('[data-close]').addEventListener('click',() => dialog.close());
-  fields.category.addEventListener('change',()=>{updateTree('','');updateMessage();});
-  fields.family.addEventListener('change',()=>{updateTree(fields.family.value,'');updateMessage();});
-  fields.product.addEventListener('change',updateMessage);
-  fields.next.addEventListener('change',updateMessage);
-  dialog.querySelector('[data-reset-message]').addEventListener('click',()=>{fields.message.value=suggested;});
-  dialog.querySelector('[data-save]').addEventListener('click',()=>{
-    try {
-      localStorage.setItem(draftKey,JSON.stringify(Object.fromEntries(new FormData(form))));
-      status.textContent = 'Draft saved on this device.';
-    } catch {
-      status.textContent = 'The draft could not be saved on this device.';
-    }
-  });
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    const {customer} = context;
-    const cc = fields.cc.disabled ? '' : fields.cc.value;
-    dialog.querySelector('[data-addresses]').textContent = `To ${customer.email}${cc ? ' · Cc '+cc : ''}`;
-    dialog.querySelector('[data-subject]').textContent = fields.subject.value;
-    dialog.querySelector('[data-message]').textContent = fields.message.value;
-    const query = [cc && `cc=${encodeURIComponent(cc)}`,
-      `subject=${encodeURIComponent(fields.subject.value)}`,`body=${encodeURIComponent(fields.message.value)}`].filter(Boolean);
-    dialog.querySelector('[data-email]').href = `mailto:${encodeURIComponent(customer.email).replaceAll('%40','@')}?${query.join('&')}`;
-    status.textContent = '';
-    showPreview(true);
-    dialog.querySelector('[data-edit]').focus();
-  });
-  const recordIntroduction=window.TXTURCart?.recordSalesIntroduction;
-  if(recordIntroduction){
-    const action=document.createElement('button');
-    action.type='button';action.textContent='Record sent introduction in Sales';
-    const result=document.createElement('p');result.setAttribute('role','status');
-    dialog.querySelector('[data-preview]').append(action,result);
-    const attempts=new Map();
-    action.onclick=async()=>{
-      const customer=context?.customer;
-      if(!customer?.email)return;
-      const title=fields.salesTitle.value.trim();
-      if(!title){result.textContent='Enter a Sales title.';return;}
-      const key=draftKey+':sales-record:'+title.toLowerCase();
-      let id=attempts.get(key);
-      try{id=id||localStorage.getItem(key);}catch{}
-      if(!id){
-        id='SALE-'+crypto.randomUUID();
-        attempts.set(key,id);
-        try{localStorage.setItem(key,id);}catch{}
-      }
-      action.disabled=true;
-      try{
-        const {opportunity}=await recordIntroduction({id,email:customer.email,customer:customer.name||'',
-          phone:customer.phone||'',shopifyId:customer.shopifyId||'',title});
-        result.textContent='Recorded Sales ID '+opportunity.salesId+' · '+opportunity.title;
-      }catch(error){result.textContent=error.message;}
-      finally{action.disabled=false;}
-    };
+  dialog.querySelector('[data-reset-message]').onclick=()=>updateMessage(true);
+  async function submit(mode){
+    if(busy||finished||!form.reportValidity())return;
+    if(!context?.rep?.email||!source?.recordSalesIntroduction){status.textContent='Sign in to the connected Spec register first.';return;}
+    const pendingKey=`txtur-introduction-pending:${context.rep.email}:${fields.email.value.trim().toLowerCase()}`;
+    try{identity=localStorage.getItem(pendingKey)||identity;localStorage.setItem(pendingKey,identity);}catch{}
+    setBusy(true);status.textContent='Saving introduction…';
+    try{
+      const {opportunity}=await source.recordSalesIntroduction({...Object.fromEntries(new FormData(form)),...interest(),id:identity,mode});
+      try{localStorage.removeItem(pendingKey);}catch{}
+      finished=true;status.textContent=`Sales ID ${opportunity.salesId} · ${mode==='Save'?'Working copy queued for your inbox':'Introduction queued for delayed delivery'}.`;
+    }catch(error){status.textContent=error.message;}
+    finally{setBusy(false);}
   }
-  dialog.querySelector('[data-edit]').addEventListener('click',()=>{showPreview(false);fields.message.focus();});
+  form.addEventListener('submit',event=>{event.preventDefault();submit('Send');});
+  dialog.querySelector('[data-save]').onclick=()=>submit('Save');
 };
 
 if (document.currentScript?.hasAttribute('data-load-catalog')) {

@@ -66,7 +66,7 @@ if (typeof document !== 'undefined') (() => {
   const study = document.body.hasAttribute('data-staff-study');
   const oldLanPreview = study && location.port === '60446';
   const lanDemo = oldLanPreview || (study && location.port === '60448');
-  const connectedStudy = lanDemo || (study && ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456', '60526', '60623'].includes(location.port));
+  const connectedStudy = lanDemo || (study && (location.protocol === 'https:' || ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456', '60526', '60623'].includes(location.port)));
   if (lanDemo) {
     const banner = document.querySelector('.staff-preview-note');
     if (banner) {
@@ -2161,7 +2161,7 @@ if (typeof document !== 'undefined') (() => {
     plannerLine:()=>plannerLine,
     ...(connectedStudy&&!lanDemo&&window.TXTURSalesLink&&{
       recordSalesIntroduction: context=>post({posLookup:'quoteSalesBridge',session:localStaffSession,request:{
-        action:'create',kind:'lead',source:'introduction',id:context.id,title:context.title,email:context.email,customer:context.customer,phone:context.phone||'',shopifyId:context.shopifyId||'',store:sellingLocation?.value||''
+        ...context,action:'introductionSubmit',store:sellingLocation?.value||''
       }})
     }),
     ...(study && {salesEmailRecipients,introductionContext: () => ({
