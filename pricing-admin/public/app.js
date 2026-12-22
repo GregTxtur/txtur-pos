@@ -68,16 +68,29 @@ async function api(path, payload) {
 }
 function update(next) {
   state = next;
+  if(state.locked){
+    draft=null;report=null;
+    const locked=panel("Administrator sign-in","Open Matrix with your verified Microsoft administrator account.");
+    locked.append(button("Sign in with Microsoft",()=>$("#admin").click(),"primary"));
+    content.replaceChildren(locked);
+    for(const nav of document.querySelectorAll("nav button"))nav.disabled=true;
+    $("#version").textContent="Microsoft administrator access required";
+    $("#dirty").textContent="";
+    $("#save").disabled=$("#review").disabled=true;
+    $("#admin").textContent="Sign in with Microsoft";
+    return;
+  }
+  for(const nav of document.querySelectorAll("nav button"))nav.disabled=false;
   draft = clone(state.draft);
   report = null;
   sync();
   render();
 }
 function dirty() {
-  return !same(draft, state.draft);
+  return Boolean(state&&!state.locked&&!same(draft,state.draft));
 }
 function sync() {
-  if (!state) return;
+  if (!state||state.locked) return;
   $("#version").textContent =
     "Approved review version " + state.history[0].version;
   $("#dirty").textContent = dirty()
@@ -897,16 +910,16 @@ function reviewPage() {
     pin.inputMode = "numeric";
     pin.autocomplete = "current-password";
     const controls = el("div", null, "publish-fields");
-    controls.append(note, confirmation, pin);
+    controls.append(note,confirmation);if(!state.microsoft)controls.append(pin);
     const action = button(
       "Approve review version",
       async () => {
         if (
           !note.value.trim() ||
           confirmation.value !== "PUBLISH" ||
-          !pin.value
+          (!state.microsoft && !pin.value)
         ) {
-          say("Add a note, type PUBLISH and re-enter your PIN.", true);
+          say(state.microsoft?"Add a note and type PUBLISH.":"Add a note, type PUBLISH and re-enter your PIN.",true);
           return;
         }
         if (!confirm("Authorize this new review pricing version?")) return;
@@ -1398,9 +1411,14 @@ $("#admin").onclick = async () => {
       return;
     update(await api("sign-out", {}));
   } else {
-    $("#admin-error").textContent = "";
-    $("#admin-dialog").showModal();
-    $("#admin-pin").focus();
+    $("#admin-error").textContent="";
+    const microsoft=Boolean(state?.microsoft);
+    const pin=$("#admin-pin");pin.hidden=microsoft;pin.required=!microsoft;
+    const label=document.querySelector('label[for="admin-pin"]');if(label)label.hidden=microsoft;
+    const instructions=$("#admin-instructions");if(instructions&&microsoft)instructions.textContent="Use your verified Microsoft administrator account.";
+    $("#admin-microsoft")?.replaceChildren();
+    $("#admin-form").querySelector('button[type="submit"]').textContent=microsoft?"Continue with Microsoft":"Unlock";
+    $("#admin-dialog").showModal();if(!microsoft)pin.focus();
   }
 };
 $("#admin-cancel").onclick = () => $("#admin-dialog").close();
@@ -1408,9 +1426,20 @@ $("#admin-form").onsubmit = async (event) => {
   event.preventDefault();
   const pin = $("#admin-pin");
   try {
-    update(await api("sign-in", { pin: pin.value }));
-    $("#admin-dialog").close();
-    say("Administrator editing unlocked.");
+    const result=await api("sign-in",{pin:pin.value});
+    if(result.microsoft&&result.url){
+      const slot=$("#admin-microsoft"),link=el("a","Open Microsoft sign-in");
+      link.href=result.url;link.target="_blank";link.rel="noopener noreferrer";slot.replaceChildren(link);link.focus();
+      for(let attempt=0;attempt<120;attempt++){
+        await new Promise(resolve=>setTimeout(resolve,1500));
+        if(!$("#admin-dialog").open)return;
+        const status=await api("sign-in-status",{});
+        if(status.pending)continue;
+        update(status);$("#admin-dialog").close();say("Microsoft administrator access verified.");return;
+      }
+      throw Error("Microsoft sign-in timed out. Try again.");
+    }
+    update(result);$("#admin-dialog").close();say("Administrator editing unlocked.");
   } catch (error) {
     $("#admin-error").textContent = error.message;
   } finally {

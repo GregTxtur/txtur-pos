@@ -1485,7 +1485,7 @@ if (typeof document !== 'undefined') (() => {
     sendPayment.addEventListener('click',() => collectPayment(true));
     function paintStaff() {
       tools.querySelector('[data-staff-name]').textContent = localStaff ? `${localStaff.name} · ${localStaff.showroom === 'both' ? 'Both Showrooms' : localStaff.showroom === 'richmond' ? 'Richmond' : 'Roanoke'}` : '';
-      staffButton.hidden = !localStaff?.admin;
+      staffButton.hidden = centrallyManaged || !localStaff?.admin;
       const savedShowroom = locationButtons.has(localQuote?.showroom) ? localQuote.showroom : '';
       if (savedShowroom) sellingLocation.value = savedShowroom;
       else if (localStaff && localStaff.showroom !== 'both')
@@ -1504,12 +1504,12 @@ if (typeof document !== 'undefined') (() => {
       try{if(pendingSalesId||salesId){await refreshProject();save();status.textContent=salesBridge.label(linkedProject);}}
       catch(error){status.textContent=error.message;}
     });
-    let setup = false;
+    let setup = false, centrallyManaged = false;
     async function loadStaff() {
       if (!localStaffSession && !gate.open) gate.showModal();
       try {
         const result = await post({posLookup:'quoteStaffStatus',session:localStaffSession});
-        setup = result.setup;
+        setup = result.setup;centrallyManaged=Boolean(result.managed);
         localStaff = result.staff;
         if (showroomTag && setup) {
           if (!gate.open) gate.showModal();
@@ -1543,7 +1543,7 @@ if (typeof document !== 'undefined') (() => {
       login.elements.pin.value = '';
       try {
         const result = await post({...data,posLookup:setup ? 'quoteStaffAdd' : 'quoteStaffSignIn'});
-        localStaff = result.staff;
+        localStaff = result.staff;centrallyManaged=Boolean(result.managed);
         localStaffSession = result.session;
         sessionStorage.setItem('txtur-quote-staff',localStaffSession);
         await secureRegisterCart();
@@ -1617,7 +1617,8 @@ if (typeof document !== 'undefined') (() => {
         staffStatus.textContent = 'Saved ' + staff.name + '.';
       } catch (error) { staffStatus.textContent = error.message; }
     });
-    function switchStaff() {
+    async function switchStaff() {
+      if(centrallyManaged&&localStaffSession)await post({posLookup:'quoteStaffSignOut',session:localStaffSession});
       cartReady=false;
       clearTimeout(syncTimer);
       sessionStorage.removeItem(versionKey);
@@ -1637,7 +1638,7 @@ if (typeof document !== 'undefined') (() => {
         await pushWorkspace(activeWorkspace());
         cartReady=false;
         resetCart(true);
-        switchStaff();
+        await switchStaff();
       }catch(error){quoteStatus.textContent=error.message;}
       finally{button.disabled=false;}
     });

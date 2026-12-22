@@ -1,6 +1,6 @@
 import http from "node:http";
 import { execFileSync } from "node:child_process";
-import { administrator, signIn, signOut, verifyPin } from "./auth.mjs";
+import { administrator, signIn, signOut, verifyPin, microsoftRequired, beginMicrosoft, completeMicrosoft } from "./auth.mjs";
 import {
   readFileSync,
   writeFileSync,
@@ -71,7 +71,8 @@ const distributionStatus = () => {
     return { version: null, current: false };
   }
 };
-const info = (admin = null) => ({
+const info = (admin = null) => microsoftRequired&&!admin?{locked:true,microsoft:true}:({
+  microsoft:microsoftRequired,
   distribution: distributionStatus(),
   admin: admin ? { id: admin.id, name: admin.name } : null,
   edit: state.edit,
@@ -141,6 +142,7 @@ http
       if (req.method === "GET" && url.pathname === "/api/state")
         return respond(res, 200, info(await administrator(req)));
       if (req.method === "GET" && url.pathname === "/api/workbook") {
+        if(microsoftRequired&&!await administrator(req))return respond(res,403,{error:"Microsoft administrator required."});
         const args = ["sheet", "row", "column"].map((key, index) =>
           String(
             Math.max(
@@ -163,6 +165,7 @@ http
         return respond(res, 200, JSON.parse(result));
       }
       if (req.method === "GET" && url.pathname === "/api/workbook-download") {
+        if(microsoftRequired&&!await administrator(req))return respond(res,403,{error:"Microsoft administrator required."});
         res.writeHead(200, {
           "Content-Type":
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -180,6 +183,7 @@ http
         );
       }
       if (req.method === "GET" && url.pathname === "/api/release") {
+        if(microsoftRequired&&!await administrator(req))return respond(res,403,{error:"Microsoft administrator required."});
         const release = approved();
         return respond(res, 200, {
           ...release,
@@ -202,6 +206,7 @@ http
           "/api/publish",
           "/api/restore",
           "/api/sign-in",
+          "/api/sign-in-status",
           "/api/sign-out",
           "/api/distribute",
         ].includes(url.pathname)
@@ -216,7 +221,12 @@ http
         return respond(res, 403, { error: "Open the dashboard directly." });
       const input = await body(req);
       if (url.pathname === "/api/sign-in")
-        return respond(res, 200, info(await signIn(res, input.pin)));
+        return respond(res,200,microsoftRequired?await beginMicrosoft(res):info(await signIn(res,input.pin)));
+      if(url.pathname==="/api/sign-in-status"){
+        if(!microsoftRequired)return respond(res,404,{error:"Microsoft sign-in is not enabled."});
+        const result=await completeMicrosoft(req,res);
+        return respond(res,200,result.pending?result:info(result.staff));
+      }
       if (url.pathname === "/api/sign-out") {
         signOut(req, res);
         return respond(res, 200, info());
@@ -224,7 +234,7 @@ http
       const admin = await administrator(req);
       if (!["/api/review", "/api/inspect-product", "/api/rate-dependencies"].includes(url.pathname) && !admin)
         return respond(res, 403, {
-          error: "Sign in as a Spec administrator to make changes.",
+          error: microsoftRequired?"Microsoft administrator required.":"Sign in as a Spec administrator to make changes.",
         });
       if (input.edit !== state.edit)
         return respond(res, 409, {
@@ -275,9 +285,13 @@ http
       if (url.pathname === "/api/publish") {
         if (input.confirmation !== "PUBLISH")
           throw Error("Type PUBLISH to confirm the pricing release.");
-        const renewed = await verifyPin(input.pin);
-        if (renewed.staff.id !== admin.id)
-          throw Error("Confirm using your own administrator PIN.");
+        if(microsoftRequired){
+          const renewed=await administrator(req);
+          if(!renewed||renewed.id!==admin.id)throw Error("Confirm using your verified Microsoft account.");
+        }else{
+          const renewed=await verifyPin(input.pin);
+          if(renewed.staff.id!==admin.id)throw Error("Confirm using your own administrator PIN.");
+        }
         if (input.edit !== state.edit)
           return respond(res, 409, {
             error: "A newer draft exists. Reload before continuing.",
