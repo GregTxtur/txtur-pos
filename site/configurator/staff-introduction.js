@@ -1,6 +1,9 @@
 window.TXTURIntroduction = function (categories, catalog) {
   const trigger = document.querySelector('[data-introduction]');
-  if (!trigger) return;
+  if (!trigger || trigger.dataset.introductionReady) return;
+  trigger.dataset.introductionReady='true';
+  // Block is configured as a custom sectional; its public collection is listed under sofas.
+  if(categories.has('sectionals')&&!catalog.some(item=>item.category==='sectionals'&&item.family==='Block'))catalog=[...catalog,{category:'sectionals',family:'Block',title:'',path:'',collectionLink:'/collections/#sofas-block'}];
   const dialog = document.createElement('dialog');
   dialog.className = 'staff-introduction';
   dialog.setAttribute('aria-labelledby','staff-introduction-title');
@@ -26,7 +29,7 @@ window.TXTURIntroduction = function (categories, catalog) {
   const source = window.TXTURCart;
   function choices(name, options, defaultValue='') {
     const group=dialog.querySelector(`[data-choice="${name}"]`);
-    for(const [value,label] of options){const wrap=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name=name;input.value=value;input.checked=value===defaultValue;wrap.append(input,document.createTextNode(label));group.append(wrap);}
+    for(const [value,label] of options){const wrap=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name=name;input.value=value;input.defaultChecked=input.checked=value===defaultValue;wrap.append(input,document.createTextNode(label));group.append(wrap);}
   }
   choices('preference',[['','None yet'],['Showroom','Showroom'],['Remote','Remote'],['In-home','In-home']]);
   choices('scope',[['','Unspecified'],['single_piece','A single piece'],['one_room','One room'],['several_rooms','Several rooms'],['entire_home','Entire home'],['exploring','Still exploring']]);
@@ -39,24 +42,27 @@ window.TXTURIntroduction = function (categories, catalog) {
     const rows=catalog.filter(item=>item.category===fields.category.value);
     const families=[...new Set(rows.map(item=>item.family))];
     setOptions(fields.collection,families.map(name=>[name,name]),'All collections',collection);
-    setOptions(fields.product,rows.filter(item=>item.family===fields.collection.value).map(item=>[item.path,item.title]),'All products',product);
+    setOptions(fields.product,rows.filter(item=>item.family===fields.collection.value&&item.path&&item.title).map(item=>[item.path,item.title]),'All products',product);
   }
   const slug=value=>value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   function interest() {
     const category=categories.get(fields.category.value)||'',collection=fields.collection.value;
-    const product=catalog.find(item=>item.path===fields.product.value);
-    const link=product ? new URL(product.path,origin).href : collection ? `${origin}/collections/#${fields.category.value}-${slug(collection)}` : category ? `${origin}/collections/#${fields.category.value}` : `${origin}/`;
+    const product=fields.product.value?catalog.find(item=>item.path===fields.product.value&&item.category===fields.category.value&&item.family===fields.collection.value):null;
+    const match=catalog.find(item=>item.category===fields.category.value&&item.family===collection&&item.collectionLink);
+    const link=product ? new URL(product.path,origin).href : collection ? (match?new URL(match.collectionLink,origin).href:`${origin}/collections/#${fields.category.value}-${slug(collection)}`) : category ? `${origin}/collections/#${fields.category.value}` : `${origin}/`;
     return {category,collection,product:product?.title||'',link};
   }
   function message() {
     const {category,collection,product,link}=interest();
     const first=fields.firstName.value.trim(),last=fields.lastName.value.trim(),title=fields.honorific.value;
     const greeting=last ? (title?`${title} ${last},`:[first,last].filter(Boolean).join(' ')+',') : 'Hello,';
-    let subject,paragraphs;
-    if(product){subject=`The ${product} we discussed`;paragraphs=['Thank you so much for stopping by TXTUR. It was a pleasure speaking with you.',`I’ve included a link to the ${product} we discussed, where you can explore the available configurations, materials and finishes.`,link,'We take great pride in what we make and appreciate your interest in our furniture.'];}
-    else if(collection){subject=`The ${collection} collection at TXTUR`;paragraphs=[`Thank you for visiting TXTUR. I enjoyed our conversation about the ${collection} collection.`,`I've included a link below so you can explore the different pieces and configurations we offer.`,link,'We would be delighted to help you find something that feels right for your home.'];}
-    else if(category){subject=`Exploring our ${category} collection`;paragraphs=['Thank you so much for stopping by TXTUR. It was a pleasure speaking with you.',`As we discussed, I've included a link to our ${category} collection for you to explore at your leisure.`,link,'I hope you enjoy discovering a little more of what we make.'];}
-    else {subject='Thank you for visiting TXTUR';paragraphs=['Thank you so much for stopping by TXTUR. It was a pleasure speaking with you and sharing a little about what we do.','We take great pride in the furniture we make and always enjoy connecting with people who appreciate it.',link];}
+    const paragraphs=['Thank you so much for stopping by TXTUR. It was a pleasure speaking with you.'];
+    let subject='Thank you for visiting TXTUR';
+    if(product){subject=`The ${product} we discussed`;paragraphs.push(`I've included a link to the ${product} we discussed, where you can explore the available configurations, materials and finishes.`,link);}
+    else if(collection){subject=`The ${collection} collection at TXTUR`;paragraphs.push(`I've included a link to our ${collection} collection so you can explore the pieces and configurations we offer.`,link);}
+    else if(category){subject=`Exploring ${category} at TXTUR`;paragraphs.push(`I've included a link to our ${category.toLowerCase()} for you to explore at your leisure.`,link);}
+    else paragraphs.push('I have included a link to our website so you can explore our furniture at your leisure.',link);
+    paragraphs.push('We take great pride in the furniture we make and always enjoy connecting with people who appreciate it.');
     const appointment={Showroom:'We would love to welcome you back to our showroom and spend some time exploring your ideas together. Our sales team will be in touch to coordinate a convenient time for your visit.',Remote:'We would be delighted to explore your ideas with you remotely. Our sales team will be in touch to coordinate a convenient time for your consultation.','In-home':'We would love the opportunity to learn more about your home and what you have in mind. Our sales team will be in touch to discuss your project and coordinate an in-home consultation.'}[fields.preference.value];
     if(appointment)paragraphs.push(appointment);
     return {subject,body:[greeting,...paragraphs,`Warm regards,\n${context?.rep?.name||'TXTUR'}\nTXTUR`].join('\n\n')};
@@ -70,7 +76,7 @@ window.TXTURIntroduction = function (categories, catalog) {
     context=source?.introductionContext?.();form.reset();status.textContent='';finished=false;identity='SALE-'+crypto.randomUUID();
     setOptions(fields.category,[...categories.entries()],'General');updateTree();
     const name=(context?.customer?.name||'').trim().split(/\s+/).filter(Boolean);
-    fields.firstName.value=name.slice(0,-1).join(' ');fields.lastName.value=name.at(-1)||'';fields.email.value=context?.customer?.email||'';
+    fields.firstName.value=context?.customer?.firstName??name.slice(0,-1).join(' ');fields.lastName.value=context?.customer?.lastName??name.at(-1)??'';fields.email.value=context?.customer?.email||'';
     dialog.querySelector('[data-appointment]').hidden=true;updateMessage(true);setBusy(false);dialog.showModal();fields.email.focus();
   };
   function setBusy(value){busy=value;for(const b of form.querySelectorAll('button'))b.disabled=value||finished;}
@@ -81,6 +87,7 @@ window.TXTURIntroduction = function (categories, catalog) {
     if(event.target.name==='preference')dialog.querySelector('[data-appointment]').hidden=!fields.preference.value;
     if(!['subject','body'].includes(event.target.name))updateMessage();
   });
+  form.addEventListener('input',event=>{if(['honorific','firstName','lastName','email'].includes(event.target.name))updateMessage();});
   dialog.querySelector('[data-reset-message]').onclick=()=>updateMessage(true);
   async function submit(mode){
     if(busy||finished||!form.reportValidity())return;
@@ -119,6 +126,8 @@ if (document.currentScript?.hasAttribute('data-load-catalog')) {
         }
       }
       if (!catalog.length) throw Error('Catalog unavailable');
+      const staffResponse=await fetch('/configurator/staff-only-products.json');
+      if(staffResponse.ok){const staff=await staffResponse.json();catalog.push(...staff.products);}
       window.TXTURIntroduction(categories,catalog);
       trigger.click();
     } catch {

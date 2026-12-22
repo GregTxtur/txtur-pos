@@ -358,6 +358,16 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     const {owner,...plan} = record;
     return {plan};
   }
+  if (request.posLookup === 'quoteLatestForProject') {
+    const id=String(request.salesOpportunityId||'');
+    if(!/^SALE-[a-zA-Z0-9_-]{1,90}$/.test(id)||!projectBridge)throw Error('Select a valid shared Sales ID.');
+    const {opportunity}=await projectBridge(profile(user),{action:'get',id});
+    if(!opportunity||opportunity.id!==id)throw Error('This sales record is unavailable.');
+    const latest=fs.readdirSync(root).filter(file=>/^QT-[a-f0-9-]{36}\.json$/.test(file)).map(read)
+      .filter(record=>record.cart.salesOpportunityId===id)
+      .sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||b.revision-a.revision)[0];
+    return {quote:latest?withActivity(latest):null};
+  }
   if (request.posLookup === 'quoteFind') {
     const term = String(request.search || '').trim().toLowerCase();
     const sales = new Map();
@@ -373,7 +383,7 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     return {quotes:fs.readdirSync(root)
       .filter(file => /^QT-[a-f0-9-]{36}\.json$/.test(file))
       .map(read).filter(record => sales.has(record.cart.salesOpportunityId) ||
-        [record.number,record.cart.salesProjectId,record.cart.salesTitle,record.cart.customer?.name,record.cart.customer?.email]
+        [record.number,record.cart.salesOpportunityId,record.cart.salesProjectId,record.cart.salesTitle,record.cart.customer?.name,record.cart.customer?.email]
           .some(value => String(value ?? '').toLowerCase().includes(term.replace(/^#/,''))))
       .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0,20).map(record=>{
         const project=sales.get(record.cart.salesOpportunityId);

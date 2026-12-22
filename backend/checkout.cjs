@@ -497,7 +497,7 @@ if (require.main === module) {
       const {servePosQuotes} = require('./pos-quotes.cjs');
       const {staff} = await servePosQuotes(configPath,{posLookup:'quoteStaffStatus',session:cart.session});
       if (!staff) throw Error('Sign in to the register before linking a Sales opportunity.');
-      const allowed=new Set(['list','search','get','create','promote','updateCustomer','customerHistory','rename','assign','quoteRead','introductionSubmit']);
+      const allowed=new Set(['list','search','get','create','promote','updateCustomer','customerHistory','rename','assign','reopen','quoteRead','introductionSubmit']);
       if(!allowed.has(cart.request?.action))throw Error('Unsupported Sales action.');
       if(cart.request.action!=='quoteRead'){
         const {requestProject}=require('./project-link.cjs');

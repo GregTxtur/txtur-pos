@@ -62,15 +62,16 @@ if (typeof document !== 'undefined') (() => {
   const header = document.querySelector('.header-row');
   if (!header) return;
   const staff = document.body.hasAttribute('data-staff-register');
-  const previewOnly = document.body.hasAttribute('data-preview-only');
+  const hostedRegister = document.body.hasAttribute('data-staff-hosted');
+  const previewOnly = document.body.hasAttribute('data-preview-only') && !hostedRegister;
   const study = document.body.hasAttribute('data-staff-study');
   const oldLanPreview = study && location.port === '60446';
   const lanDemo = oldLanPreview || (study && location.port === '60448');
-  const connectedStudy = lanDemo || (study && (location.protocol === 'https:' || ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456', '60526', '60623'].includes(location.port)));
+  const connectedStudy = lanDemo || (study && (hostedRegister || location.protocol === 'https:' || ['127.0.0.1', 'localhost'].includes(location.hostname) && ['60445', '60456', '60526', '60623', '60727'].includes(location.port)));
   if (lanDemo) {
     const banner = document.querySelector('.staff-preview-note');
     if (banner) {
-      banner.textContent = 'Wi-Fi test register · Shopify payments unavailable';
+      banner.hidden=false;banner.textContent = 'Wi-Fi test register · Shopify payments unavailable';
       if (oldLanPreview) {
         const updated = new URL(location.href);
         updated.port = '60448';
@@ -88,7 +89,7 @@ if (typeof document !== 'undefined') (() => {
   let showCustomerForm;
   let discountsButton;
   let clearCartButton;
-  let refreshCustomerLabel, scheduleCartSync, applyPlannerProject;
+  let refreshCustomerLabel, scheduleCartSync, applyPlannerProject, selectCustomerProject, newCustomerSale, resumeSavedQuote;
   let localStaffSession = sessionStorage.getItem('txtur-quote-staff') || '';
   let localQuote;
   try { localQuote = JSON.parse(sessionStorage.getItem('txtur-active-quote')); } catch {}
@@ -160,6 +161,8 @@ if (typeof document !== 'undefined') (() => {
     scheduleCartSync?.();
   }
   if (staff) {
+    const customerDialog = study ? document.createElement('dialog') : null;
+    if (customerDialog) {customerDialog.className='txtur-cart staff-customer-dialog';customerDialog.setAttribute('aria-labelledby','staff-customer-title');customerDialog.innerHTML='<header><h2 id="staff-customer-title">Add customer</h2><button type="button" data-close>Close</button></header>';document.body.append(customerDialog);customerDialog.querySelector('[data-close]').onclick=()=>customerDialog.close();}
     const customerPanel = document.createElement('section');
     customerPanel.className = 'txtur-staff-customer';
     customerPanel.innerHTML = `<form>
@@ -177,8 +180,9 @@ if (typeof document !== 'undefined') (() => {
       <button type="submit" class="txtur-add-cart">Save Customer</button>
       ${connectedStudy ? '<button type="button" data-remove-customer>Remove customer from sale</button>' : ''}
     </form>`;
-    customerPanel.hidden = true;
-    if (!connectedStudy) dialog.querySelector('header').after(customerPanel);
+    customerPanel.hidden = !customerDialog;
+    if (customerDialog) customerDialog.append(customerPanel);
+    else if (!connectedStudy) dialog.querySelector('header').after(customerPanel);
     const form = customerPanel.querySelector('form');
     const customerButton = document.createElement('button');
     customerButton.type = 'button';
@@ -189,9 +193,10 @@ if (typeof document !== 'undefined') (() => {
       const tools = document.createElement('div');
       tools.className = 'staff-sale-tools';
       tools.append(customerButton);
-      actions.prepend(tools,customerPanel);
-    } else dialog.querySelector('[data-close]').before(customerButton);
+      actions.prepend(tools);if(!customerDialog)actions.prepend(customerPanel);
+    } else if(!customerDialog)dialog.querySelector('[data-close]').before(customerButton);
     showCustomerForm = () => {
+      if (customerDialog) {if(!customerDialog.open)customerButton.click();return;}
       if (customerPanel.hidden) customerButton.click();
       customerPanel.scrollIntoView({block:'nearest'});
     };
@@ -203,14 +208,16 @@ if (typeof document !== 'undefined') (() => {
     refreshCustomerLabel = customerLabel;
     customerLabel();
     form.querySelector('[data-remove-customer]')?.addEventListener('click', () => {
-      clearCustomer();
+      clearCustomer();selectedProject=null;selectedNewSale=false;
       for (const field of form.elements) if (field.name) field.value = connectedStudy && field.name === 'state' ? 'VA' : '';
       delete form.elements.email.dataset.shopifyEmail;
       form.elements.firstName.focus();
       render();
     });
     customerButton.setAttribute('aria-expanded', 'false');
+    let selectedProject=null,selectedNewSale=false;
     customerButton.addEventListener('click', () => {
+      if(customerDialog){selectedProject=null;selectedNewSale=false;customerDialog.querySelector('h2').textContent=customer?'Edit customer':'Add customer';for(const field of form.elements)if(field.name)field.value=customer?.[field.name]||(connectedStudy&&field.name==='state'?'VA':'');customerDialog.showModal();customerDialog.querySelector('input[type=search]')?.focus();return;}
       customerPanel.hidden = !customerPanel.hidden;
       customerButton.setAttribute('aria-expanded', String(!customerPanel.hidden));
       if (!customerPanel.hidden) {
@@ -218,12 +225,18 @@ if (typeof document !== 'undefined') (() => {
         form.elements.email.focus();
       }
     });
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
       if (busy) return;
       const previousCustomer = customer;
+      if(selectedProject||selectedNewSale){try{if(selectedProject&&form.elements.email.value.trim().toLowerCase()!==selectedProject.email.toLowerCase())throw Error('The email must match the selected Sales ID.');
+        if(selectedProject&&await selectCustomerProject?.(selectedProject)){customerDialog.close();open();return;}
+        if(selectedNewSale||(!selectedProject&&previousCustomer?.email&&previousCustomer.email.toLowerCase()!==form.elements.email.value.trim().toLowerCase()))await newCustomerSale?.();
+      }catch(error){customerPanel.querySelector('[data-customer-status]').textContent=error.message;return;}}
+      const linkedCustomer=customer;
       customer = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key, value.trim()]));
       customer.name = [customer.firstName, customer.lastName].filter(Boolean).join(' ');
+      if(selectedProject&&linkedCustomer?.email===customer.email)customer={...linkedCustomer,...customer};
       if (customer.shopifyId && form.elements.email.dataset.shopifyEmail !== customer.email &&
           customer.email !== previousCustomer?.email) delete customer.shopifyId;
       sessionStorage.setItem(customerKey, JSON.stringify(customer));
@@ -234,39 +247,24 @@ if (typeof document !== 'undefined') (() => {
       sessionStorage.removeItem(attemptKey);
       sessionStorage.removeItem(draftKey);
       customerLabel();
-      customerPanel.hidden = true;
+      if(customerDialog)customerDialog.close();else customerPanel.hidden = true;
       customerButton.setAttribute('aria-expanded', 'false');
       customerButton.focus();
       render();
       scheduleCartSync?.();
     });
-    if (connectedStudy && !lanDemo) {
-      const customerSearch = document.createElement('dialog');
-      customerSearch.className = 'txtur-cart staff-quote-search staff-shopify-search';
-      customerSearch.setAttribute('aria-labelledby','staff-shopify-search-title');
-      customerSearch.innerHTML = '<header><h2 id="staff-shopify-search-title">Find Shopify customer</h2><button type="button" data-close>Close</button></header><form role="search"><label for="staff-shopify-search-input">Customer name, email, or phone</label><div class="staff-shopify-search-fields"><input id="staff-shopify-search-input" name="search" type="search" autocomplete="off" minlength="3" required><button type="submit" class="txtur-add-cart">Search</button></div></form><p role="status"></p><ul></ul>';
-      document.body.append(customerSearch);
+    if (study && !lanDemo) {
+      const customerSearch = document.createElement('section');
+      customerSearch.className = 'staff-customer-search';
+      customerSearch.innerHTML = '<h3>Find an existing customer</h3><form role="search"><label for="staff-shopify-search-input">Name, email, phone, project title or Sales ID</label><div class="staff-shopify-search-fields"><input id="staff-shopify-search-input" name="search" type="search" autocomplete="off" minlength="2" required><button type="submit" class="txtur-add-cart">Search</button></div></form><p role="status"></p><ul></ul>';
+      customerPanel.prepend(customerSearch);
       const finder = customerSearch.querySelector('form');
       const searchStatus = customerSearch.querySelector('[role=status]');
       const results = customerSearch.querySelector('ul');
-      const findCustomer = document.createElement('button');
-      findCustomer.type = 'button';
-      findCustomer.className = 'txtur-staff-trigger';
-      findCustomer.textContent = 'Find Shopify customer';
-      const addressStatus = document.createElement('p');
-      addressStatus.setAttribute('role','status');
-      customerPanel.prepend(findCustomer,addressStatus);
-      let searchVersion = 0;
-      findCustomer.addEventListener('click',()=>{
-        finder.reset();
-        results.replaceChildren();
-        searchStatus.textContent = '';
-        finder.querySelector('button').disabled = false;
-        customerSearch.showModal();
-        finder.elements.search.focus();
-      });
-      customerSearch.querySelector('[data-close]').addEventListener('click',()=>customerSearch.close());
-      customerSearch.addEventListener('close',()=>{ ++searchVersion; });
+      const addressStatus = document.createElement('p');addressStatus.setAttribute('role','status');addressStatus.dataset.customerStatus='';
+      const newHeading=document.createElement('h3');newHeading.textContent='Customer details';form.before(newHeading,addressStatus);
+      let searchVersion=0;
+      customerDialog?.addEventListener('close',()=>{++searchVersion;finder.reset();results.replaceChildren();searchStatus.textContent='';});
       let selectedCustomer;
       const saveAddress = document.createElement('button');
       saveAddress.type = 'button';
@@ -296,43 +294,45 @@ if (typeof document !== 'undefined') (() => {
         const button = finder.querySelector('button');
         button.disabled = true;
         results.replaceChildren();
-        searchStatus.textContent = 'Searching Shopify…';
+        searchStatus.textContent = 'Searching customer records…';
         try {
-          const {customers} = await post({posLookup:'customers', session:localStaffSession, search:finder.elements.search.value});
-          if (version !== searchVersion || !customerSearch.open) return;
-          searchStatus.textContent = customers.length ? 'Select a customer to add to the sale.' : 'No matching customers.';
-          for (const record of customers) {
-            const choice = document.createElement('button');
-            choice.type = 'button';
-            const row = document.createElement('li');
-            const copy = document.createElement('span');
-            const name = document.createElement('strong');
-            name.textContent = [record.firstName,record.lastName].filter(Boolean).join(' ') || record.email || 'Shopify customer';
-            const contact = document.createElement('small');
-            contact.textContent = [record.email !== name.textContent && record.email,record.phone].filter(Boolean).join(' · ');
-            copy.append(name);
-            if (contact.textContent) copy.append(contact);
-            choice.append(copy);
-            choice.addEventListener('click', () => {
-              selectedCustomer = record;
-              form.elements.shopifyId.value = record.id;
-              form.elements.email.dataset.shopifyEmail = record.email;
-              for (const name of ['firstName','lastName','email','phone','street','unit','city','state','zip']) {
-                form.elements[name].value = record[name] || '';
-              }
-              saveAddress.hidden = false;
-              addressStatus.textContent = '';
-              customerSearch.close();
-              form.elements.email.focus();
-            });
-            row.append(choice);
+          const query=finder.elements.search.value.trim();
+          if(!connectedStudy||!localStaffSession)throw Error('Sign in to the connected register to search Thread and Shopify.');
+          const outcomes=await Promise.allSettled([window.TXTURSalesLink.request('search',{query}),query.length>=3?post({posLookup:'customers',session:localStaffSession,search:query}):Promise.resolve({customers:[]}),post({posLookup:'quoteFind',session:localStaffSession,search:query})]);
+          if(version!==searchVersion||!customerDialog?.open)return;
+          const thread=outcomes[0].status==='fulfilled'?outcomes[0].value.customers||[]:[];
+          const shopify=outcomes[1].status==='fulfilled'?outcomes[1].value.customers||[]:[];
+          const quotes=outcomes[2].status==='fulfilled'?outcomes[2].value.quotes||[]:[];
+          const quoteByProject=new Map();for(const record of quotes)if(record.cart.salesOpportunityId&&!quoteByProject.has(record.cart.salesOpportunityId))quoteByProject.set(record.cart.salesOpportunityId,record);
+          const byEmail=new Map(shopify.filter(record=>record.email).map(record=>[record.email.toLowerCase(),record]));
+          const merged=thread.map(record=>{const shop=byEmail.get((record.email||'').toLowerCase());if(shop)byEmail.delete(record.email.toLowerCase());const parts=(record.name||'').split(/\s+/);return {...shop,firstName:shop?.firstName||parts[0]||'',lastName:shop?.lastName||parts.slice(1).join(' '),email:record.email||shop?.email||'',phone:record.phone||shop?.phone||'',shopifyId:record.shopifyId||shop?.id,projects:record.projects||[],leads:record.leads||[],archived:record.archived||[],source:'Thread'+(shop?' · Shopify':'')};});
+          for(const record of shopify)if(!record.email||byEmail.has(record.email.toLowerCase()))merged.push({...record,shopifyId:record.id,source:'Shopify'});
+          const unavailable=outcomes.map((outcome,i)=>outcome.status==='rejected'?['Thread','Shopify','saved quotes'][i]:'').filter(Boolean);
+          searchStatus.textContent=(merged.length||quotes.length?'Choose a new sale or continue an existing sales record.':'No matching customers or saved quotes.')+(unavailable.length?' '+unavailable.join(' and ')+' unavailable.':'');
+          function selectRecord(record,project=null){
+            selectedProject=project;selectedNewSale=!project;selectedCustomer=record.shopifyId?{...record,id:record.shopifyId}:null;
+            form.elements.shopifyId.value=record.shopifyId||'';form.elements.email.dataset.shopifyEmail=record.email||'';
+            for(const name of ['firstName','lastName','email','phone','street','unit','city','state','zip'])form.elements[name].value=record[name]||'';
+            saveAddress.hidden=!selectedCustomer;addressStatus.textContent=project?'Continue '+window.TXTURSalesLink.label(project)+(project.archivedStatus?' · '+project.archivedStatus:''):'New sale for selected customer. Save to continue.';
+            form.elements.email.focus();
+          }
+          for(const record of merged){
+            const row=document.createElement('li');const identity=document.createElement('strong');identity.textContent=[record.firstName,record.lastName].filter(Boolean).join(' ')||record.email||'Customer';
+            const meta=document.createElement('small');meta.textContent=[record.email,record.phone,record.source].filter(Boolean).join(' · ');row.append(identity,meta);
+            const use=document.createElement('button');use.type='button';use.textContent='Start new sale';use.onclick=()=>selectRecord(record);row.append(use);
+            for(const project of [...(record.projects||[]),...(record.archived||[]),...(record.leads||[])]){
+              const choice=document.createElement('button');choice.type='button';
+              const saved=quoteByProject.get(project.id);
+              choice.textContent=(project.archivedStatus?'Reopen '+project.archivedStatus+' · ':project.projectId?'Continue · ':'Continue lead · ')+window.TXTURSalesLink.label(project)+(saved?' · Saved cart':'');
+              choice.disabled=['Converted'].includes(project.archivedStatus);choice.onclick=()=>selectRecord(record,project);row.append(choice);
+            }
             results.append(row);
           }
-        } catch (error) {
-          if (version === searchVersion && customerSearch.open) searchStatus.textContent = error.message;
-        } finally {
-          if (version === searchVersion) button.disabled = false;
-        }
+          const displayed=new Set(merged.flatMap(record=>[...(record.projects||[]),...(record.archived||[]),...(record.leads||[])].map(project=>project.id)));
+          const shownQuotes=new Set();
+          for(const saved of quotes){const identity=saved.cart.salesOpportunityId||saved.number;if(displayed.has(identity)||shownQuotes.has(identity))continue;shownQuotes.add(identity);const row=document.createElement('li');const choice=document.createElement('button');choice.type='button';choice.textContent='Open saved quote · '+(saved.cart.salesTitle||saved.cart.customer?.name||saved.cart.customer?.email||'Customer')+(saved.cart.salesProjectId?' · Sales ID '+saved.cart.salesProjectId:'');choice.onclick=async()=>{try{if(await resumeSavedQuote?.(saved))customerDialog.close();}catch(error){searchStatus.textContent=error.message;}};row.append(choice);results.append(row);}
+        } catch (error) {if(version===searchVersion)searchStatus.textContent=error.message;}
+        finally {if(version===searchVersion)button.disabled=false;}
       });
     }
     const staffButton = document.createElement('button');
@@ -340,10 +340,7 @@ if (typeof document !== 'undefined') (() => {
     staffButton.className = 'txtur-staff-trigger';
     staffButton.textContent = study ? (customer ? 'Edit customer' : 'Add customer') : 'Add or Edit Customer';
     (document.querySelector('[data-customer-tile]') || header).append(staffButton);
-    staffButton.addEventListener('click', () => {
-      open();
-      if (customerPanel.hidden) customerButton.click();
-    });
+    staffButton.addEventListener('click', () => {if(customerDialog)showCustomerForm();else {open();if(customerPanel.hidden)customerButton.click();}});
   }
   const list = dialog.querySelector('ul');
   const total = dialog.querySelector('[data-total]');
@@ -463,7 +460,7 @@ if (typeof document !== 'undefined') (() => {
   addressForm.elements.state.append(...stateNames.map(([code, name]) =>
     new Option(name, code, connectedStudy && code === 'VA', connectedStudy && code === 'VA')));
   if (staff) {
-    dialog.querySelector('.staff-address select').replaceChildren(
+    document.querySelector('.txtur-staff-customer .staff-address select').replaceChildren(
       ...Array.from(addressForm.elements.state.options, option => option.cloneNode(true)));
     for (const field of addressForm.elements) {
       if (field.name && customer?.[field.name]) field.value = customer[field.name];
@@ -1117,9 +1114,17 @@ if (typeof document !== 'undefined') (() => {
   if (connectedStudy) {
     const tools = document.createElement('div');
     tools.className = 'staff-location-options';
-    tools.innerHTML = '<span data-staff-name></span><button type="button" data-staff-account hidden>Staff</button><button type="button" data-switch>Switch staff</button><button type="button" data-print-tags>Print tags</button><button type="button" data-find-quote>Search quotes</button><button type="button" data-clear-cart>Clear cart</button>';
+    tools.innerHTML = '<span data-staff-name></span><button type="button" data-staff-account hidden>Staff</button><button type="button" data-switch>Log out</button><button type="button" data-print-tags>Tag</button><button type="button" data-clear-cart>Clear</button>';
     const staffButton = tools.querySelector('[data-staff-account]');
+    const staffName=tools.querySelector('[data-staff-name]');staffName.className='staff-identity';header.append(staffName);
     printTags = tools.querySelector('[data-print-tags]');
+    const clearAction=tools.querySelector('[data-clear-cart]');
+    const registerActions=document.querySelector('.staff-register-actions');
+    if(registerActions){
+      const divider=()=>{const node=document.createElement('span');node.className='staff-action-separator';node.setAttribute('aria-hidden','true');return node;};
+      clearAction.className='staff-header-action';printTags.className='staff-header-action';
+      registerActions.prepend(clearAction,divider(),printTags,divider());
+    }
     printTags.addEventListener('click', openShowroomTags);
     const gate = document.createElement('dialog');
     gate.className = 'txtur-cart pos-pin-gate';
@@ -1131,11 +1136,6 @@ if (typeof document !== 'undefined') (() => {
     staffDialog.setAttribute('aria-labelledby','pos-staff-title');
     staffDialog.innerHTML = '<header><h2 id="pos-staff-title">Staff</h2><button type="button" data-close>Done</button></header><div class="pos-staff-list"></div><button type="button" data-add-staff>Add staff account</button><form hidden><input type="hidden" name="id"><h3></h3><label>First name<input name="firstName" required maxlength="80"></label><label>Last name<input name="lastName" required maxlength="80"></label><label>Company email<input name="email" required type="email"></label><label>Role<select name="role"><option value="associate">Sales Associate</option><option value="admin">Administrator</option></select></label><label>Showroom Access<select name="showroom"><option value="roanoke">Roanoke</option><option value="richmond">Richmond</option><option value="both">Both Showrooms</option></select></label><label>Four-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label><div class="staff-location-options"><button>Save staff account</button><button type="button" data-cancel-edit>Cancel</button></div></form><p role="status"></p>';
     document.body.append(gate,staffDialog);
-    const resume = document.createElement('dialog');
-    resume.className = 'txtur-cart staff-quote-search';
-    resume.setAttribute('aria-labelledby','staff-quote-search-title');
-    resume.innerHTML = '<header><h2 id="staff-quote-search-title">Search quotes</h2><button type="button" data-close>Close</button></header><form role="search"><label for="staff-quote-search-input">Quote number, customer name, or email</label><input id="staff-quote-search-input" name="search" type="search" autocomplete="off"></form><p role="status"></p><ul></ul>';
-    document.body.append(resume);
     const quoteStatus = document.createElement('p');
     quoteStatus.setAttribute('role','status');
     const dashboard = document.createElement('section');
@@ -1318,6 +1318,25 @@ if (typeof document !== 'undefined') (() => {
       editShared.hidden=false;
     }
     applyPlannerProject=async id=>{pendingSalesId=id;await refreshProject();};
+    newCustomerSale=async()=>{
+      if(!salesId&&!pendingSalesId&&!localQuote)return;
+      if(!confirm('Start a new sale? The current saved project remains in Thread, but unsaved cart changes will be discarded.'))throw Error('Current sale kept.');
+      resetCart(true);pendingSalesId='';
+    };
+    selectCustomerProject=async selected=>{
+      const {opportunity:current}=await salesBridge.request('get',{id:selected.id});
+      if(current.archivedStatus==='Converted')throw Error('This project has converted to an order. Start a new sale to serve the customer again.');
+      const {quote:latest}=await post({posLookup:'quoteLatestForProject',session:localStaffSession,salesOpportunityId:current.id});
+      window.TXTURCompare?.assertProject(current);
+      if((latest&&lines.length||localQuote||salesId&&salesId!==current.id)&&!confirm('Replace the current cart with this project? Unsaved changes will be discarded.'))throw Error('Current sale kept.');
+      let opportunity=current;
+      if(current.archivedStatus){if(!confirm('Reopen this '+current.archivedStatus.toLowerCase()+' Sales ID and continue the sale?'))throw Error('Archived project kept.');
+        ({opportunity}=await salesBridge.request('reopen',{id:current.id,version:current.version}));}
+      if(!opportunity.projectId){if(!confirm('Move this lead to Drafting and continue the sale?'))throw Error('Lead kept.');({opportunity}=await salesBridge.request('promote',{id:opportunity.id,customerId:opportunity.customerId}));}
+      if(latest){restoreCart(latest.cart,latest);attachProject(opportunity);save();quoteStatus.textContent='Resumed '+salesBridge.label(opportunity)+' · revision '+latest.revision;return true;}
+      if(salesId||localQuote)resetCart(true);
+      attachProject(opportunity);save();return false;
+    };
     async function refreshProject() {
       const id=pendingSalesId||salesId;
       if(!id)return;
@@ -1367,25 +1386,11 @@ if (typeof document !== 'undefined') (() => {
     dialog.comparisonRequest=(action,data)=>post({posLookup:'quoteCompare'+action,session:localStaffSession,...data});
     dialog.emailQuoteCustomer=emailQuoteCustomer;
     dialog.syncEmailQuoteCart=()=>pushWorkspace(workspace());
-    const linkSales=document.createElement('button');
-    linkSales.type='button';linkSales.textContent='Find customer / project';
-    linkSales.hidden=!salesBridge;
     const projectLabel=document.createElement('span');
     projectLabel.className='shared-project-label';
     const editShared=document.createElement('button');
     editShared.type='button';editShared.textContent='Edit shared customer';editShared.hidden=true;
-    saveDraftButton.after(linkSales,projectLabel,editShared);
-    linkSales.onclick=async()=>{
-      try{
-        if(localQuote&&salesId)throw Error('Open a new sale to select another project.');
-        const opportunity=await salesBridge.choose({email:customer?.email,customer:customer?.name,
-          phone:customer?.phone,shopifyId:customer?.shopifyId});
-        if(customer?.email&&customer.email.toLowerCase()!==opportunity.email&&(lines.length||localQuote))
-          throw Error('Save or clear the current sale before switching customers.');
-        attachProject(opportunity);save();
-        status.textContent=salesBridge.label(opportunity);
-      }catch(error){status.textContent=error.message;}
-    };
+    saveDraftButton.after(projectLabel,editShared);
     editShared.onclick=async()=>{
       try{await refreshProject();attachProject(await salesBridge.editCustomer(linkedProject));save();}
       catch(error){status.textContent=error.message;}
@@ -1484,7 +1489,7 @@ if (typeof document !== 'undefined') (() => {
     continuePayment.addEventListener('click',() => collectPayment(false));
     sendPayment.addEventListener('click',() => collectPayment(true));
     function paintStaff() {
-      tools.querySelector('[data-staff-name]').textContent = localStaff ? `${localStaff.name} · ${localStaff.showroom === 'both' ? 'Both Showrooms' : localStaff.showroom === 'richmond' ? 'Richmond' : 'Roanoke'}` : '';
+      staffName.textContent = localStaff ? `${localStaff.name} · ${localStaff.showroom === 'both' ? 'Both Showrooms' : localStaff.showroom === 'richmond' ? 'Richmond' : 'Roanoke'}` : '';
       staffButton.hidden = centrallyManaged || !localStaff?.admin;
       const savedShowroom = locationButtons.has(localQuote?.showroom) ? localQuote.showroom : '';
       if (savedShowroom) sellingLocation.value = savedShowroom;
@@ -1643,11 +1648,11 @@ if (typeof document !== 'undefined') (() => {
       finally{button.disabled=false;}
     });
     loadStaff();
-    clearCartButton = tools.querySelector('[data-clear-cart]');
+    clearCartButton = clearAction;
     const clearCart = document.createElement('dialog');
     clearCart.className = 'txtur-cart';
     clearCart.setAttribute('aria-labelledby','staff-clear-title');
-    clearCart.innerHTML = '<h2 id="staff-clear-title">Clear cart?</h2><p>Discard the items, or clear both the items and customer.</p><div class="staff-location-options"><button type="button" data-save-clear>Save draft and clear</button><button type="button" data-discard>Discard cart</button><button type="button" data-discard-all>Discard cart and customer</button><button type="button" data-cancel>Cancel</button></div><p role="status"></p>';
+    clearCart.innerHTML = '<h2 id="staff-clear-title">Clear cart?</h2><p>Choose whether to clear the cart and keep the customer, or start over with no customer or cart.</p><div class="staff-location-options"><button type="button" data-save-clear>Save draft and clear</button><button type="button" data-discard>Clear cart only</button><button type="button" data-discard-all>Clear cart and customer</button><button type="button" data-cancel>Cancel</button></div><p role="status"></p>';
     document.body.append(clearCart);
     let clearing=false;
     clearCart.addEventListener('cancel',event=>{if(clearing)event.preventDefault();});
@@ -1659,7 +1664,7 @@ if (typeof document !== 'undefined') (() => {
       clearCart.showModal();
     });
     function resetCart(removeCustomer) {
-      lines=[];discounts={};salesId='';linkedEmail='';sharedCustomerId='';sharedProjectId='';linkedProject=null;projectLabel.textContent='';editShared.hidden=true;
+      lines=[];discounts={};salesId='';pendingSalesId='';linkedEmail='';sharedCustomerId='';sharedProjectId='';linkedProject=null;projectLabel.textContent='';editShared.hidden=true;
       if(removeCustomer){
         clearCustomer();
         fulfillment.querySelector('[value=pickup]').checked=true;
@@ -1691,13 +1696,6 @@ if (typeof document !== 'undefined') (() => {
     clearCart.querySelector('[data-discard-all]').onclick=()=>clearWorkspace(true);
     clearCart.querySelector('[data-cancel]').onclick=()=>clearCart.close();
     clearCart.querySelector('[data-save-clear]').onclick=()=>clearWorkspace(true,true);
-    const searchForm = resume.querySelector('form');
-    const searchInput = searchForm.elements.search;
-    const results = resume.querySelector('ul');
-    const searchStatus = resume.querySelector('[role=status]');
-    const savedDate = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-    let searchVersion = 0;
-    let searchTimer;
     function restoreCart(saved,reference,addressInput) {
       lines = saved.lines;
       discounts = saved.discounts || {};
@@ -1726,13 +1724,12 @@ if (typeof document !== 'undefined') (() => {
       setLocalQuote(reference);
       save();
     }
-    function reopenQuote(record) {
-      if ((lines.length || customer) && !confirm('Replace the current sale with this saved quote?')) return;
-      restoreCart(record.cart,record);
-      resume.close();
-      quoteStatus.textContent = record.cart.salesProjectId ? 'Opened Sales ID '+record.cart.salesProjectId+' · '+(record.cart.salesTitle||'Quote') : 'Opened saved quote.';
-      open();
+    async function reopenQuote(record) {
+      if(record.cart.salesOpportunityId&&salesBridge){const {opportunity}=await salesBridge.request('get',{id:record.cart.salesOpportunityId});const restored=await selectCustomerProject(opportunity);if(restored)open();return restored;}
+      if((lines.length||customer)&&!confirm('Replace the current sale with this saved quote?'))return false;
+      restoreCart(record.cart,record);quoteStatus.textContent='Opened saved quote.';open();return true;
     }
+    resumeSavedQuote=reopenQuote;
     const incomingSalesQuote=new URLSearchParams(location.search).get('salesQuote');
     if(incomingSalesQuote&&/^QT-[0-9a-f-]{36}$/.test(incomingSalesQuote)){
       document.addEventListener('txtur:staff-authenticated',async()=>{
@@ -1740,78 +1737,10 @@ if (typeof document !== 'undefined') (() => {
           const {quotes}=await post({posLookup:'quoteFind',session:localStaffSession,search:incomingSalesQuote});
           const record=quotes.find(item=>item.number===incomingSalesQuote);
           if(!record)throw Error('This linked Spec draft could not be opened.');
-          reopenQuote(record);
+          await reopenQuote(record);
         }catch(error){quoteStatus.textContent=error.message;}
       },{once:true});
     }
-    async function searchQuotes() {
-      const version = ++searchVersion;
-      const search = searchInput.value.trim();
-      results.replaceChildren();
-      searchStatus.textContent = 'Loading quotes…';
-      try {
-        const {quotes} = await post({posLookup:'quoteFind',session:localStaffSession,search});
-        if (version !== searchVersion || !resume.open) return;
-        searchStatus.textContent = quotes.length ? (search ? 'Matching quotes' : 'Recently saved') :
-          (search ? 'No quotes match your search.' : 'No saved quotes yet.');
-        for (const record of quotes) {
-          const row = document.createElement('li');
-          const choice = document.createElement('button');
-          choice.type = 'button';
-          const buyer = record.cart.customer;
-          const title = document.createElement('strong');
-          title.textContent = record.salesReference?.title || record.cart.salesTitle || buyer.name || buyer.email;
-          const meta = document.createElement('small');
-          const date = new Date(record.updatedAt);
-          meta.textContent = [record.salesReference?.salesId ? 'Sales ID '+record.salesReference.salesId : record.cart.salesProjectId ? 'Sales ID '+record.cart.salesProjectId : 'Saved quote', buyer.name, buyer.email,
-            Number.isFinite(date.getTime()) && savedDate.format(date)].filter(Boolean).join(' · ');
-          const copy = document.createElement('span');
-          copy.append(title,meta);
-          const amount = document.createElement('span');
-          amount.textContent = money.format(record.subtotal);
-          amount.setAttribute('aria-label','Merchandise subtotal ' + amount.textContent);
-          choice.append(copy,amount);
-          choice.addEventListener('click',()=>reopenQuote(record));
-          row.append(choice);
-          if(record.activity?.length){
-            const details=document.createElement('details'),summary=document.createElement('summary'),events=document.createElement('ul');
-            summary.textContent='Staff activity';
-            for(const event of record.activity){
-              const entry=document.createElement('li');
-              entry.textContent=[event.action,event.staff?.name||'Online checkout',
-                event.at && savedDate.format(new Date(event.at)),event.order].filter(Boolean).join(' · ');
-              events.append(entry);
-            }
-            details.append(summary,events);row.append(details);
-          }
-          results.append(row);
-        }
-      } catch (error) {
-        if (version === searchVersion && resume.open) searchStatus.textContent = error.message;
-      }
-    }
-    tools.querySelector('[data-find-quote]').addEventListener('click', () => {
-      searchInput.value = '';
-      resume.showModal();
-      searchInput.focus();
-      searchQuotes();
-    });
-    resume.querySelector('[data-close]').addEventListener('click',()=>resume.close());
-    resume.addEventListener('close',()=>{
-      ++searchVersion;
-      clearTimeout(searchTimer);
-    });
-    searchInput.addEventListener('input',()=>{
-      ++searchVersion;
-      clearTimeout(searchTimer);
-      results.replaceChildren();
-      searchTimer = setTimeout(searchQuotes,160);
-    });
-    searchForm.addEventListener('submit',event=>{
-      event.preventDefault();
-      clearTimeout(searchTimer);
-      searchQuotes();
-    });
   }
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   checkout.addEventListener('click', async () => {
@@ -2166,7 +2095,7 @@ if (typeof document !== 'undefined') (() => {
       }})
     }),
     ...(study && {salesEmailRecipients,introductionContext: () => ({
-      customer: customer && {name:customer.name,email:customer.email,phone:customer.phone,shopifyId:customer.shopifyId},
+      customer: customer && {name:customer.name,firstName:customer.firstName,lastName:customer.lastName,email:customer.email,phone:customer.phone,shopifyId:customer.shopifyId},
       rep: localStaff && {name:localStaff.name,email:localStaff.email},
     })}),
     quantity(before) {
