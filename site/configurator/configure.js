@@ -206,7 +206,7 @@
     panel.classList.add('txtur-table-controls');
     const sizes = [...new Set(product.tableVariants.map(build => build.size))];
     add('top','Tabletop Size',sizes.map(size => [size,size]));
-    const requestedTop = plannerLine?.size || tableTransfer?.get('tabletop');
+    const requestedTop = window.TXTURPricing.normalizeTabletopSize(product,plannerLine?.size || tableTransfer?.get('tabletop'));
     fields.top.value = sizes.includes(requestedTop) ? requestedTop : start.size;
     fields.top.closest('label').classList.add('txtur-table-size-field');
     if (product.tableVariants.some(build => build.leg)) {
@@ -240,7 +240,8 @@
   }
   if (product.tableSizes) {
     add('top','Tabletop',product.tableSizes.map(({name}) => [name,name]));
-    if (product.tableSizes.some(({name})=>name===plannerLine?.size)) fields.top.value=plannerLine.size;
+    const requestedTop = window.TXTURPricing.normalizeTabletopSize(product,plannerLine?.size);
+    if (product.tableSizes.some(({name})=>name===requestedTop)) fields.top.value=requestedTop;
   }
   if (lvlTable) {
     toggle('finish','Finish',[['clear','Osmo Clear'],['white','Osmo White']]);
@@ -1024,7 +1025,7 @@
         width:length.valueAsNumber,depth:width.valueAsNumber,
       };
     }
-    const {amount, detail, variant, deep, leather, wood, premium, factoryPending, customCut} =
+    const {amount, detail, variant, deep, leather, wood, factoryPending, customCut} =
       window.TXTURPricing.quote(product, pricing, selections);
     inventoryBuild={variant,deep};
     const configuredTitle = deep ? product.title + ', Deep Seat' : product.title;
@@ -1101,7 +1102,13 @@
       product.variants.find(build => build.layout === variant.layout && build.orientation === variant.orientation);
     updateArtwork(chaiseReference?.sku || variant?.sku ||
       ((product.variants?.length ?? 0) <= 1 ? start.sku || 'fixed-route' : null), variant, selections);
-    panel.dataset.factorySku = premium ? '' : (deep ? variant?.deepSku || '' : variant?.sku || '');
+    const tabletopBuilds = product.tableVariants || product.tableSizes;
+    const tabletopSize = product.tableVariants ? variant?.size : selections.top ?? product.tableSizes?.[0]?.name;
+    const tabletopCodes = tabletopBuilds && new Set(tabletopBuilds
+      .filter(build => (build.size || build.name) === tabletopSize).map(build => build.sku).filter(Boolean));
+    panel.dataset.factorySku = factoryPending ? '' : tabletopCodes
+      ? (tabletopCodes.size === 1 && (!customCut || customCut.bracket === customCut.top) ? [...tabletopCodes][0] : '')
+      : (deep ? variant?.deepSku || '' : variant?.sku || '');
     const selectedTableSize = product.tableSizes?.find(option => option.name === selections.top)
       ?? product.tableSizes?.[0];
     const displayBuild = selectedTableSize ?? variant;

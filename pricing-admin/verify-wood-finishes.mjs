@@ -51,7 +51,7 @@ for (const {name,root,backend} of apps) {
       }
     }
   }
-  const selections = {top:'96" x 42"',tableLeg:'wood',tableVarnish:'Nightcap'};
+  const selections = {top:'95" x 42"',tableLeg:'wood',tableVarnish:'Nightcap'};
   assert.deepEqual(readConfiguration('#'+configurationHash(selections)),selections);
   const {consoleQuote} = await import(pathToFileURL(join(config,'console-model.mjs')));
   const prices = require(join(config,'console-prices.json'));

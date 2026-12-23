@@ -66,7 +66,18 @@
     return `${width}″ long × ${depth}″ wide`;
   }
 
+  // Historic standard-size draft selections can resume against the current
+  // factory cut. An explicitly entered custom dimension is never silently reduced.
+  function normalizeTabletopSize(product, size) {
+    if (typeof size !== 'string') return size;
+    const builds = product.tableVariants || product.tableSizes;
+    if (!builds || builds.some(build => (build.size || build.name) === size)) return size;
+    const updated = size.replace(/\b96(?=\s*["”″]|\s*[xX×])/g, '95');
+    return builds.some(build => (build.size || build.name) === updated) ? updated : size;
+  }
+
   function quote(product, pricing, selections, deepPremiumOverride, trace) {
+    if (product.tableVariants || product.tableSizes) selections = {...selections,top:normalizeTabletopSize(product,selections.top)};
     const line = (label, value, detail) => { if (trace && Number.isFinite(value)) trace.push({label, value, detail}); };
     const delta = (label, before, after) => { if (Number.isFinite(before) && Number.isFinite(after) && before !== after) line(label, after-before); };
     if (selections.customCut != null) {
@@ -337,6 +348,6 @@
     return {amount, detail, variant, deep, leather, wood, premium, factoryPending,
       ...(flatDeep && {deepPremium}), ...(premium && Number.isFinite(upgrade) && {legPremium:upgrade})};
   }
-  if (typeof module === 'object') module.exports = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut};
-  else root.TXTURPricing = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut};
+  if (typeof module === 'object') module.exports = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut,normalizeTabletopSize};
+  else root.TXTURPricing = {quote,customUpholsteryRate,tabletopCutOptions,formatTabletopCut,normalizeTabletopSize};
 })(globalThis);
