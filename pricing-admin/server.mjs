@@ -38,11 +38,12 @@ const freshInstallation = !existsSync(statePath);
 let state = freshInstallation
   ? { edit: 1, draft: clone(baseline), releases: [initial] }
   : JSON.parse(readFileSync(statePath, "utf8"));
+import { migrateDeepSeatLedger } from "./deep-seat-catalog-migration.mjs";
 import { migrateTabletopLedger } from "./tabletop-catalog-migration.mjs";
 
 const fixedDepth = migrateFlatDeepPricingLedger(migrateSofaSystemLedger(state), { fresh: freshInstallation });
 const rounded = migrateRoundedDeepPricingLedger(fixedDepth, { fresh: freshInstallation });
-const migrated = migrateTabletopLedger(migrateUpholsteryLedger(rounded, { fresh: freshInstallation }), { fresh: freshInstallation });
+const migrated = migrateDeepSeatLedger(migrateTabletopLedger(migrateUpholsteryLedger(rounded, { fresh: freshInstallation }), { fresh: freshInstallation }), { fresh: freshInstallation, validate });
 validate(migrated.draft);
 function persist(next) {
   mkdirSync(dirname(statePath), { recursive: true, mode: 0o700 });
