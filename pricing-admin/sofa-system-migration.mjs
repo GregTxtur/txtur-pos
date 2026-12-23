@@ -4,13 +4,13 @@ import {isDeepStrictEqual} from 'node:util';
 import {clone,validate,addUpholsteryFields} from './model.mjs';
 
 import {applyTabletopCatalog} from './tabletop-catalog-migration.mjs';
-import {applyDeepSeatCatalog} from './deep-seat-catalog-migration.mjs';
+import {applyFrameSkuCatalog} from './deep-seat-catalog-migration.mjs';
 
 const corrections=JSON.parse(readFileSync(new URL('./sofa-system-corrections.json',import.meta.url),'utf8'));
 const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
 
 export function applySofaSystemCorrections(data,{historical=false}={}) {
-  const updated=applyDeepSeatCatalog(applyTabletopCatalog(data));
+  const updated=applyFrameSkuCatalog(applyTabletopCatalog(data));
   for(const {path,before,beforeMissing,after} of corrections) {
     const parent=path.slice(0,-1).reduce((value,key)=>value?.[key],updated);
     const key=path.at(-1);
@@ -50,7 +50,7 @@ export function restorePricingDraft(state,release) {
   // approved corrections while restoring the earlier pricing controls.
   return migrationVersion&&release.version<migrationVersion
     ? applySofaSystemCorrections(release.data,{historical:true})
-    : validate(addUpholsteryFields(applyDeepSeatCatalog(applyTabletopCatalog(release.data))));
+    : validate(addUpholsteryFields(applyFrameSkuCatalog(applyTabletopCatalog(release.data))));
 }
 
 
@@ -89,8 +89,8 @@ export function migrateUpholsteryLedger(state, {fresh=false}={}) {
   if (state.migrations?.upholsteryPricing) return state;
   const previous=state.releases.at(-1);
   if (!previous || digest(previous.data)!==previous.digest) throw Error('Matrix approval history failed integrity verification.');
-  const data=validate(addUpholsteryFields(applyDeepSeatCatalog(applyTabletopCatalog(previous.data))));
-  const draft=validate(addUpholsteryFields(applyDeepSeatCatalog(applyTabletopCatalog(state.draft))));
+  const data=validate(addUpholsteryFields(applyFrameSkuCatalog(applyTabletopCatalog(previous.data))));
+  const draft=validate(addUpholsteryFields(applyFrameSkuCatalog(applyTabletopCatalog(state.draft))));
   const releases=fresh ? state.releases : [...state.releases, {
     version:previous.version+1, created:new Date().toISOString(),
     note:'Independent upholstery rates and furniture-base pricing',

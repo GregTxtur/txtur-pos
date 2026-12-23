@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {baseline,clone,validate} from './model.mjs';
 
-import {applyDeepSeatCatalog} from './deep-seat-catalog-migration.mjs';
+import {applyFrameSkuCatalog} from './deep-seat-catalog-migration.mjs';
 
 const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
 
@@ -37,8 +37,8 @@ export function migrateTabletopLedger(state,{fresh=false}={}) {
   if(state.migrations?.tabletop95)return state;
   const previous=state.releases.at(-1);
   if(!previous||digest(previous.data)!==previous.digest)throw Error('Matrix approval history failed integrity verification.');
-  const data=validate(applyDeepSeatCatalog(applyTabletopCatalog(previous.data)));
-  const draft=validate(applyDeepSeatCatalog(applyTabletopCatalog(state.draft)));
+  const data=validate(applyFrameSkuCatalog(applyTabletopCatalog(previous.data)));
+  const draft=validate(applyFrameSkuCatalog(applyTabletopCatalog(state.draft)));
   const changed=!isDeepStrictEqual(data,previous.data);
   const releases=changed&&!fresh?[...state.releases,{
     version:previous.version+1,created:new Date().toISOString(),
