@@ -1166,6 +1166,7 @@
     const custom = selections.customUpholstery;
     const customDescription = custom && [custom.vendor,custom.type,custom.color].join(' · ');
     const chosen = !custom && selectedSwatches[leather ? 'leather' : 'fabric'];
+    if (staffMode && !belted && (chosen || custom)) selections.materialSourcing = custom ? {mode:'purchase'} : chosen.sourcing || {mode:'purchase'};
     printButton.disabled = !Number.isFinite(amount) && !document.body.classList.contains('txtur-product-review');
     printBuild = {
       title: configuredTitle,
@@ -1180,6 +1181,7 @@
         printRow('Kickplate', 'kickplate'),
         printRow('Belt color', 'belt'),
         printRow('Seat depth', 'depth', variant?.dimensions?.seatDepth && 'Standard'),
+        staffMode && selections.materialSourcing && {name:'Material source',selected:selections.materialSourcing.mode==='inventory' ? selections.materialSourcing.tu : 'Purchase new'},
         printRow('Chaise extension', 'chaiseExtension'),
         custom
           ? {name:'Custom upholstery',selected:customDescription,
@@ -1458,7 +1460,7 @@
     }
     window.TXTURSwatchPicker(swatchButton,
       () => fields.material?.value === 'leather' ? (selectedSwatches.leather?.carrollFile ? 'carroll' : 'leather') : selectedSwatches.fabric?.burchFile ? 'burch' : 'fabric',
-      (library, swatch, name, image) => {
+      (library, swatch, name, image, sourcing) => {
         customUpholstery = undefined;
         const selected = image.cloneNode();
         selected.alt = name;
@@ -1466,7 +1468,7 @@
         const caption = document.createElement('strong');
         caption.textContent = name;
         selectedSwatches[library === 'burch' ? 'fabric' : library === 'carroll' ? 'leather' : library] = {
-          image:selected,caption,file:swatch.file,...(library === 'burch' && {burchFile:swatch.file}),
+          image:selected,caption,file:swatch.file,sourcing,...(library === 'burch' && {burchFile:swatch.file}),
           ...(library === 'carroll' && {carrollFile:swatch.file}),
         };
         refresh();
@@ -1512,7 +1514,7 @@
         image.alt = swatch.name;
         const caption = document.createElement('strong');
         caption.textContent = swatch.name;
-        selectedSwatches[library] = {image, caption,file:swatch.file,...(swatch.burchFile && {burchFile:swatch.burchFile}),...(swatch.carrollFile && {carrollFile:swatch.carrollFile})};
+        selectedSwatches[library] = {image, caption,file:swatch.file,sourcing:swatch.sourcing,...(swatch.burchFile && {burchFile:swatch.burchFile}),...(swatch.carrollFile && {carrollFile:swatch.carrollFile})};
       }
       if (skipped.length) {
         const warning = armSwitch.querySelector('[data-arm-transfer-note]');
@@ -1530,7 +1532,7 @@
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const options = Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.value]));
       const swatches = Object.fromEntries(Object.entries(selectedSwatches).map(([library, item]) =>
-        [library, {src:new URL(item.image.src).pathname, name:item.caption.textContent,file:item.file,burchFile:item.burchFile,carrollFile:item.carrollFile}]));
+        [library, {src:new URL(item.image.src).pathname, name:item.caption.textContent,file:item.file,burchFile:item.burchFile,carrollFile:item.carrollFile,sourcing:item.sourcing}]));
       try {
         sessionStorage.setItem(key, JSON.stringify({target:target.pathname + target.search, options, swatches}));
       } catch {}
@@ -1558,7 +1560,7 @@
       }
       const swatchKeys = ['fabricSwatch','leatherSwatch','burchSwatch','carrollSwatch'];
       for (const [name,value] of Object.entries(options)) {
-        if (name !== 'top' && !swatchKeys.includes(name)) restore(name,value);
+        if (name !== 'top' && name !== 'materialSourcing' && !swatchKeys.includes(name)) restore(name,value);
       }
       const libraries = [
         ['burchSwatch','fabric','burch','burch-swatches.json'],
@@ -1581,7 +1583,7 @@
           caption.textContent = `${swatch.pattern} · ${swatch.color}`;
           image.alt = caption.textContent;
           image.src = '/configurator/' + directory + '/' + swatch.file.split('/').map(encodeURIComponent).join('/');
-          selectedSwatches[kind] = {image,caption,file:swatch.file,
+          selectedSwatches[kind] = {image,caption,file:swatch.file,sourcing:emailQuoteLine ? options.materialSourcing : undefined,
             ...(key === 'burchSwatch' && {burchFile:swatch.file}),
             ...(key === 'carrollSwatch' && {carrollFile:swatch.file})};
         } catch {

@@ -17,6 +17,22 @@ function tabletopFactorySku(product, variant, customCut, selectedSize) {
   return codes.size === 1 ? [...codes][0] : null;
 }
 
+function materialSourcingAttributes(selection, staffDraft, configPath, library, file, perUnit, quantity) {
+  if(!staffDraft) {
+    if(selection?.mode==='inventory')throw Error('Plant inventory allocation requires an authorized showroom sale.');
+    return [];
+  }
+  const source=selection || {mode:'purchase'};
+  if(!['purchase','inventory'].includes(source.mode) || (source.mode==='inventory' && !/^TU\s*\d+$/i.test(source.tu||'')) || (source.mode==='purchase' && source.tu))throw Error('Choose a valid material source.');
+  const ids=JSON.parse(readFileSync(join(configPath,'material-ids.json')));
+  const materialId=library&&file ? ids[library]?.[file] : null;
+  return [['Material source',source.mode==='inventory'?'Plant inventory':'Purchase new'],
+    ['Material TU',source.mode==='inventory'?source.tu.trim():null],
+    ['Material ID',materialId],
+    ['Material requirement',Number.isFinite(perUnit)&&perUnit>0?String(perUnit*quantity):null],
+    ['Material unit',Number.isFinite(perUnit)&&perUnit>0?(['leather','carroll'].includes(library)?'sq ft':'yd'):null]];
+}
+
 function draftInput(configPath, cart, delivery) {
   const staffDraft = cart.staffDraft === true && ['richmond','roanoke'].includes(cart.sellingLocation);
   const pickup = cart.fulfillment === 'pickup';
@@ -59,24 +75,28 @@ function draftInput(configPath, cart, delivery) {
       const {sectionalQuote} = require(resolve(configPath, 'sectional-order.mjs'));
       const build = line.sectional;
       const {title, amount, details, components, catalogPriced} = sectionalQuote(getSectionalCatalog(), build, catalog, quote);
+      const {assembleLinear, sectionalCatalogMatch} = require(resolve(configPath,'linear-sofa.mjs'));
+      const {assemble} = require(resolve(configPath,'sectional-engine.mjs'));
+      const {assembleBlock} = require(resolve(configPath,'sectional-block.mjs'));
+      const {sectionalRequirement} = require(resolve(configPath,'material-inventory.mjs'));
+      const block=build.system==='block';
+      const layout={...build.layout,family:build.family,block};
+      const geometry=layout.shape==='straight' ? assembleLinear(getSectionalCatalog(),layout)
+        : block?assembleBlock(getSectionalCatalog(),{...layout,enforceRunLimit:true},build.assembly)
+        : assemble(getSectionalCatalog(),{...layout,enforceRunLimit:true});
       let factorySku;
-      if (catalogPriced && build.system === 'sofa') {
-        const {assembleLinear, sectionalCatalogMatch} = require(resolve(configPath, 'linear-sofa.mjs'));
-        const {assemble} = require(resolve(configPath, 'sectional-engine.mjs'));
-        const layout = {...build.layout, family:build.family};
-        const geometry = layout.shape === 'straight'
-          ? assembleLinear(getSectionalCatalog(), {...layout,block:false})
-          : assemble(getSectionalCatalog(), {...layout,enforceRunLimit:true});
-        const match = sectionalCatalogMatch(catalog, quote, build, geometry);
-        factorySku = match && (match.deep ? match.variant.deepSku : match.variant.sku);
+      if(catalogPriced&&!block){
+        const match=sectionalCatalogMatch(catalog,quote,build,geometry);
+        factorySku=match&&(match.deep?match.variant.deepSku:match.variant.sku);
       }
+      const perUnit=sectionalRequirement(getSectionalCatalog(),geometry,block,build.cover,{matrix:catalog,quote,build});
       const swatch = build.cover === 'burch' ? burchSwatch(build.swatchFile) :
         build.cover === 'carroll' ? carrollSwatch(build.swatchFile) :
         JSON.parse(readFileSync(join(configPath,build.cover === 'leather' ? 'leathers.json' : 'swatches.json')))
           .find(sample => sample.file === build.swatchFile);
       if (!swatch) throw Error('Choose an upholstery swatch for this sectional.');
       return pricedLine(configuredProductTitle(title,build.system==='sofa'&&build.layout.depth===40), amount, [
-        ...details, ['Factory SKU', factorySku], ...(build.system==='sofa'&&build.layout.depth===40?[['Seat depth','Deep']]:[]), ['Swatch', `${swatch.pattern} · ${swatch.color}`], ['Burch SKU', build.cover === 'burch' && swatch.sku], ...componentDetails(components),
+        ...details, ['Factory SKU', factorySku], ...(build.system==='sofa'&&build.layout.depth===40?[['Seat depth','Deep']]:[]), ['Swatch', `${swatch.pattern} · ${swatch.color}`], ['Burch SKU', build.cover === 'burch' && swatch.sku], ...materialSourcingAttributes(build.materialSourcing,staffDraft,configPath,build.cover,build.swatchFile,perUnit,quantity), ...componentDetails(components),
       ]);
     }
     const product = Object.hasOwn(catalog.products, line.product) && catalog.products[line.product];
@@ -142,6 +162,13 @@ function draftInput(configPath, cart, delivery) {
     const legFinish = hasWoodFinish && (selectableWood ? options.legFinish || 'Clear Coat' : 'Clear Coat');
     const dimensions = deep ? variant.deepDimensions : variant.dimensions;
     const tabletopSku = tabletopFactorySku(product, variant, customCut, options.top);
+    const library=options.burchSwatch?'burch':options.carrollSwatch?'carroll':leather?'leather':'fabric';
+    const swatchFile=options.burchSwatch||options.carrollSwatch||options.leatherSwatch||options.fabricSwatch;
+    const {productRequirement}=require(resolve(configPath,'material-inventory.mjs'));
+    const perUnit=productRequirement(product,variant,deep,library);
+    const sourcing=product.fabric&&variant.seatStyle!=='belted'
+      ? materialSourcingAttributes(options.materialSourcing,staffDraft,configPath,library,swatchFile,perUnit,quantity)
+      : [];
     const attributes = [
       ['Cushion layout', variant.layout],
       ['Orientation', variant.orientation],
@@ -162,6 +189,7 @@ function draftInput(configPath, cart, delivery) {
       ['Upholstery grade', customRate?.label],
       ['Swatch', variant.seatStyle !== 'belted' && !custom && (carroll || burch ? `${(carroll || burch).pattern} · ${(carroll || burch).color}` : line.swatch)],
       ['Burch SKU', burch?.sku],
+      ...sourcing,
       ['Kickplate', options.kickplate],
       ['Belt color', !(product.title.startsWith('Brave Backless') && variant.seatStyle === 'upholstered') && options.belt],
       ['Leg shape', options.legShape || product.legs?.shapes[0]],
