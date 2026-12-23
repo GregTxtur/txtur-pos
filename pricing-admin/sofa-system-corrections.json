@@ -3604,16 +3604,6 @@
     "path": [
       "matrix",
       "products",
-      "roll-lounge-chair-and-a-half",
-      "allowManualFactoryIdentification"
-    ],
-    "beforeMissing": true,
-    "after": true
-  },
-  {
-    "path": [
-      "matrix",
-      "products",
       "roll-swivel-lounge-chair",
       "default",
       "deepFabricYards"
@@ -5642,16 +5632,6 @@
     ],
     "before": null,
     "after": 220
-  },
-  {
-    "path": [
-      "matrix",
-      "products",
-      "roll-swivel-wide-lounge-chair",
-      "allowManualFactoryIdentification"
-    ],
-    "beforeMissing": true,
-    "after": true
   },
   {
     "path": [

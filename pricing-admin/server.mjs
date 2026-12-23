@@ -38,12 +38,14 @@ const freshInstallation = !existsSync(statePath);
 let state = freshInstallation
   ? { edit: 1, draft: clone(baseline), releases: [initial] }
   : JSON.parse(readFileSync(statePath, "utf8"));
-import { migrateDeepSeatLedger, migrateStandardFrameLedger } from "./deep-seat-catalog-migration.mjs";
+import { migrateDeepSeatLedger, migrateStandardFrameLedger, migrateCatalogReconciliationLedger } from "./deep-seat-catalog-migration.mjs";
 import { migrateTabletopLedger } from "./tabletop-catalog-migration.mjs";
 
-const fixedDepth = migrateFlatDeepPricingLedger(migrateSofaSystemLedger(state), { fresh: freshInstallation });
-const rounded = migrateRoundedDeepPricingLedger(fixedDepth, { fresh: freshInstallation });
-const migrated = migrateStandardFrameLedger(migrateDeepSeatLedger(migrateTabletopLedger(migrateUpholsteryLedger(rounded, { fresh: freshInstallation }), { fresh: freshInstallation }), { fresh: freshInstallation, validate }), { fresh: freshInstallation, validate });
+const options = {fresh: freshInstallation, validate};
+const fixedDepth = migrateFlatDeepPricingLedger(migrateSofaSystemLedger(state), options);
+const rounded = migrateRoundedDeepPricingLedger(fixedDepth, options);
+const migrated = [migrateUpholsteryLedger, migrateTabletopLedger, migrateDeepSeatLedger,
+  migrateStandardFrameLedger, migrateCatalogReconciliationLedger].reduce((ledger, migrate) => migrate(ledger, options), rounded);
 validate(migrated.draft);
 function persist(next) {
   mkdirSync(dirname(statePath), { recursive: true, mode: 0o700 });

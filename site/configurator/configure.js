@@ -1002,6 +1002,10 @@
       selections.carrollSwatch = selectedSwatches.leather.carrollFile;
     }
     const belted = selections.seatStyle === 'belted';
+    const noBacklessBelt = panel.dataset.config.startsWith('brave-backless-') && selections.seatStyle === 'upholstered';
+    const beltControl = controls.querySelector('input[name="txtur-belt"]')?.closest('fieldset');
+    if (beltControl) beltControl.hidden = noBacklessBelt;
+    if (noBacklessBelt) delete selections.belt;
     if (belted) {
       for (const key of ['material','fabricSwatch','leatherSwatch','burchSwatch','carrollSwatch']) delete selections[key];
     }
@@ -1125,7 +1129,7 @@
     for (const [key, label] of Object.entries({...variantFields, top:'Tabletop', tableLeg:'Leg Style', tableVarnish:'Tabletop Varnish', finish:'Finish', kickplate:'Kickplate', belt:'Belt color', material:'Upholstery'})) {
       if (sectionalPlan && (key === 'layout' || key === 'orientation')) continue;
       const field = fields[key];
-      if (!field || (belted && key === 'material')) continue;
+      if (!field || (belted && key === 'material') || (noBacklessBelt && key === 'belt')) continue;
       const heading = document.createElement('dt');
       heading.textContent = label;
       const value = document.createElement('dd');

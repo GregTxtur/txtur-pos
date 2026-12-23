@@ -108,7 +108,8 @@
     "/collections/sway-wide-lounge-chair/": "sway-wide-lounge-chair",
     "/collections/uno-chair/": "uno-chair",
     "/collections/v-chair/": "v-chair",
-    "/collections/x-chair/": "x-chair"
+    "/collections/x-chair/": "x-chair",
+    "/collections/brave-backless-counter-stool/": "brave-backless-counter-stool"
   },
   "products": {
     "arc-chair": "arc-chair",
@@ -219,6 +220,7 @@
     "sway-wide-lounge-chair": "sway-wide-lounge-chair",
     "uno-chair": "uno-chair",
     "v-chair": "v-chair",
-    "x-chair": "x-chair"
+    "x-chair": "x-chair",
+    "brave-backless-counter-stool": "brave-backless-counter-stool"
   }
 }

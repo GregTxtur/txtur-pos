@@ -710,6 +710,11 @@
         "primary": "/img/phase-one/043-80182W-three-quarter.webp",
         "ratio": "4:3",
         "source": "043-80182W-three-quarter.png"
+      },
+      "80182U": {
+        "primary": "/img/phase-one/80182U-brave-backless-upholstered.webp",
+        "ratio": "4:3",
+        "source": "Generated upholstered-seat review artwork"
       }
     },
     "websiteFrames": {
@@ -5961,6 +5966,23 @@
         "width": 55.696,
         "left": 22.66,
         "top": 28.77
+      }
+    }
+  },
+  "brave-backless-counter-stool": {
+    "routes": [
+      "/collections/brave-backless-counter-stool/"
+    ],
+    "bySku": {
+      "80181W": {
+        "primary": "/img/phase-one/80181W-brave-backless-counter.webp",
+        "ratio": "4:3",
+        "source": "Generated counter-height review artwork"
+      },
+      "80181U": {
+        "primary": "/img/phase-one/80181U-brave-backless-upholstered.webp",
+        "ratio": "4:3",
+        "source": "Generated upholstered-seat review artwork"
       }
     }
   }

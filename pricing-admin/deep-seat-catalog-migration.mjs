@@ -28,6 +28,45 @@ export function applyFrameSkuCatalog(data) {
       v.sku=match.sku;v.deepSku=match.deepSku;
     }
   }
+  for(const [id,sku] of [['roll-lounge-chair-and-a-half','80615'],['roll-swivel-wide-lounge-chair','80614']]){
+    const product=result.matrix.products[id];
+    for(const variant of [product.default,...product.variants]){
+      if(!['80614',sku].includes(variant.sku)||variant.deepSku!=null&&variant.deepSku!==sku+'D')throw Error('Review the edited Roll chair SKU before migration: '+id);
+      variant.sku=sku;variant.deepSku=sku+'D';
+    }
+    delete product.skuHold;delete product.allowManualFactoryIdentification;
+  }
+  const flight=result.matrix.products['flight-counter-stool'];
+  if(flight.default.sku==='80763'){
+    const backed=flight.variants.find(variant=>variant.sku==='32215');
+    if(!backed)throw Error('Backed Flight Counter Stool SKU is missing.');
+    backed.price=flight.price;
+    flight.default=clone(backed);
+  }
+  flight.variants=flight.variants.filter(variant=>variant.sku==='32215');
+  const backless=result.matrix.products['brave-backless-bar-stool'];
+  if(!backless.seatStyles){
+    backless.seatStyles=true;
+    backless.default.seatStyle='belted';
+    backless.variants[0].seatStyle='belted';
+    const upholstered=clone(backless.variants[0]);
+    upholstered.sku='80182U';upholstered.seatStyle='upholstered';
+    backless.variants.push(upholstered);
+  }
+  result.matrix.products['brave-backless-counter-stool']??=clone(baseline.matrix.products['brave-backless-counter-stool']);
+  result.matrix.aliases['brave-backless-counter-stool']='brave-backless-counter-stool';
+  for(const id of ['lattice-king-bed','lattice-queen-bed']){
+    const product=result.matrix.products[id];
+    for(const variant of [product.default,...product.variants]){
+      if(![83.5,86.5].includes(variant.dimensions.depth))throw Error('Review edited Lattice bed length before migration.');
+      variant.dimensions.depth=83.5;
+    }
+  }
+  const ottoman=result.matrix.products['sofa-system-wide-ottoman'];
+  for(const variant of [ottoman.default,...ottoman.variants]){
+    if(![20,25].includes(variant.dimensions.depth))throw Error('Review the edited wide ottoman depth before migration.');
+    variant.dimensions.depth=20;
+  }
   return result;
 }
 
@@ -61,4 +100,20 @@ export function migrateStandardFrameLedger(state,{fresh=false,validate}) {
   }]:state.releases;
   return {...state,edit:state.edit+Number(changed||!isDeepStrictEqual(draft,state.draft)),draft,releases,
     migrations:{...state.migrations,standardFrameSkus:releases.at(-1).version}};
+}
+
+export function migrateCatalogReconciliationLedger(state,{fresh=false,validate}) {
+  if(state.migrations?.catalogReconciliation)return state;
+  const previous=state.releases.at(-1);
+  if(!previous||digest(previous.data)!==previous.digest)throw Error('Matrix approval history failed integrity verification.');
+  const data=validate(applyFrameSkuCatalog(previous.data));
+  const draft=validate(applyFrameSkuCatalog(state.draft));
+  const changed=!isDeepStrictEqual(data,previous.data);
+  const releases=changed&&!fresh?[...state.releases,{
+    version:previous.version+1,created:new Date().toISOString(),
+    note:'Approved Roll chair, Flight and Brave stool, Lattice bed and ottoman catalog corrections',
+    approvedBy:'TXTUR authorized coordinated release',digest:digest(data),data
+  }]:state.releases;
+  return {...state,edit:state.edit+Number(changed||!isDeepStrictEqual(draft,state.draft)),draft,releases,
+    migrations:{...state.migrations,catalogReconciliation:releases.at(-1).version}};
 }
