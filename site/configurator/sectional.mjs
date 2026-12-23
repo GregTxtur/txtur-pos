@@ -453,7 +453,7 @@ function updateMaterialPrice() {
       app.querySelector('[data-estimate-note]').textContent=catalogPriced?'This configuration matches the catalog build.'
         :'Price is based on the modules in this layout.';
       if (!reviewing && swatch && window.TXTURCart) {
-        cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional,inventoryRequirement:{perUnit:sectionalRequirement(catalog,result,opt.block,pricedCover,{matrix:pricingMatrix,quote:window.TXTURPricing.quote,build:sectional})}};
+        cartLine={title:sectional.system==='sofa'&&sectional.layout.depth===40?title+', Deep Seat':title,amount,details:[...details,...(sectional.system==='sofa'&&sectional.layout.depth===40?[['Seat depth','Deep']]:[]),['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional,inventoryRequirement:{perUnit:sectionalRequirement(catalog,result,opt.block,pricedCover,{matrix:pricingMatrix,quote:window.TXTURPricing.quote,build:sectional})}};
         addSectional.disabled=false;
       }
     }

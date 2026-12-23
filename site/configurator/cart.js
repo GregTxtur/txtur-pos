@@ -1,3 +1,14 @@
+function configuredProductTitle(title, deep) {
+  return deep && typeof title === 'string' && !/\bdeep seat\b/i.test(title) ? title + ', Deep Seat' : title;
+}
+function normalizeConfiguredLine(line) {
+  const deep = line.sectional
+    ? line.sectional.system === 'sofa' && line.sectional.layout?.depth === 40
+    : line.selections?.depth === 'deep' || line.deepSeat === true ||
+      line.details?.some?.(([key,value]) => key === 'Seat depth' && value === 'Deep');
+  const title = configuredProductTitle(line.title, deep);
+  return title === line.title ? line : {...line,title};
+}
 const cartLineQuantity = line => line.quantity ?? 1;
 const cartLineTotal = line => Math.round(line.amount * 100) * cartLineQuantity(line) / 100;
 function saleTotals(lines, discounts = {}, deliveryFee = null) {
@@ -56,7 +67,7 @@ function studyVirginiaTax(lines, sellingLocation, deliveryState, discounts, deli
   return {amount:Math.round(saleTotals(lines,discounts,deliveryFee).merchandise * rate) / 100, rate};
 }
 
-if (typeof module === 'object' && module.exports) module.exports = {studyVirginiaTax,saleTotals};
+if (typeof module === 'object' && module.exports) module.exports = {studyVirginiaTax,saleTotals,configuredProductTitle,normalizeConfiguredLine};
 
 if (typeof document !== 'undefined') (() => {
   const header = document.querySelector('.header-row');
@@ -109,7 +120,7 @@ if (typeof document !== 'undefined') (() => {
   let customer;
   try { customer = JSON.parse(sessionStorage.getItem(customerKey)); } catch {}
   let lines = [];
-  try { lines = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+  try { lines = JSON.parse(localStorage.getItem(key) || '[]').map(normalizeConfiguredLine); } catch {}
   const discountsKey = key + '-discounts';
   let discounts = {};
   if (connectedStudy) {
@@ -1697,7 +1708,7 @@ if (typeof document !== 'undefined') (() => {
     clearCart.querySelector('[data-cancel]').onclick=()=>clearCart.close();
     clearCart.querySelector('[data-save-clear]').onclick=()=>clearWorkspace(true,true);
     function restoreCart(saved,reference,addressInput) {
-      lines = saved.lines;
+      lines = saved.lines.map(normalizeConfiguredLine);
       discounts = saved.discounts || {};
       customer = saved.customer;
       if(salesBridge){salesId=saved.salesOpportunityId||'';linkedEmail=customer?.email?.toLowerCase()||'';sharedCustomerId=saved.salesCustomerId||'';sharedProjectId=saved.salesProjectId||'';projectLabel.textContent=sharedProjectId;editShared.hidden=!salesId;if(salesId)refreshProject().catch(error=>status.textContent=error.message);}
@@ -2038,14 +2049,14 @@ if (typeof document !== 'undefined') (() => {
         back.href=plannerUrl();
         back.textContent='Back to planned products';
         section.append(back);
-        message.textContent=`Choose options for ${plannerLine.name}${plannerLine.deepSeat===true?' · Deep':''}${plannerLine.orientation?' · '+plannerLine.orientation:''} · ${plannerLine.width}″ × ${plannerLine.depth}″ · Qty ${plannerLine.quantity}`;
+        message.textContent=`Choose options for ${configuredProductTitle(plannerLine.name,plannerLine.deepSeat)}${plannerLine.orientation?' · '+plannerLine.orientation:''} · ${plannerLine.width}″ × ${plannerLine.depth}″ · Qty ${plannerLine.quantity}`;
         return;
       }
       message.textContent=[plannerRecord.title,plannerRecord.customer.name].filter(Boolean).join(' · ');
       const list=document.createElement('ul');
       for(const line of plannerRecord.lines){
         const item=document.createElement('li');
-        const description=`${line.name}${line.deepSeat===true?' · Deep':''}${line.orientation?' · '+line.orientation:''} · ${line.width}″ × ${line.depth}″ · Qty ${line.quantity}`;
+        const description=`${configuredProductTitle(line.name,line.deepSeat)}${line.orientation?' · '+line.orientation:''} · ${line.width}″ × ${line.depth}″ · Qty ${line.quantity}`;
         if(planLineAdded(line.id))item.textContent=description+' · In sale';
         else {
           const link=document.createElement('a');
@@ -2128,6 +2139,7 @@ if (typeof document !== 'undefined') (() => {
         refreshCustomerLabel?.();
       }
     }
+    line=normalizeConfiguredLine(line);
     const value = study ? note?.value.trim() : '';
     lines.push(value ? {...line, details:[...line.details, ['Item note', value]]} : line);
     save();

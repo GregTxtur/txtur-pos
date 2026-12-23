@@ -4,7 +4,7 @@ const {join, resolve} = require('node:path');
 const {quote,customUpholsteryRate,formatTabletopCut} = require('./pricing.js');
 const {pricingSource} = require('./matrix-release.cjs');
 const {priceDelivery} = require('./delivery.cjs');
-const {saleTotals} = require('./cart.js');
+const {saleTotals,configuredProductTitle} = require('./cart.js');
 
 function draftInput(configPath, cart, delivery) {
   const staffDraft = cart.staffDraft === true && ['richmond','roanoke'].includes(cart.sellingLocation);
@@ -53,8 +53,8 @@ function draftInput(configPath, cart, delivery) {
         JSON.parse(readFileSync(join(configPath,build.cover === 'leather' ? 'leathers.json' : 'swatches.json')))
           .find(sample => sample.file === build.swatchFile);
       if (!swatch) throw Error('Choose an upholstery swatch for this sectional.');
-      return pricedLine(title, amount, [
-        ...details, ['Swatch', `${swatch.pattern} · ${swatch.color}`], ['Burch SKU', build.cover === 'burch' && swatch.sku], ...componentDetails(components),
+      return pricedLine(configuredProductTitle(title,build.system==='sofa'&&build.layout.depth===40), amount, [
+        ...details, ...(build.system==='sofa'&&build.layout.depth===40?[['Seat depth','Deep']]:[]), ['Swatch', `${swatch.pattern} · ${swatch.color}`], ['Burch SKU', build.cover === 'burch' && swatch.sku], ...componentDetails(components),
       ]);
     }
     const product = Object.hasOwn(catalog.products, line.product) && catalog.products[line.product];
@@ -156,7 +156,7 @@ function draftInput(configPath, cart, delivery) {
       ['Factory SKU', !product.tableVariants && !manualFactory && (premium ? null : deep ? variant.deepSku : variant.sku)],
       ...componentDetails(modules),
     ];
-    return pricedLine(product.title, amount, attributes);
+    return pricedLine(configuredProductTitle(product.title,deep), amount, attributes);
   });
   const input = {lineItems, tags:['TXTUR Configurator Pilot'], presentmentCurrencyCode:'USD'};
   if (pickup) {

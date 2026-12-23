@@ -1027,6 +1027,9 @@
     const {amount, detail, variant, deep, leather, wood, premium, factoryPending, customCut} =
       window.TXTURPricing.quote(product, pricing, selections);
     inventoryBuild={variant,deep};
+    const configuredTitle = deep ? product.title + ', Deep Seat' : product.title;
+    const productHeading = panel.closest('[data-product], .product')?.querySelector('h1');
+    if (productHeading && fields.depth) productHeading.textContent = configuredTitle;
     if (staffUpholstery) {
       staffUpholstery.hidden = belted || !variant;
       const fabricYards = deep ? variant?.deepFabricYards : variant?.fabricYards;
@@ -1154,7 +1157,7 @@
     const chosen = !custom && selectedSwatches[leather ? 'leather' : 'fabric'];
     printButton.disabled = !Number.isFinite(amount) && !document.body.classList.contains('txtur-product-review');
     printBuild = {
-      title: product.title,
+      title: configuredTitle,
       price: price.textContent || 'Pricing pending',
       dimensions: deep ? variant?.deepDimensions : finishedBuild?.dimensions,
       dimensionsText: dimensionsLine?.textContent.replace(/^Dimensions\s*[—–-]?\s*/, ''),
@@ -1205,7 +1208,7 @@
     cartLine = {
       product: panel.dataset.config,
       ...(staffMode && panel.dataset.productPath && {productPath:panel.dataset.productPath}),
-      title: product.title,
+      title: configuredTitle,
       amount,
       selections,
       swatch: chosen?.caption.textContent || '',
