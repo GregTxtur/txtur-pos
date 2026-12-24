@@ -141,7 +141,7 @@ DROP
     systemctl enable -q txtur-thread txtur-thread-polish txtur-thread-live txtur-thread-import.timer
     systemctl start txtur-thread-import.timer
     systemctl restart txtur-thread txtur-thread-polish txtur-thread-live txtur-pos
-    systemctl try-restart txtur-thread-mail
+    systemctl try-restart txtur-thread-mail 2>/dev/null || true  # only once emails are on
     sleep 4
     bash "$0" check
     ;;
