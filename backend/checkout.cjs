@@ -368,6 +368,7 @@ async function createQuoteOrder(configPath, record, connection, request = fetch)
     const attributes = Object.fromEntries(line.customAttributes.map(({key,value})=>[key,value]));
     if (discount) attributes['Original unit price']=(original/100).toFixed(2);
     attributes['TXTUR Quote']=record.number;
+    if (Number.isInteger(record.revision)) attributes['TXTUR Quote Revision']=String(record.revision);
     attributes['TXTUR Line']=String(index+1);
     if(cart.salesProjectId) attributes['TXTUR Sale ID']='SALES-'+cart.salesProjectId;
     if(record.staff?.name) attributes['TXTUR Sale Owner']=record.staff.name;

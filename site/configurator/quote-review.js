@@ -53,6 +53,11 @@ async function loadQuote() {
   print.hidden = false;
   print.addEventListener('click',()=>window.print());
   const pay = find('[data-pay]');
+  if (parameters.get('view') === '1') {
+    find('.staff-quote-pay').hidden = true;
+    document.querySelector('h1').textContent = 'Order configuration';
+    return;
+  }
   pay.disabled = !quote.canPay;
   if (!quote.canPay) find('[data-pay-help]').textContent = 'TXTUR is confirming delivery and tax. Payment is available once the quote is finalized.';
   async function proceedToPayment() {

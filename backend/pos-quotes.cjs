@@ -158,7 +158,7 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
       }
       try {
         const checkout = await createOrder(record);
-        payment = {...checkout,
+        payment = {...checkout, reviewLink:linkFor(record),
           activity:{...activity('Shopify checkout created',user,record.revision),order:checkout.order}};
         save(payFile,payment);
       } catch (error) {
