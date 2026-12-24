@@ -85,9 +85,8 @@ Environment=POSTCARD_LIVE_PILOT_ENABLED=false
 Environment=POSTCARD_THREAD_URL=http://127.0.0.1:8018
 Environment=POSTCARD_THREAD_ORIGIN=https://thread.txturtools.com" "ReadWritePaths=$DATA/campaigns"
 
-    # Calendar reads the delivery view with the Airtable key the server already has. The key is copied, never printed.
-    ( umask 077; sed -n 's/^AIRTABLE_TOKEN=//p' /opt/txtur-crm/.env | tr -d "\"' \r\n" > /etc/txtur-thread/airtable-token )
-    [ -s /etc/txtur-thread/airtable-token ] || echo "No Airtable key found. Calendar will say deliveries are not configured."
+    # Calendar deliveries stay "not configured" until Greg approves an Airtable key: see calendar-key.
+    [ -f /etc/txtur-thread/airtable-token ] || install -m 600 /dev/null /etc/txtur-thread/airtable-token
 
     unit txtur-thread "TXTUR Thread staff workspace" "/usr/bin/python3 $CODE/hosted_server.py" "Environment=TXTUR_THREAD_PORT=8018
 Environment=TXTUR_THREAD_ORIGIN=https://thread.txturtools.com
@@ -245,6 +244,19 @@ Environment=TXTUR_SALES_CONFIG=/tmp/unused-local-config.js" "ReadWritePaths=$DAT
     echo TXTUR_INTRO_MAIL_HOLD=1 >> /etc/txtur-pos/staff.env
     systemctl restart txtur-registry txtur-thread txtur-area txtur-pos
     echo "Introduction emails are held. Any already queued stay unsent."
+    ;;
+  calendar-key)
+    # Greg's choice, not part of "go". Type a read-only Airtable key at the hidden prompt,
+    # or run "calendar-key reuse" to give Thread the old CRM's key. Neither is printed.
+    if [ "${2:-}" = reuse ]; then
+      key="$(sed -n 's/^AIRTABLE_TOKEN=//p' /opt/txtur-crm/.env | tail -1 | tr -d "\"' \r")"
+    else
+      read -rsp "Airtable key: " key; echo
+    fi
+    [ -n "$key" ] || { echo "No key given. Nothing changed."; exit 1; }
+    ( umask 077; printf %s "$key" > /etc/txtur-thread/airtable-token )
+    systemctl restart txtur-thread
+    echo "Calendar now reads the Airtable delivery view."
     ;;
   check)
     echo "release: $(readlink -f "$APP/current")"
