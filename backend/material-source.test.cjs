@@ -46,3 +46,37 @@ test('custom sectional checkout retains the selected TU and calculated material 
   assert.equal(attrs['Material TU'],'TU001');
   assert.ok(Number(attrs['Material requirement'])>0);
 });
+
+test('paid checkout preserves source line identity and apportions material for cent-split price groups', async () => {
+  const {createQuoteOrder}=require('./checkout.cjs');
+  const {saleTotals}=require('./cart.js');
+  const product=matrix.products['shelter-7-sofa'];
+  const selections={layout:product.default.layout,material:'crypton',insert:'foam',legWood:'German Beech',legFinish:'Clear Coat',legShape:product.legs.shapes[0],fabricSwatch:swatch.file,materialSourcing:{mode:'inventory',tu:'TU001'}};
+  const priced=quote(product,matrix,selections);
+  const lines=[{product:'shelter-7-sofa',title:product.title,amount:priced.amount,quantity:3,selections,swatch:`${swatch.pattern} · ${swatch.color}`,discount:{kind:'fixed',value:.01}}];
+  const {merchandise}=saleTotals(lines);
+  const tax=Math.round(merchandise*.053);
+  const record={number:'TEST-QUOTE',staff:{name:'Test Associate',email:'test@example.invalid'},subtotal:merchandise/100,tax:tax/100,
+    cart:{sellingLocation:'roanoke',fulfillment:'pickup',lines,salesProjectId:'TEST-SALE',customer:{email:'customer@example.invalid'}}};
+  let submitted;
+  const mock=async (_url, request)=>{
+    submitted=JSON.parse(request.body).variables.order;
+    return new Response(JSON.stringify({data:{orderCreate:{order:{id:'gid://shopify/Order/1',name:'#TEST',
+      currentTotalTaxSet:{shopMoney:{amount:(tax/100).toFixed(2)}},
+      currentTotalPriceSet:{shopMoney:{amount:((merchandise+tax)/100).toFixed(2)}},
+      paymentCollectionDetails:{additionalPaymentCollectionUrl:'https://test.myshopify.com/payment'}},userErrors:[]}}}),{status:200});
+  };
+  await createQuoteOrder(config,record,{shop:'test.myshopify.com',token:'fictional'},mock);
+  assert.equal(submitted.financialStatus,'PENDING');
+  assert.equal(submitted.lineItems.length,2);
+  let sum=0;
+  for(const line of submitted.lineItems){
+    const attrs=Object.fromEntries(line.properties.map(v=>[v.name,v.value]));
+    assert.equal(attrs['TXTUR Sale ID'],'SALES-TEST-SALE');
+    assert.equal(attrs['TXTUR Line'],'1');
+    assert.equal(attrs['Material TU'],'TU001');
+    assert.equal(Number(attrs['Material requirement']),priced.variant.fabricYards*line.quantity);
+    sum+=Number(attrs['Material requirement']);
+  }
+  assert.equal(sum,priced.variant.fabricYards*3);
+});

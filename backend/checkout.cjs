@@ -30,6 +30,7 @@ function materialSourcingAttributes(selection, staffDraft, configPath, library, 
     ['Material TU',source.mode==='inventory'?source.tu.trim():null],
     ['Material ID',materialId],
     ['Material requirement',Number.isFinite(perUnit)&&perUnit>0?String(perUnit*quantity):null],
+    ['Material per unit',Number.isFinite(perUnit)&&perUnit>0?String(perUnit):null],
     ['Material unit',Number.isFinite(perUnit)&&perUnit>0?(['leather','carroll'].includes(library)?'sq ft':'yd'):null]];
 }
 
@@ -364,10 +365,24 @@ async function createQuoteOrder(configPath, record, connection, request = fetch)
     const extra = extended % line.quantity;
     const original = Math.round(Number(line.originalUnitPriceWithCurrency.amount)*100);
     const discount = original * line.quantity - extended;
-    const properties = line.customAttributes.map(({key,value})=>({name:key,value}));
-    if (discount) properties.push({name:'Original unit price',value:(original/100).toFixed(2)});
+    const attributes = Object.fromEntries(line.customAttributes.map(({key,value})=>[key,value]));
+    if (discount) attributes['Original unit price']=(original/100).toFixed(2);
+    attributes['TXTUR Quote']=record.number;
+    attributes['TXTUR Line']=String(index+1);
+    if(cart.salesProjectId) attributes['TXTUR Sale ID']='SALES-'+cart.salesProjectId;
+    if(record.staff?.name) attributes['TXTUR Sale Owner']=record.staff.name;
+    if(record.staff?.email) attributes['TXTUR Owner Email']=record.staff.email;
+    attributes['TXTUR Showroom']=cart.sellingLocation;
+    attributes['TXTUR Fulfillment']=cart.fulfillment;
+    if(cart.fulfillment==='delivery'){
+      attributes['TXTUR Delivery fee']=String(cart.deliveryFee);
+      if(cart.manualDelivery===true) attributes['TXTUR Manual Delivery']='Yes';
+    }
     const priceGroups = extra ? [[unit+1,extra],[unit,line.quantity-extra]] : [[unit,line.quantity]];
     return priceGroups.map(([price,quantity]) => {
+      const properties = Object.entries(attributes).map(([name,value])=>({name,value}));
+      const requirement=properties.find(p=>p.name==='Material requirement');
+      if(requirement && attributes['Material per unit']) requirement.value=String(Number(attributes['Material per unit'])*quantity);
       const subtotal = price*quantity;
       const tax = Math.round((running+subtotal)*rate) - Math.round(running*rate);
       running += subtotal;
