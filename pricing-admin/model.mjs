@@ -21,6 +21,32 @@ export const clone = (value) => JSON.parse(JSON.stringify(value));
 export const equal = (left, right) =>
   JSON.stringify(left) === JSON.stringify(right);
 
+// Add the reference fields to historic pricing snapshots without rewriting them.
+// The migration uses each snapshot's own quantity so its original prices are retained.
+export function addUpholsteryFields(data) {
+  data.matrix.cryptonRate ??= 27.93;
+  data.sectional.materialRules.cryptonRate ??= data.matrix.cryptonRate;
+  const addReferences = (record, source) => {
+    if (Object.hasOwn(source, "cryptonReferenceYards")) record.cryptonReferenceYards ??= record.fabricYards ?? source.cryptonReferenceYards;
+    if (Object.hasOwn(source, "cryptonDeepReferenceYards")) record.cryptonDeepReferenceYards ??= record.deepFabricYards ?? source.cryptonDeepReferenceYards;
+  };
+  for (const [id, product] of Object.entries(data.matrix.products)) {
+    const source = baseline.matrix.products[id];
+    addReferences(product.default, source.default);
+    product.variants.forEach((variant, index) => addReferences(variant, source.variants[index]));
+    const module = product.modulePricing;
+    if (module && Object.hasOwn(source.modulePricing, "cryptonReferenceYards")) {
+      module.cryptonReferenceYards ??= module.fabricYards;
+      module.cryptonDeepReferenceYards ??= module.fabricYards + module.deepFabricYardsDelta;
+    }
+  }
+  for (const [group, source] of [[data.sectional, baseline.sectional], [data.sectional.block, baseline.sectional.block]]) {
+    for (const [id, record] of Object.entries(group)) {
+      if (source[id] && Object.hasOwn(source[id], "cryptonReferenceYards")) addReferences(record, source[id]);
+    }
+  }
+  return data;
+}
 export function validate(data) {
   function compareShape(value, original, path) {
     if (original === null) {
@@ -58,7 +84,7 @@ export function validate(data) {
     }
   }
   compareShape(data, baseline, "pricing");
-  for (const key of ["leatherRate", "carrollRate", "burchRate"]) {
+  for (const key of ["cryptonRate", "leatherRate", "carrollRate", "burchRate"]) {
     if (
       data.matrix[key] <= 0 ||
       data.matrix[key] !== data.sectional.materialRules[key]
@@ -261,4 +287,45 @@ export function difference(approved, draft) {
     ).length,
     baselineUnavailable: rows.filter((row) => row.before === null).length,
   };
+}
+
+const materialChoices = [
+  ["Crypton Home", {}], ["Burch", {burchSwatch:true}],
+  ["Carroll Leather", {material:"leather",carrollSwatch:true}],
+  ["Moore & Giles", {material:"leather"}],
+];
+export function inspectProduct(data, id, index, options = {}) {
+  const product = data.matrix.products[id];
+  if (!product) throw Error("Unknown catalog product.");
+  const variants = [product.default, ...(product.tableVariants || product.tableSizes || product.variants)];
+  const variant = variants[index];
+  if (!variant) throw Error("Unknown configuration.");
+  const selections = selectionsFor(product, variant);
+  for (const key of ["depth", "legWood", "insert", "chaiseExtension", "tableVarnish", "legFinish", "finish"]) {
+    if (options[key] != null && options[key] !== "") selections[key] = options[key];
+  }
+  const covers = product.fabric && variant.seatStyle !== "belted" ? materialChoices : [["Catalog configuration", {}]];
+  return covers.map(([tier, cover]) => {
+    const trace = [];
+    const result = quote(product, data.matrix, {...selections, ...cover}, undefined, trace);
+    return {tier, price: Number.isFinite(result.amount) ? result.amount : null, detail: result.detail, trace: Number.isFinite(result.amount) ? trace : [], factoryPending: result.factoryPending};
+  });
+}
+export function rateDependencies(data, key) {
+  if (!["cryptonRate", "burchRate", "carrollRate", "leatherRate"].includes(key)) throw Error("Unknown upholstery rate.");
+  const trial = clone(data);
+  const increment = Math.max(1, Math.round(data.matrix[key]*10)/100);
+  trial.matrix[key] += increment;
+  trial.sectional.materialRules[key] = trial.matrix[key];
+  const impact = difference(data, trial);
+  const products = new Map(), modules = new Map();
+  for (const row of impact.changes) {
+    const [id,system,code] = row.id.split("/");
+    const target = id === "sectional" ? modules : products;
+    const record = id === "sectional" ? `${system}/${code}` : id;
+    const entry = target.get(record) || {id:record,name:row.label,count:0,min:Infinity,max:-Infinity};
+    entry.count++; if (row.delta !== null) {entry.min=Math.min(entry.min,row.delta);entry.max=Math.max(entry.max,row.delta);}
+    target.set(record,entry);
+  }
+  return {increment,evaluated:impact.evaluated,changes:impact.changes.length,products:[...products.values()],modules:[...modules.values()]};
 }

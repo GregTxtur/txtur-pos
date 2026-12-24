@@ -1,3 +1,14 @@
+function configuredProductTitle(title, deep) {
+  return deep && typeof title === 'string' && !/\bdeep seat\b/i.test(title) ? title + ', Deep Seat' : title;
+}
+function normalizeConfiguredLine(line) {
+  const deep = line.sectional
+    ? line.sectional.system === 'sofa' && line.sectional.layout?.depth === 40
+    : line.selections?.depth === 'deep' || line.deepSeat === true ||
+      line.details?.some?.(([key,value]) => key === 'Seat depth' && value === 'Deep');
+  const title = configuredProductTitle(line.title, deep);
+  return title === line.title ? line : {...line,title};
+}
 const cartLineQuantity = line => line.quantity ?? 1;
 const cartLineTotal = line => Math.round(line.amount * 100) * cartLineQuantity(line) / 100;
 function saleTotals(lines, discounts = {}, deliveryFee = null) {
@@ -56,7 +67,7 @@ function studyVirginiaTax(lines, sellingLocation, deliveryState, discounts, deli
   return {amount:Math.round(saleTotals(lines,discounts,deliveryFee).merchandise * rate) / 100, rate};
 }
 
-if (typeof module === 'object' && module.exports) module.exports = {studyVirginiaTax,saleTotals};
+if (typeof module === 'object' && module.exports) module.exports = {studyVirginiaTax,saleTotals,configuredProductTitle,normalizeConfiguredLine};
 
 if (typeof document !== 'undefined') (() => {
   const header = document.querySelector('.header-row');
@@ -102,7 +113,7 @@ if (typeof document !== 'undefined') (() => {
   let customer;
   try { customer = JSON.parse(sessionStorage.getItem(customerKey)); } catch {}
   let lines = [];
-  try { lines = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+  try { lines = JSON.parse(localStorage.getItem(key) || '[]').map(normalizeConfiguredLine); } catch {}
   const discountsKey = key + '-discounts';
   let discounts = {};
   if (connectedStudy) {
@@ -1393,7 +1404,7 @@ if (typeof document !== 'undefined') (() => {
     function reopenQuote(record) {
       if ((lines.length || customer) && !confirm('Replace the current sale with this saved quote?')) return;
       const saved = record.cart;
-      lines = saved.lines;
+      lines = saved.lines.map(normalizeConfiguredLine);
       discounts = saved.discounts || {};
       customer = saved.customer;
       refreshCustomerLabel?.();
@@ -1698,6 +1709,7 @@ if (typeof document !== 'undefined') (() => {
     return input;
   }, add(line, note) {
     if (busy || !line || !Number.isFinite(line.amount)) return;
+    line=normalizeConfiguredLine(line);
     const value = study ? note?.value.trim() : '';
     lines.push(value ? {...line, details:[...line.details, ['Item note', value]]} : line);
     save();

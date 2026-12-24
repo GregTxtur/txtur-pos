@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="/configurator/staff.css?v=spec-furniture">
 <script src="/configurator/pricing.js?v=divided-sectional-defaults" defer></script>
 <script src="/configurator/quote-visuals.js?v=custom-drawings" defer></script>
-<script src="/configurator/cart.js?v=plant-inventory" defer></script>
-<script src="/configurator/staff-introduction.js?v=optional-sales-cc" defer data-load-catalog></script>
+<script src="/configurator/cart.js?v=header-refinement" defer></script>
+<script src="/configurator/staff-introduction.js?v=introduction-review" defer data-load-catalog></script>
 <script src="/configurator/swatch-picker.js?v=plant-inventory" defer></script>
 <script src="/configurator/product-layout.js" defer></script>
 
@@ -18,27 +18,30 @@
 <link rel="stylesheet" href="/configurator/sectional.css?v=toggle-alignment">
 <script type="module" src="/configurator/sectional.mjs?v=plant-inventory"></script>
 <script type="module" src="/configurator/showroom-qr/scan-tag.mjs"></script>
-<link rel="stylesheet" href="/configurator/staff-facelift.css?v=register-layout">
+<link rel="stylesheet" href="/configurator/staff-facelift.css?v=header-final">
 </head>
 <body data-staff-hosted data-staff-register data-staff-study data-preview-only>
 <header class="header-row staff-header"><a href="/configurator/staff-study.html"><img class="staff-app-wordmark" src="/configurator/spec-wordmark.svg" width="274" height="101" alt="Spec"></a></header>
 <main class="staff-main">
   <div class="staff-register-top">
     <div class="staff-register-context">
-      <p class="staff-preview-note">Staff Sales Register</p>
+      <p class="staff-preview-note" hidden>Staff Sales Register</p>
     </div>
-    <button type="button" class="staff-review-primary" data-staff-review>Review sale</button>
+    <div class="staff-register-actions"><button type="button" class="staff-review-primary" data-staff-review>Review sale</button></div>
   </div>
-  <nav class="staff-tools" aria-label="Sale tools">
+  <div class="staff-navigation">
+    <a class="staff-catalog-home" href="/configurator/staff-study.html" aria-label="Catalog homepage" title="Catalog homepage"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" focusable="false" fill="currentColor"><rect x="3" y="3" width="4.5" height="4.5" rx=".7"/><rect x="9.75" y="3" width="4.5" height="4.5" rx=".7"/><rect x="16.5" y="3" width="4.5" height="4.5" rx=".7"/><rect x="3" y="9.75" width="4.5" height="4.5" rx=".7"/><rect x="9.75" y="9.75" width="4.5" height="4.5" rx=".7"/><rect x="16.5" y="9.75" width="4.5" height="4.5" rx=".7"/><rect x="3" y="16.5" width="4.5" height="4.5" rx=".7"/><rect x="9.75" y="16.5" width="4.5" height="4.5" rx=".7"/><rect x="16.5" y="16.5" width="4.5" height="4.5" rx=".7"/></svg></a>
+    <span class="staff-nav-separator" aria-hidden="true"></span>
+    <nav class="staff-tools" aria-label="Sale tools">
     <div data-customer-tile></div>
     <div data-introduction-tile><button type="button" data-introduction aria-haspopup="dialog" disabled>Introduction</button></div>
-    <a href="/configurator/staff-study.html">Browse products</a>
     <button type="button" data-scan-showroom-tag aria-haspopup="dialog">Scan Tag</button>
     <a href="/configurator/staff-study.html?sofaSystem=1" data-sofa-system>Sofa System</a>
     <a href="/configurator/staff-sectionals.html">Build a sectional</a>
     <a href="/configurator/staff-console.html">Build a console</a>
     <button type="button" data-staff-custom>Add custom item</button>
-  </nav>
+    </nav>
+  </div>
   <section class="sectional" data-sectionals>
   <header class="sectional-heading">
     <p class="sectional-eyebrow">Design Studio · Preview</p>

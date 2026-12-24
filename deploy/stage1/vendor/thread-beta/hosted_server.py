@@ -1,7 +1,7 @@
 """Thread for signed-in TXTUR staff, behind nginx and the Microsoft sign-in.
 
-nginx sets X-Auth-Request-Email after oauth2-proxy approves the visitor. Names come from the
-register's staff list; a disabled register account cannot open Thread. Each person's Outlook session, worklists and drafts are kept apart.
+nginx sets X-Auth-Request-Email after oauth2-proxy approves the visitor. That Microsoft sign-in takes the
+place of the staff PIN here. Names come from the staff list; a deactivated person cannot open Thread. Each person's Outlook session, worklists and drafts are kept apart.
 """
 import gzip
 import hashlib
@@ -19,6 +19,7 @@ from urllib.request import Request, urlopen
 from uuid import NAMESPACE_URL, uuid5
 
 import outlook_mail_server as mail
+import staff_registry
 from sales_bridge import TOKEN, connect, dispatch
 
 ORIGIN = os.environ["TXTUR_THREAD_ORIGIN"]
@@ -34,7 +35,7 @@ IMPORTS = {"/shopify-snapshot.private.js", "/sales-growth-orders.private.js"}
 STATE_KEY = re.compile(r"txtur-[a-zA-Z0-9:@._-]{1,120}\Z")
 MAX_VALUE, MAX_TOTAL = 2_000_000, 12_000_000
 if not re.fullmatch(r"https://[a-zA-Z0-9.-]+", ORIGIN) or mail.REDIRECT != ORIGIN + CALLBACK:
-    raise SystemExit("Set TXTUR_THREAD_ORIGIN and a matching TXTUR_OUTLOOK_REDIRECT.")
+    raise SystemExit("Set TXTUR_THREAD_ORIGIN and a matching TXTUR_MICROSOFT_REDIRECT_URI.")
 compressed, compress_lock = {}, Lock()
 
 
@@ -45,7 +46,11 @@ def state():
 
 
 def staff():
-    """Register accounts by email: the person's name, or None when every account with that email is disabled."""
+    """Staff by email: the person's name, or None when they are deactivated."""
+    if staff_registry.enabled():
+        with connect() as db:
+            return {person["email"]: None if person["disabled"] else person["name"]
+                    for person in staff_registry.profiles(db, include_inactive=True)}
     people = {}
     for person in json.loads(STAFF.read_text())["users"] if STAFF.exists() else ():
         email = (person.get("email") or "").strip().casefold()
@@ -62,6 +67,7 @@ class ThreadHandler(mail.MailHandler):
     server_version = "Thread"
     sys_version = ""
     person = None
+    pin_sign_in = False
 
     def owner(self):
         return self.person["email"]
@@ -69,8 +75,15 @@ class ThreadHandler(mail.MailHandler):
     def browser_key(self, browser):
         return str(uuid5(NAMESPACE_URL, self.owner() + "|" + browser))
 
-    def project_actor(self, entry):
-        return dict(self.person)
+    def station_staff(self, db, data):
+        member = staff_registry.lookup(db, self.owner())
+        return staff_registry.principal(member) if member and not member["disabled"] else None
+
+    def verified_address(self, entry):
+        return self.owner()
+
+    def project_actor(self, entry, address, station):
+        return {**self.person, **(station or {}), "microsoftVerified": True}
 
     def mail_allowed(self):
         return True  # do_POST has already checked the person and the page origin.
@@ -126,7 +139,8 @@ class ThreadHandler(mail.MailHandler):
             with state() as db:
                 saved = {row["key"]: [row["version"], row["value"]] for row in
                          db.execute("SELECT key,version,value FROM browser_state WHERE email=?", (self.owner(),))}
-            body = ("window.threadHosted=" + script({**self.person, "spec": SPEC, "area": AREA}) + ";\n" +
+            body = ("window.txturCentralStaffEnabled=" + script(staff_registry.enabled()) + ";\n" +
+                    "window.threadHosted=" + script({**self.person, "spec": SPEC, "area": AREA}) + ";\n" +
                     "window.threadSavedState=" + script(saved) + ";\n" + (SITE / "hosted-state.js").read_text())
         elif path == "/sales-growth-staff.private.js":
             body = "window.threadGrowthStaff=" + script({email: name for email, name in staff().items() if name}) + ";\n"

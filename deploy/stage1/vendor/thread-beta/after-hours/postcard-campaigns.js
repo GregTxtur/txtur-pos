@@ -1,9 +1,23 @@
 (() => {
   const isTest=batch=>batch.test??Boolean(batch.dryRun);
+  function mailingProgress(rows){
+    const eligible=rows.filter(({batch,card})=>!batch.archived&&!isTest(batch)&&!card.hold);
+    const has=(card,...kinds)=>card.events.some(event=>kinds.includes(event.kind));
+    return {
+      eligible,
+      accepted:eligible.filter(({card})=>card.acceptedAt||card.sentAt),
+      mailed:eligible.filter(({card})=>card.sentAt),
+      transit:eligible.filter(({card})=>has(card,'In Transit','In Local Area','Processed for Delivery','Delivered')),
+      delivery:eligible.filter(({card})=>has(card,'Processed for Delivery','Delivered')),
+      returned:eligible.filter(({card})=>has(card,'Returned')),
+      exceptions:eligible.filter(({card})=>has(card,'Lob submission started')&&!card.acceptedAt&&!card.sentAt||
+        has(card,'Lob processing failed','Lob tracking exception'))
+    };
+  }
   function scoreboardData(batches,{mode='live',market='All'}={}){
     const groups=new Map();
     for(const batch of batches){
-      if(isTest(batch)!==(mode==='test')||market!=='All'&&batch.market!==market)continue;
+      if((batch.pilot?'pilot':isTest(batch)?'test':'live')!==mode||market!=='All'&&batch.market!==market)continue;
       const group=groups.get(batch.month)||{month:batch.month,batches:[],cards:[]};
       group.batches.push(batch);
       group.cards.push(...batch.cards.map(card=>({batch,card})));
@@ -23,7 +37,11 @@
         activity.push({...row,at:scans.at(-1).at,label:'QR visited'});
       }
       if(card.acceptedAt&&!isTest(row.batch))activity.push({...row,at:card.acceptedAt,label:'Accepted by Lob'});
-      if(card.sentAt&&!isTest(row.batch))activity.push({...row,at:card.sentAt,label:'Mailed confirmed'});
+      if(card.sentAt&&!isTest(row.batch))activity.push({...row,at:card.sentAt,label:card.sentEvidence||'Mailed confirmed'});
+      if(!isTest(row.batch))for(const event of card.events){
+        if(['In Transit','In Local Area','Processed for Delivery','Delivered','Returned','Lob processing failed','Lob tracking exception'].includes(event.kind))
+          activity.push({...row,at:event.at,label:event.kind});
+      }
       for(const response of card.responses){
         const label=response.wantsHelp?'Sales help requested':'Welcome / perk signup';
         activity.push({...row,at:response.at,label:response.contactId!=null?label:'Form needs review'});
@@ -47,6 +65,8 @@
     const month=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
     const mail=()=>window.TXTUROutlookMail;
     function canOpen(){
+      if(window.threadHosted)return false;  // Campaigns do not run on the server yet.
+      if(window.txturCentralStaffEnabled)return Boolean(mail()?.centralAdmin);
       const address=mail()?.accountAddress?.trim().toLowerCase();
       return Boolean(address&&window.threadCampaignAdmins?.includes(address));
     }
@@ -92,7 +112,7 @@
       root.append(region);
       if(!canOpen()){notice.textContent='Campaigns is available to administrators.';return;}
       const expanded=new Set();
-      let data,view='batches';
+      let data,view='batches',requestsInFlight=0;
       let mode='live',market='All',historyOpen=false,historyQuery='',intakeOpen=false;
       function render(){
         batchButton.setAttribute('aria-pressed',String(view==='batches'));
@@ -102,12 +122,14 @@
         if(view==='instructions'){content.replaceChildren(controlsPanel());return;}
         content.replaceChildren();
         const model=scoreboardData(data.batches,{mode,market});
-        content.append(filters(),metrics(model));
+        content.append(filters());
+        if(mode!=='test')content.append(nextMailing(model),progressPanel(model));
+        content.append(metrics(model));
         if(mode==='test')content.append(lobTestPanel());
         for(const group of model.months){
           const pending=group.batches.filter(batch=>batch.state==='draft'&&!batch.archived);
           if(pending.length)content.append(monthSummary(group,pending,true));
-          if(mode==='live'){
+          if(mode==='live'||mode==='pilot'){
             const waiting=group.batches.filter(batch=>!batch.archived&&batch.state==='approved'&&
               !batch.cards.some(card=>card.acceptedAt||card.sentAt));
             if(waiting.length)content.append(monthSummary(group,waiting,false));
@@ -129,6 +151,7 @@
         setTimeout(()=>URL.revokeObjectURL(url),1000);
       }
       async function run(action,fields,control){
+        requestsInFlight++;
         if(control)control.disabled=true;
         if(action==='checkReports')notice.textContent='Checking the Campaign Reports folder…';
         if(action==='submitLobTest')notice.textContent='Generating the two Lob Test proofs…';
@@ -151,6 +174,7 @@
           notice.textContent={
             checkReports:'Campaign Reports checked. See the intake log.',
             saveCampaignControl:'Campaign settings saved.',
+            scheduleBatch:'Planned mailing date saved.',
             submitCampaignProof:'Lob Test artwork proof checked. No mail was sent.',
             archiveTest:'Test batch archived. Find it in Batch history.',
             restoreTest:'Test batch restored.',
@@ -165,7 +189,7 @@
           }
         }catch(error){
           if(region.isConnected)notice.textContent=error.message==='Failed to fetch'?'The local Campaigns service is unavailable.':error.message;
-        }finally{if(control)control.disabled=false;}
+        }finally{requestsInFlight--;if(control)control.disabled=false;}
       }
       function lobTestPanel(){
         const section=element('section',null,'growth-card postcard-section');
@@ -177,6 +201,8 @@
         const verified=submitted&&cards.every(({card})=>card.lobTest?.proofVerified);
         section.append(element('p','Two fictional recipients · local QR links · no mailing','growth-muted'));
         const actions=element('div',null,'workspace-actions');
+        if(!cards.length&&!data.batches.some(batch=>isTest(batch)&&!batch.dryRun))
+          actions.append(button('Create fictional proof fixtures',event=>run('seed',{},event.currentTarget)));
         if(!prepared&&cards.length===2)actions.append(button('Prepare two test postcards',event=>run('prepareLobTest',{},event.currentTarget)));
         if(prepared){
           actions.append(button('Download test artwork',event=>run('downloadLobTest',{},event.currentTarget)));
@@ -334,7 +360,7 @@
         const modes=element('div',null,'workspace-switcher');
         modes.setAttribute('role','group');
         modes.setAttribute('aria-label','Campaign environment');
-        for(const [key,label] of [['live','Live'],['test','Test batches']]){
+        for(const [key,label] of [['live','Live'],['pilot','Internal live pilot'],['test','Test batches']]){
           const control=button(label,()=>{
             mode=key;historyOpen=false;historyQuery='';render();
             content.querySelector('.postcard-filters [aria-pressed="true"]')?.focus();
@@ -373,6 +399,65 @@
       function addresses(group,items,opener,title='Addresses'){
         dialog(title+' · '+monthName(group.month),[detailList(items,'No matching addresses.',({batch,card})=>cardRow(batch,card))],opener);
       }
+      function nextMailing(model){
+        const section=element('section',null,'growth-card postcard-section');
+        section.append(element('h3','Next mailing'));
+        const upcoming=model.months.flatMap(group=>group.batches.map(batch=>({group,batch})))
+          .filter(({batch})=>!batch.archived&&['draft','approved'].includes(batch.state)&&
+            !batch.cards.some(card=>card.acceptedAt||card.sentAt))
+          .sort((a,b)=>(a.batch.scheduledOn||'9999').localeCompare(b.batch.scheduledOn||'9999')||
+            a.group.month.localeCompare(b.group.month));
+        if(!upcoming.length){section.append(element('p','No upcoming batch scheduled.','growth-muted'));return section;}
+        for(const {group,batch} of upcoming){
+          const pending=group.cards.filter(row=>row.batch===batch&&!row.card.hold);
+          const line=element('div',null,'postcard-detail-row');
+          const schedule=element('input');schedule.type='date';schedule.value=batch.scheduledOn||'';
+          schedule.setAttribute('aria-label','Planned mailing date for '+batch.market);
+          line.append(element('strong',monthName(group.month)+' · '+batch.market),
+            element('small',pending.length+' recipients · '+(batch.state==='approved'?'Approved':'Awaiting approval')+
+              ' · Estimated postage and printing '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(pending.length*0.909)),
+            schedule,
+            button('Save date',event=>run('scheduleBatch',{batch:batch.id,scheduledOn:schedule.value||null},event.currentTarget)),
+            button('Review batch',event=>addresses(group,pending,event.currentTarget,'Upcoming batch')));
+          section.append(line);
+        }
+        return section;
+      }
+      function progressPanel(model){
+        const section=element('section',null,'growth-card postcard-section');
+        const groups=model.months.filter(group=>group.cards.some(({batch,card})=>!batch.archived&&
+          (card.acceptedAt||card.sentAt||card.events.some(event=>event.kind==='Lob submission started'))));
+        const header=element('header',null,'growth-card-head');
+        header.append(element('h3','Mailing progress'));
+        section.append(header);
+        if(!groups.length){section.append(element('p','No submitted mailings in this view.','growth-muted'));return section;}
+        const selector=element('select');
+        selector.setAttribute('aria-label','Mailing batch');
+        for(const group of groups){const option=element('option',monthName(group.month));option.value=group.month;selector.append(option);}
+        const body=element('div',null,'postcard-progress-grid');
+        header.append(selector);section.append(body);
+        const status=data.tracking;
+        if(!status) section.append(element('small','Live tracking is not connected in this environment.','growth-muted'));
+        if(status) section.append(element('small',status.error?'Tracking refresh unavailable · last saved events shown':
+          status.lastChecked?'Tracking last checked '+timestamp(status.lastChecked):'Awaiting first tracking refresh','growth-muted'));
+        function draw(){
+          const group=groups.find(item=>item.month===selector.value)||groups[0];
+          const progress=mailingProgress(group.cards);
+          const milestones=[
+            ['Accepted by Lob','accepted'],['Confirmed mailed','mailed'],['In transit or beyond','transit'],
+            ['Processed for delivery or delivered','delivery'],['Returned','returned'],['Exceptions','exceptions']
+          ];
+          body.replaceChildren(...milestones.map(([label,key])=>{
+            const rows=progress[key];
+            const tile=button('',event=>addresses(group,rows,event.currentTarget,label));
+            tile.className='postcard-score'+((key==='exceptions'||key==='returned')&&rows.length?' postcard-attention':'');
+            tile.append(element('span',label),element('strong',String(rows.length)+(key==='returned'||key==='exceptions'?'':' / '+progress.eligible.length)));
+            return tile;
+          }));
+        }
+        selector.onchange=draw;draw();
+        return section;
+      }
       function metrics(model){
         const grid=element('section',null,'postcard-scoreboard');
         grid.setAttribute('aria-label','Campaign scoreboard');
@@ -393,10 +478,12 @@
           :metric('Postcards sent',model.sent.length,model.unknown.length+' accepted · mailing unconfirmed',opener=>
             dialog('Postcards sent',[
               element('p','Confirmed mailings · '+model.sent.length,'growth-muted'),
-              detailList(model.sent,'No confirmed mailings.',row=>recordLink(row,'Mailed '+timestamp(row.card.sentAt))),
+              detailList(model.sent,'No confirmed mailings.',row=>recordLink(row,(row.card.sentEvidence||'Mailed confirmed')+' '+timestamp(row.card.sentAt))),
               element('p','Accepted by Lob · mailing unconfirmed · '+model.unknown.length,'growth-muted'),
               detailList(model.unknown,'No accepted postcards awaiting confirmation.',row=>recordLink(row,'Accepted '+timestamp(row.card.acceptedAt))),
             ],opener));
+        const won=[...new Map(model.leads.flat().filter(entry=>entry.response.won&&entry.response.dealId)
+          .map(entry=>[entry.response.dealId,entry])).values()];
         grid.append(mailing,
           metric('Latest batch',latest?monthName(latest.month):'—',
             mode==='test'?(latestRows.some(row=>row.card.approved)?'Dry run · proof ready':'Test batches only'):newestSent+' sent',opener=>{
@@ -415,6 +502,9 @@
                 (entry.response.dealId?' · Showroom lead created':entry.response.wantsHelp?' · '+entry.response.state:''))));
               return row;
             })],opener)),
+          metric('Sales converted',won.length,'Unique won sales',opener=>
+            dialog('Sales converted',[detailList(won,'No converted sales in this view.',entry=>
+              recordLink(entry,'Won sale'))],opener)),
         );
         return grid;
       }
@@ -445,10 +535,23 @@
       }
       function recentActivity(items){
         const section=element('section',null,'growth-card postcard-section');
-        section.append(element('h3','Recent activity'),detailList(items.slice(0,6),'No recent campaign activity.',item=>{
+        const groups=new Map();
+        for(const item of items){
+          const day=stamp.formatToParts(new Date(/[zZ]|[+-]\d\d:\d\d$/.test(item.at)?item.at:item.at+'Z'))
+            .filter(part=>['year','month','day'].includes(part.type)).map(part=>part.value).join('-');
+          const key=[day,item.label,item.batch.month].join('|');
+          const group=groups.get(key)||{...item,rows:new Map()};
+          group.rows.set(item.card.id||item.card.saleReference,item);
+          groups.set(key,group);
+        }
+        section.append(element('h3','Recent activity'),detailList([...groups.values()].slice(0,6),'No recent campaign activity.',item=>{
           const row=element('div',null,'postcard-activity');
-          const title=element('strong',item.label);
-          row.append(title,recordLink(item,timestamp(item.at)));
+          const entries=[...item.rows.values()];
+          const title=button(entries.length+' · '+item.label,event=>dialog(item.label,[
+            detailList(entries,'No matching postcards.',entry=>recordLink(entry,timestamp(entry.at)))
+          ],event.currentTarget));
+          title.className='postcard-text-link';
+          row.append(title,element('small',timestamp(item.at)+' · '+monthName(item.batch.month)));
           return row;
         }));
         return section;
@@ -507,10 +610,10 @@
         details.open=forceOpen||expanded.has(key);
         details.ontoggle=()=>{if(details.open)expanded.add(key);else expanded.delete(key);};
         const state=card.hold?'Held':isTest(batch)&&card.approved?'Dry run · proof ready':
-          card.sentAt?'Mailed confirmed':card.acceptedAt?'Accepted by Lob':card.approved?'Approved':'Ready for review';
+          card.sentAt?(card.sentEvidence||'Mailed confirmed'):card.acceptedAt?'Accepted by Lob':card.approved?'Approved':'Ready for review';
         const summary=element('summary');
         summary.append(element('span',card.address),element('small',state));
-        details.append(summary,element('p','Sale date '+card.saleDate+' · '+card.saleReference,'growth-muted'));
+        details.append(summary,element('p',batch.pilot?'Internal pilot recipient':'Sale date '+card.saleDate+' · '+card.saleReference,'growth-muted'));
         if(card.hold)details.append(element('p',card.hold));
         const history=[...card.events.filter(event=>event.kind!=='Accepted by simulator').map(event=>({at:event.at,label:event.kind})),...card.responses.map(response=>({
           at:response.at,label:(response.wantsHelp?'Sales help requested':'Welcome / perk signup')+' · '+response.state+' · '+response.market,
@@ -534,10 +637,15 @@
         return details;
       }
       run('list');
+      const refreshTimer=setInterval(()=>{
+        if(!region.isConnected){clearInterval(refreshTimer);return;}
+        if(view==='batches'&&canOpen()&&!document.hidden&&!requestsInFlight&&
+          !region.querySelector('[role="dialog"]')&&!region.contains(document.activeElement))run('list');
+      },900000);
     }
     return {canOpen,mount};
   }
-  const api={create,scoreboardData};
+  const api={create,scoreboardData,mailingProgress};
   if(typeof module==='object')module.exports=api;
   if(typeof window!=='undefined')window.TXTURPostcardCampaigns=api;
 })();

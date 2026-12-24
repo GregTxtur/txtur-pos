@@ -485,7 +485,7 @@ $('teams-waiting').onclick=()=>{
 };
 function render(){
   const liveLabel=[microsoftOutlook&&'Live Outlook',microsoftTeams&&'Live Teams'].filter(Boolean).join(' + ');
-  $('dataset-label').textContent=window.threadDraftingPreview?'Fictional Drafting preview':liveLabel||(outlook?.items.length?'Outlook snapshot · '+outlook.date:'');
+  $('dataset-label').textContent=window.threadDraftingPreview?(window.threadPreviewLabel||'Fictional Drafting preview'):liveLabel||(outlook?.items.length?'Outlook snapshot · '+outlook.date:'');
   renderHiddenSenders();
   const live=samples.filter(i=>i.source==='Teams'?!clearedTeam(i):
     !state.trash[i.id]&&!state.archive[i.id]&&!state.linked[i.id]&&!isHiddenFromComms(i));

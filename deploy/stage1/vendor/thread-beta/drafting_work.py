@@ -7,9 +7,10 @@ from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 from uuid import uuid4
 import json
+import workflow_settings
 
 ET = ZoneInfo('America/New_York')
-WINDOW = {'Respond': 1, 'Follow up': 3, 'Samples': 5, 'Layout': 5, 'Invoice': 2}
+WINDOW = {key: workflow_settings.DEFAULTS[key] for key in ('Respond','Follow up','Samples','Layout','Invoice')}
 ICON_TYPES = ('Layout', 'Review', 'Invoice', 'Appointment')
 
 
@@ -47,7 +48,10 @@ def primary(db, record):
     row = db.execute('SELECT email,name FROM drafting_owner WHERE opportunity=?', (record['id'],)).fetchone()
     if row:
         return dict(row)
-    associates = record.get('associates', [])
+    import staff_registry
+    if staff_registry.enabled():
+        associates=[person for person in record.get('associates',[]) if (staff_registry.lookup(db,person['email']) or {}).get('role') in {'Sales','Management'}]
+    else:associates=record.get('associates', [])
     # Preserve the single known owner. Multiple legacy assignments need review.
     return associates[0] if len(associates) == 1 else None
 
@@ -79,9 +83,9 @@ def save(db, identity, version, state):
         DO UPDATE SET version=excluded.version,data=excluded.data''', (identity,version+1,json.dumps(state)))
 
 
-def audit(state, actor, label, now, detail=''):
+def audit(state, actor, label, now, detail='', **evidence):
     state['history'].append({'label':label,'by':actor.get('name') or actor['email'],
-                             'email':actor['email'],'at':now.isoformat(),'detail':detail})
+                             'email':actor['email'],'at':now.isoformat(),'detail':detail,**evidence})
 
 
 def text(fields, key, limit=500, required=False):
@@ -144,7 +148,7 @@ def projection(db,record,now=None):
         else:row['urgency']='Upcoming'
         actions.append(row)
     if hold:
-        reviewed=date.fromisoformat(hold.get('lastReview') or hold['since']);review_due=reviewed+timedelta(days=14)
+        reviewed=date.fromisoformat(hold.get('lastReview') or hold['since']);review_due=reviewed+timedelta(days=workflow_settings.get(db)['Postponement'])
         if day>=review_due and now>=deadline(review_due):
             actions.append({'id':'hold-review','kind':'Postponement','title':'Review postponed project','status':'Open',
                             'due':review_due.isoformat(),'effectiveDue':review_due.isoformat(),'urgency':'Review'})
@@ -158,8 +162,8 @@ def projection(db,record,now=None):
         start,end=instant(appointment['start']),instant(appointment['end'])
         title=None
         if now>=end:title='Record appointment outcome'
-        elif now>=start-timedelta(hours=1):title='Appointment within one hour'
-        elif now>=start-timedelta(hours=24):title='Appointment within 24 hours'
+        elif now>=start-timedelta(hours=workflow_settings.get(db)['Appointment late']):hours=workflow_settings.get(db)['Appointment late'];title='Appointment within one hour' if hours==1 else f'Appointment within {hours} hours'
+        elif now>=start-timedelta(hours=workflow_settings.get(db)['Appointment early']):hours=workflow_settings.get(db)['Appointment early'];title=f'Appointment within {hours} hours'
         if title:
             due=localdate(end if now>=end else start)
             actions.append({'id':'appointment-reminder','kind':'Appointment','title':title,'status':'Open',
@@ -182,7 +186,7 @@ def projection(db,record,now=None):
     if appointment and appointment['status'] in {'Proposed','Confirmed'}:
         icons['Appointment']={'status':'Shared' if appointment['status']=='Confirmed' else 'Internal','start':appointment['start']}
     return {'version':version,'owner':primary(db,record),'actions':actions,'headline':opened[0] if opened else None,
-            'openCount':len(opened),'urgency':opened[0]['urgency'] if opened else 'Waiting' if hold else 'No next step',
+            'manualMaxDays':workflow_settings.get(db)['Manual'],'openCount':len(opened),'urgency':opened[0]['urgency'] if opened else 'Waiting' if hold else 'No next step',
             'icons':icons,'documents':documents,'hold':hold,'flag':state['flag'],'memo':state['memo'],'appointment':appointment,'history':state['history']}
 
 
@@ -195,7 +199,7 @@ def signal(db,record,actor,kind,source,*,revision='',conversation='',occurred=No
     state['events'][key]=at.isoformat();day=localdate(at)
     def new(kind,title,source_key,source_ref=''):
         if not pending(state,kind,source_key):
-            action(state,kind,title,day+timedelta(days=WINDOW[kind]),at,source_key,source=source_ref,conversation=conversation)
+            action(state,kind,title,day+timedelta(days=workflow_settings.get(db)[kind]),at,source_key,source=source_ref,conversation=conversation)
     if kind=='layoutSaved':
         previous=state['evidence'].get('Layout',{})
         if previous.get('record')==source and previous.get('revision') and str(previous['revision'])==str(revision):return False
@@ -243,7 +247,7 @@ def signal(db,record,actor,kind,source,*,revision='',conversation='',occurred=No
     elif kind=='paymentReceived':
         for item in pending(state,'Invoice'):finish(state,item,actor,at,'Completed','Payment verified')
     else:raise ValueError('Unknown drafting event.')
-    audit(state,actor,kind,at,source+(f' · revision {revision}' if revision else ''))
+    audit(state,actor,kind,at,source+(f' · revision {revision}' if revision else ''),record=source,revision=revision)
     save(db,record['id'],version,state);return True
 
 
@@ -254,7 +258,8 @@ def mutate(db,record,actor,fields,now=None):
     if record['archivedStatus']:raise ValueError('Reopen this archived sale before editing commitments.')
     if operation=='add':
         due=date.fromisoformat(text(fields,'due',10,True))
-        if not day<=due<=day+timedelta(days=7):raise ValueError('Choose a date within the next seven calendar days.')
+        limit=workflow_settings.get(db)['Manual']
+        if not day<=due<=day+timedelta(days=limit):raise ValueError(f'Choose a date within the next {limit} calendar days.')
         title=text(fields,'title',160,True);action(state,'Manual',title,due,now,'manual:'+uuid4().hex)
         audit(state,actor,'Action added',now,title)
     elif operation in {'complete','dismiss'}:
@@ -284,16 +289,22 @@ def mutate(db,record,actor,fields,now=None):
         audit(state,actor,'Project resumed' if operation=='resume' else 'Postponement reviewed',now,reason)
     elif operation=='appointment':
         status=text(fields,'status',20,True)
-        if status not in {'Proposed','Confirmed','Cancelled','Completed'}:raise ValueError('Choose an appointment status.')
+        if status not in {'Proposed','Confirmed','Cancelled','Completed','Missed'}:raise ValueError('Choose an appointment status.')
         old=state['appointment'] or {}
-        if status in {'Cancelled','Completed'}:
+        if status in {'Cancelled','Completed','Missed'}:
             if not old:raise ValueError('No appointment to update.')
+            if old.get('status') not in {'Proposed','Confirmed'}:raise ValueError('This appointment already has an outcome.')
+            if status=='Completed' and now<instant(old['end']):raise ValueError('Record the consultation after it has ended.')
             old.update(status=status,outcome=text(fields,'reason',500,True));state['appointment']=old
         else:
             start=instant(text(fields,'start',40,True));end=instant(text(fields,'end',40,True))
             if end<=start:raise ValueError('Appointment end must follow its start.')
-            state['appointment']={'status':status,'start':start.isoformat(),'end':end.isoformat(),'title':text(fields,'title',120,True)}
-        audit(state,actor,'Appointment '+status.lower(),now,state['appointment'].get('outcome') or state['appointment'].get('title',''))
+            category=text(fields,'category',40) or old.get('category','Other')
+            if category not in {'Showroom consultation','Remote consultation','In-home consultation','Other'}:raise ValueError('Choose an appointment type.')
+            state['appointment']={'status':status,'start':start.isoformat(),'end':end.isoformat(),'title':text(fields,'title',120,True),'category':category}
+        appointment=state['appointment']
+        audit(state,actor,'Appointment '+status.lower(),now,appointment.get('outcome') or appointment.get('title',''),
+              appointment={'start':appointment['start'],'end':appointment['end'],'category':appointment.get('category','Other')})
     else:raise ValueError('Unknown drafting action.')
     save(db,identity,version,state)
     return projection(db,record,now)

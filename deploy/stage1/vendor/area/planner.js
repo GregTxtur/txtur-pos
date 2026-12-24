@@ -1,8 +1,11 @@
+import {configuredProductTitle} from './product-title.mjs';
+import {coffeeClearance} from './spacing-rules.mjs';
+import {solveVignette,productMatches,substitute,tableShapeName} from './vignette-fit.mjs?v=5';
 import {photoImage,photoPicker} from './product-photo.mjs';
 import {calibrateReference,openReferencePdf,pdfReference,rasterReference} from './reference.mjs';
 import {openWorkbook,activeLayout,serializeWorkbook,switchLayout,duplicateLayout,removeLayout,checkpointLayouts,layoutBasis} from './layout-workbook.mjs?v=delete-layout';
 import {openReport} from './report.mjs?v=workspace-controls';
-import {footprintGap,architecturalLength,arcGeometry,coffeeClearanceFaces,diningChairGap,diningChairLayout,distance,doorPose,doorSwingOverlaps,fitOpening,footprintOverlaps,footprintPoints,measurementLength,nearestPoint,normalizeAngle,offset,pillRadius,placedShape,roundedBackRadius,seatingModules,simplifyPath,straightWallRuns,tableLegZones,vector,worldFootprint} from './geometry.mjs?v=sofa-system-depth';
+import {footprintGap,architecturalLength,arcGeometry,coffeeClearanceFaces,diningChairGap,diningChairLayout,distance,doorPose,doorSwingOverlaps,fitOpening,footprintOverlaps,footprintOutlines,footprintPoints,reconcileModuleDimensions,measurementLength,nearestPoint,normalizeAngle,offset,pillRadius,placedShape,roundedBackRadius,seatingModules,simplifyPath,straightWallRuns,tableLegZones,vector,worldFootprint} from './geometry.mjs?v=measurement-audit';
 
 const $ = id => document.getElementById(id);
 const plan = $('plan'), drawing = $('drawing'), status = $('status');
@@ -20,22 +23,41 @@ try {
   if (saved?.walls && saved.pieces && saved.measures && saved.cursor) state = saved;
 } catch {}
 let workbook=openWorkbook(state);state=workbook.state;
+for(const piece of state.pieces)reconcileModuleDimensions(piece);
 state.openings ??= [];
 state.paths ??= [];
 state.queue ??= [];
 state.importedDrafts ??= [];
 let canvasPan, pathBrush, spaceHeld=false;
+let groupSelected=new Set(), marquee;
+let vignetteRegion, vignetteDrag, vignetteAlternatives=[], vignettePieces=[];
+const vignetteShapeFilters=new Map();
+let clearanceProfile='preferred';
+try{if(localStorage.getItem('txtur-clearance-profile')==='compact')clearanceProfile='compact';}catch{}
+function applyClearanceProfile(profile){
+  clearanceProfile=profile;
+  $('coffee-clearance-profile').value=profile;
+  $('vignette-profile').value=profile;
+  $('coffee-clearance-value').textContent=coffeeClearance(profile)+'″';
+  try{localStorage.setItem('txtur-clearance-profile',profile);}catch{}
+}
+applyClearanceProfile(clearanceProfile);
+$('coffee-clearance-profile').onchange=()=>{applyClearanceProfile($('coffee-clearance-profile').value);render();};
+$('vignette-profile').onchange=()=>{applyClearanceProfile($('vignette-profile').value);clearVignetteResults();render();};
+
 let mode = 'draw', angle = 0, selected, segment, start, curveEnd, hover, drag;
 const prompts = {
   draw:'Click an endpoint to continue a wall, or click anywhere to start a new run.',
-  select:'Click furniture, an element, a wall, or a measurement to edit it.',
+  select:'Click an item, Shift-click to add to selection, or drag a box to select furniture. Hold Space to pan.',
   connect:'Click two wall ends or points to connect them.',
   curve:'Click the two ends of the curve, adjust the bow, then apply.',
   opening:'Add a movable opening, click a straight wall to inset it, or add it at the wall end.',
   measure:'Choose a highlighted point, then choose the second point.',
+  vignette:'Drag a rectangle around the furniture grouping.',
   paths:'Press and drag along the center of the route. Release to save the path.',
 };
-let catalog = [];
+let catalog = [], vignetteComponents = [], componentRequest;
+let vignetteGeneration=0;
 const unitControls=[$('measure-units'),$('selected-measure-units')];
 let measurementUnits='mixed';
 try{
@@ -120,7 +142,7 @@ function setStaff(person,token=session,configuredSpecUrl=specUrl) {
   specUrl=configuredSpecUrl||specUrl;
   if(!person)rememberStaffWorkspace();
   staff=person;session=person?token:'';
-  if(!person){sessionStorage.removeItem('txtur-planner-staff');lockWorkspace();return;}
+  if(!person){$('staff-identity').hidden=true;sessionStorage.removeItem('txtur-planner-staff');lockWorkspace();return;}
   sessionStorage.setItem('txtur-planner-staff',session);
   if(owner&&owner!==person.id){
     rememberStaffWorkspace(owner);
@@ -131,6 +153,8 @@ function setStaff(person,token=session,configuredSpecUrl=specUrl) {
   }
   owner=person.id;saveMetadata();updateProjectContext();
   $('staff-account').title='Signed in as '+person.name;
+  $('staff-identity').textContent=[person.name,person.showroom].filter(Boolean).join(' · ');
+  $('staff-identity').hidden=false;
   if(gate.open)gate.close();
   for(const surface of workspaceSurfaces)surface.inert=false;
   if(openIncomingWorkbook){const open=openIncomingWorkbook;openIncomingWorkbook=null;open();}
@@ -217,7 +241,7 @@ $('prepare-sale').onclick=withStaff(async()=>{
     label.className='check';
     const check=document.createElement('input');
     check.type='checkbox';check.checked=true;
-    label.append(check,` ${item.name}${seatLabel(item)?' · '+seatLabel(item):''}${item.orientation?' · '+item.orientation:''} · ${item.width}″ × ${item.depth}″ · Qty ${item.quantity}`);
+    label.append(check, ` ${configuredProductTitle(item)}${seatLabel(item)?' · '+seatLabel(item):''}${item.orientation?' · '+item.orientation:''} · ${item.width}″ × ${item.depth}″ · Qty ${item.quantity}`);
     list.append(label);
     return {item,check};
   });
@@ -262,7 +286,8 @@ $('prepare-sale').onclick=withStaff(async()=>{
 
 function resetWorkspace(next=emptyPlan(),details={}) {
   calibration=null;
-  workbook=openWorkbook(next);state=workbook.state;state.openings??=[];state.paths??=[];pathBrush=null;state.queue??=[];state.importedDrafts??=[];selected=null;history=[];
+  resetVignette();clearGroup();
+  workbook=openWorkbook(next);state=workbook.state;for(const piece of state.pieces)reconcileModuleDimensions(piece);state.openings??=[];state.paths??=[];pathBrush=null;state.queue??=[];state.importedDrafts??=[];selected=null;history=[];
   segment=null;
   projectId=details.id || '';projectRevision=details.revision||1;draft=details.draft || '';owner=staff?.id;
   for(const field of projectFields)$('project-'+field).value=details[field] || '';
@@ -447,7 +472,9 @@ function selectLayout(id,{refresh=true}={}){
   if(id===workbook.active)return;
   if(calibration)throw Error('Finish setting the reference scale before switching layouts.');
   state.linkedDraft=draft;
+  resetVignette();clearGroup();
   state=switchLayout(workbook,state,id,history);
+  for(const piece of state.pieces)reconcileModuleDimensions(piece);
   draft=state.linkedDraft||'';
   history=activeLayout(workbook).undo||[];
   selected=segment=start=curveEnd=hover=drag=pathBrush=null;
@@ -502,6 +529,22 @@ function inches(input) {
   return imperial ? Number(imperial[1])*12 + Number(imperial[2] || 0) : plain ? Number(plain[1]) : NaN;
 }
 function activePiece() { return state.pieces.find(piece=>piece.id===selected); }
+function selectedPieces(){
+  return groupSelected.size?state.pieces.filter(piece=>groupSelected.has(piece.id)):[activePiece()].filter(Boolean);
+}
+function selectPieces(ids){
+  const items=[...new Set(ids)].filter(id=>state.pieces.some(p=>p.id===id));
+  selected=items.length===1?items[0]:null;
+  groupSelected=new Set(items.length>1?items:[]);
+  segment=null;
+}
+function clearGroup(){groupSelected.clear();marquee=null;}
+function drawMarquee(){
+  if(!marquee?.end)return;
+  const [x,y]=marquee.origin,[ex,ey]=marquee.end;
+  drawing.append(svg('rect',{x:Math.min(x,ex),y:Math.min(y,ey),width:Math.abs(ex-x),height:Math.abs(ey-y),
+    fill:'#b8cbbc','fill-opacity':'.2',stroke:'#52725e','stroke-dasharray':'3 2','pointer-events':'none'}));
+}
 function line(a,b,className) { return svg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:className}); }
 function endpoints() {
   return [...state.walls,...state.openings].flatMap(({a,b})=>[a,b]);
@@ -634,6 +677,7 @@ function drawPath(points,width,{index,active,preview,blockers=[]}){
 }
 function render() {
   renderReference();
+  drawVignetteOverlay();
   drawing.replaceChildren();
   for (const kind of ['walls','openings']) for (const [index,item] of state[kind].entries()) {
     const active=segment?.kind===kind && segment.index===index;
@@ -659,15 +703,16 @@ function render() {
   for (const piece of [...state.pieces].sort((a,b)=>byLayer(a)-byLayer(b))) {
     const {id,x,y,width,depth,color,rotation,label,elementType} = piece;
     const shape=placedShape(piece);
-    const group = svg('g',{transform:`translate(${x} ${y}) rotate(${rotation})`,class:'piece'+(elementType?' element element-'+elementType:'')+(id===selected?' active':''),'data-piece':id});
+    const group = svg('g',{transform:`translate(${x} ${y}) rotate(${rotation})`,class:'piece'+(elementType?' element element-'+elementType:'')+(id===selected||groupSelected.has(id)?' active':''),'data-piece':id});
     const attrs = {class:'shape',fill:color};
     if(!elementType&&/\bswivel\b/i.test(piece.name)){
       group.append(svg('circle',{cx:0,cy:0,r:Math.hypot(width,depth)/2,class:'swivel-envelope'}));
     }
     if(piece.coffeeClearance){
       for(const {x,y,dx,dy} of coffeeClearanceFaces(piece)){
-        group.append(line([x,y],[x+15*dx,y+15*dy],'clearance-guide'),
-          svg('text',{x:x+10*dx+5*dy,y:y+10*dy-5*dx,class:'plan-label clearance-label'},'15″'));
+        const clearance=coffeeClearance(clearanceProfile);
+        group.append(line([x,y],[x+clearance*dx,y+clearance*dy],'clearance-guide'),
+          svg('text',{x:x+clearance/2*dx+5*dy,y:y+clearance/2*dy-5*dx,class:'plan-label clearance-label'},clearance+'″'));
       }
     }
     if(piece.tableClearance){
@@ -738,7 +783,10 @@ function render() {
       }
       legOverlays.push(legs);
     }
-    if(label)group.append(svg('text',{class:'plan-label',transform:`rotate(${-rotation})`},label));
+    if(label){
+      const labelOffset=seatingLabelOffset(piece);
+      group.append(svg('text',{class:'plan-label',transform:`translate(${labelOffset.x} ${labelOffset.y}) rotate(${-rotation})`},label));
+    }
     drawing.append(group);
   }
   drawing.append(...legOverlays);
@@ -783,7 +831,7 @@ function render() {
   const piece = activePiece();
   $('selected').hidden = !piece;
   if (piece) {
-    $('selected-name').textContent = piece.name;
+    $('selected-name').textContent = configuredProductTitle(piece);
     $('clone-piece').hidden=Boolean(piece.elementType);
     $('selected-size').textContent = [seatLabel(piece),`${piece.width}″ W × ${piece.depth}″ D`].filter(Boolean).join(' · ');
     const photos=productPhotos(piece);
@@ -819,8 +867,8 @@ function render() {
       $('seating-extension').replaceChildren(...extensions.map(value=>new Option(value+'″',value)));
       $('seating-extension').value=current.chaiseExtension;
     }
-    $('custom-footprint').hidden=!piece.custom;
-    if(piece.custom){
+    $('custom-footprint').hidden=!piece.custom||Boolean(piece.modules?.length);
+    if(piece.custom&&!piece.modules?.length){
       const shapeField=$('piece-shape');
       shapeField.value=piece.footprintType || 'rectangle';
       shapeField.disabled=piece.elementType==='stairs';
@@ -893,6 +941,9 @@ function render() {
       }
     }
   }
+  drawMarquee();
+  $('selected-group').hidden=groupSelected.size<2;
+  $('selected-group-name').textContent=groupSelected.size+' items selected';
   updateInspector();
   $('undo').disabled = !history.length;
   for (const button of document.querySelectorAll('[data-direction]')) {
@@ -909,7 +960,7 @@ function fit() {
     const {a,b,swing}=doorPose(opening);
     points.push(offset(a,-(b[1]-a[1])*swing,(b[0]-a[0])*swing));
   }
-  for (const piece of state.pieces) points.push(...footprintPoints(piece));
+  for (const piece of state.pieces) points.push(...footprintOutlines(piece).flat());
   const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
   const w=Math.max(80,Math.max(...xs)-Math.min(...xs)+48);
   const h=Math.max(80,Math.max(...ys)-Math.min(...ys)+48);
@@ -923,10 +974,170 @@ function zoom(factor,anchor) {
   plan.setAttribute('viewBox',`${ax+(x-ax)*factor} ${ay+(y-ay)*factor} ${width*factor} ${height*factor}`);
   render();
 }
+
+function clearVignetteResults(){
+  vignetteGeneration++;
+  vignetteAlternatives=[];vignettePieces=[];vignetteShapeFilters.clear();
+  $('vignette-results').replaceChildren();
+  $('vignette-place').disabled=true;
+  $('vignette-message').textContent=vignetteRegion?'Generate an arrangement for this area.':'Draw a rectangle on the plan to start.';
+}
+function resetVignette(){
+  vignetteRegion=vignetteDrag=null;clearVignetteResults();$('vignette-panel').hidden=true;
+  $('vignette-width').value='';$('vignette-depth').value='';
+}
+function seatingLabelOffset(piece){
+  const modules=seatingModules(piece);
+  const back=modules.filter(part=>Math.abs(part.y)<.01);
+  if(!back.length)return {x:0,y:0};
+  const left=Math.min(...back.map(part=>part.x)),right=Math.max(...back.map(part=>part.x+part.width));
+  return {x:(left+right)/2-piece.width/2,y:Math.min(...back.map(part=>part.depth))/2-piece.depth/2};
+}
+function drawVignetteOverlay(){
+  const layer=$('vignette-overlay');
+  layer.replaceChildren();
+  if(mode!=='vignette'||!vignetteRegion)return;
+  const {x,y,width,depth}=vignetteRegion;
+  layer.append(svg('rect',{x,y,width,height:depth,fill:'#dce9de','fill-opacity':'.18',stroke:'#52725e','stroke-dasharray':'3 2','stroke-width':'1'}));
+  if(vignetteDrag){
+    const scale=plan.getScreenCTM()?.a||1;
+    const attrs={'font-size':12/scale,'text-anchor':'middle','dominant-baseline':'middle',fill:'#345442','paint-order':'stroke','stroke':'white','stroke-width':3/scale};
+    layer.append(svg('text',{...attrs,x:x+width/2,y:y-10/scale},architecturalLength(width)),
+      svg('text',{...attrs,x:x-12/scale,y:y+depth/2,transform:'rotate(-90 '+(x-12/scale)+' '+(y+depth/2)+')'},architecturalLength(depth)));
+  }
+  for(const piece of vignettePieces){
+    const group=svg('g');
+    for(const outline of footprintOutlines(piece))group.append(svg('polygon',{points:outline.map(p=>p.join(',')).join(' '),fill:'#bbcfbf','fill-opacity':'.85',stroke:'#52725e','stroke-width':'.75'}));
+    const label=worldFootprint(piece,seatingLabelOffset(piece));
+    group.append(svg('text',{x:label.x,y:label.y,class:'plan-label'},configuredProductTitle(piece)));
+    layer.append(group);
+  }
+}
+function vignetteProductLabel(piece){
+  const table=piece.slot==='coffee'||piece.slot==='dining'||piece.slot?.startsWith('side')||isTable(piece);
+  const shape=table?tableShapeName(piece):'';
+  const dimensions=shape==='Round'?piece.width+'″ diameter':piece.width+'″ × '+piece.depth+'″';
+  return [configuredProductTitle(piece),shape,dimensions].filter(Boolean).join(' · ');
+}
+function vignetteCatalog(){
+  return $('vignette-modular').checked?[...catalog,...vignetteComponents]:catalog;
+}
+function loadVignetteComponents(){
+  if(vignetteComponents.length)return Promise.resolve(vignetteComponents);
+  if(!componentRequest)componentRequest=fetch('/vignette-components.json')
+    .then(response=>{if(!response.ok)throw Error('Modular configurations unavailable.');return response.json();})
+    .then(items=>{if(!Array.isArray(items)||!items.length)throw Error('Modular configurations unavailable.');vignetteComponents=items;return items;})
+    .finally(()=>{componentRequest=null;});
+  return componentRequest;
+}
+function showVignetteOptions(index=0,preserve=false){
+  if(!preserve){vignettePieces=vignetteAlternatives[index];vignetteShapeFilters.clear();}
+  const result=$('vignette-results');result.replaceChildren();
+  const choice=document.createElement('select');
+  vignetteAlternatives.forEach((pieces,i)=>choice.add(new Option((i===0?'Largest fit':'Alternative '+i)+' · '+vignetteProductLabel(pieces[0])+(pieces[0].slot==='dining'&&pieces[0].rotation%180?' · rotated':''),i)));
+  choice.value=index;choice.onchange=()=>showVignetteOptions(Number(choice.value));
+  const label=document.createElement('label');label.textContent='Arrangement size';label.append(choice);result.append(label);
+  vignettePieces.forEach((piece,i)=>{
+    const table=piece.slot==='coffee'||piece.slot==='dining'||piece.slot.startsWith('side');
+    const matches=productMatches(vignettePieces,i,vignetteCatalog(),vignetteRegion,state,clearanceProfile);
+    const apply=product=>{
+      const replacement=substitute(vignettePieces,i,product,vignetteRegion,state,clearanceProfile);
+      if(replacement){vignettePieces=replacement;showVignetteOptions(index,true);}
+    };
+    const field=document.createElement('div');field.className='vignette-product-choice';
+    const title=document.createElement('strong');title.textContent=vignetteProductLabel(piece);field.append(title);
+    const currentShape=vignetteShapeFilters.get(piece.slot)||'All shapes';
+    if(table){
+      const shapes=['All shapes',...new Set(matches.map(tableShapeName))];
+      const shape=document.createElement('select');shape.setAttribute('aria-label',piece.name+' shape');
+      shapes.forEach(value=>shape.add(new Option(value,value)));
+      shape.value=shapes.includes(currentShape)?currentShape:'All shapes';
+      shape.onchange=()=>{
+        vignetteShapeFilters.set(piece.slot,shape.value);
+        if(shape.value!=='All shapes'&&tableShapeName(piece)!==shape.value){
+          const best=matches.filter(p=>tableShapeName(p)===shape.value).sort((a,b)=>b.width*b.depth-a.width*a.depth)[0];
+          if(best){apply(best);return;}
+        }
+        showVignetteOptions(index,true);
+      };
+      field.append(shape);
+    }
+    const select=document.createElement('select');select.setAttribute('aria-label',piece.name+' product');
+    select.add(new Option(piece.custom?'Keep planning footprint':'Current · '+vignetteProductLabel(piece),''));
+    const filtered=table&&currentShape!=='All shapes'?matches.filter(p=>tableShapeName(p)===currentShape):matches;
+    filtered.forEach((p,j)=>select.add(new Option(vignetteProductLabel(p),j)));
+    if(!filtered.length&&piece.custom)select.options[0].text='No catalog match · keep footprint';
+    select.onchange=()=>{if(select.value!=='')apply(filtered[Number(select.value)]);};
+    field.append(select);result.append(field);
+  });
+  $('vignette-place').disabled=false;render();
+}
+$('vignette-generate').onclick=async()=>{
+  if(!vignetteRegion){$('vignette-message').textContent='Draw a rectangle to choose its location.';return;}
+  const width=Number($('vignette-width').value),depth=Number($('vignette-depth').value);
+  if(!(width>0&&width<=2400&&depth>0&&depth<=2400))return;
+  vignetteRegion={...vignetteRegion,width,depth};
+  clearVignetteResults();
+  const generation=vignetteGeneration;
+  const furniture=$('vignette-type').value==='dining'?'dining':$('vignette-furniture').value;
+  const allowModular=$('vignette-modular').checked&&['sofa','sectional'].includes(furniture);
+  if(!catalog.length){$('vignette-message').textContent='Waiting for the product catalog. Please try again.';return;}
+  if(allowModular){
+    $('vignette-generate').disabled=true;
+    $('vignette-message').textContent='Loading modular configurations…';
+    try{await loadVignetteComponents();}
+    catch{
+      if(generation===vignetteGeneration)$('vignette-message').textContent='Modular configurations could not load. Retry, or turn off Include modular configurations to use standard products.';
+      return;
+    }finally{$('vignette-generate').disabled=false;}
+    if(generation!==vignetteGeneration)return;
+  }
+  vignetteAlternatives=solveVignette({region:vignetteRegion,anchor:$('vignette-anchor').value,profile:clearanceProfile,
+    type:furniture,allowModular,seatDepth:$('vignette-seat-depth').value,
+    diningClearance:$('vignette-dining-clearance').checked,coffee:$('vignette-coffee').checked,chairs:$('vignette-chairs-enabled').checked?Number($('vignette-chairs').value):0,sideTables:$('vignette-sides-enabled').checked?Number($('vignette-sides').value):0},state,allowModular?vignetteCatalog():catalog);
+  $('vignette-message').textContent=vignetteAlternatives.length?'Choose an arrangement and optional catalog products.':'No arrangement fits this area with the selected furniture, spacing and modeled obstacles.';
+  if(vignetteAlternatives.length)showVignetteOptions();
+  render();
+};
+function syncVignetteControls(){
+  const dining=$('vignette-type').value==='dining',chairsOnly=$('vignette-furniture').value==='chairs';
+  $('vignette-seating').hidden=dining;$('vignette-dining-control').hidden=!dining;
+  $('vignette-depth-control').hidden=chairsOnly;
+  $('vignette-modular-control').hidden=chairsOnly;
+  $('vignette-anchor-control').hidden=chairsOnly;
+  $('vignette-profile').disabled=!$('vignette-coffee').checked;
+  $('vignette-chairs-enabled').disabled=chairsOnly;
+  if(chairsOnly)$('vignette-chairs-enabled').checked=true;
+  $('vignette-chairs').disabled=!$('vignette-chairs-enabled').checked;
+  $('vignette-sides').disabled=!$('vignette-sides-enabled').checked;
+  const select=$('vignette-chairs');
+  for(const option of select.options)option.disabled=chairsOnly?option.value==='0':Number(option.value)>2;
+  if(select.selectedOptions[0]?.disabled)select.value=chairsOnly?'4':'2';
+}
+for(const id of ['vignette-width','vignette-depth','vignette-anchor','vignette-coffee','vignette-chairs','vignette-sides','vignette-type','vignette-furniture','vignette-seat-depth','vignette-dining-clearance','vignette-chairs-enabled','vignette-sides-enabled','vignette-modular']){
+  $(id).onchange=()=>{if(id==='vignette-furniture'&&$('vignette-furniture').value==='chairs')$('vignette-chairs').value='4';syncVignetteControls();clearVignetteResults();render();};
+}
+syncVignetteControls();
+loadVignetteComponents().catch(()=>{});
+
+$('vignette-cancel').onclick=()=>setMode('select');
+$('vignette-place').onclick=()=>{
+  if(!vignettePieces.length)return;
+  remember();
+  for(const {slot,photos,...piece} of vignettePieces){
+    const id=state.next++;
+    state.pieces.push({...piece,id,color:piece.color||'#afc9bb',label:String(id).padStart(2,'0')});
+  }
+  setMode('select');update();
+};
+
 function setMode(next) {
   if(calibration)return;
+  if(next!=='vignette')resetVignette();
+  else setSidePanel(null);
   mode=next;start=curveEnd=hover=null;pathBrush=null;
-  if(mode!=='select') selected=segment=null;
+  $('vignette-panel').hidden=mode!=='vignette'||!vignetteRegion;
+  if(mode!=='select'){selected=segment=null;clearGroup();}
   for (const button of document.querySelectorAll('[data-mode]')) {
     button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
   }
@@ -963,7 +1174,7 @@ $('wall-dimensions').onchange=()=>{
   render();
 };
 new ResizeObserver(render).observe(plan);
-$('undo').onclick=()=>{if(history.length){state=history.pop();start=curveEnd=hover=segment=null;update();renderQueue();}};
+$('undo').onclick=()=>{if(history.length){state=history.pop();for(const piece of state.pieces)reconcileModuleDimensions(piece);clearGroup();selected=null;start=curveEnd=hover=segment=null;update();renderQueue();}};
 $('fit').onclick=fit;
 $('zoom-in').onclick=()=>zoom(.8);
 $('zoom-out').onclick=()=>zoom(1.25);
@@ -986,11 +1197,11 @@ function key(event) {
   if(!staff||gate.open||calibration)return;
   const next=event.key.replace('Arrow','').toLowerCase();
   if (!Object.hasOwn(directions,next) || !event.key.startsWith('Arrow')) return;
-  if (mode==='select' && activePiece()) {
+  if (mode==='select' && selectedPieces().length) {
     event.preventDefault();
     remember();
-    const [dx,dy]=vector(directions[next]), piece=activePiece();
-    piece.x+=dx;piece.y+=dy;update();
+    const [dx,dy]=vector(directions[next]);
+    for(const piece of selectedPieces()){piece.x+=dx;piece.y+=dy;}update();
   }
 }
 plan.addEventListener('keydown',key);
@@ -1309,17 +1520,33 @@ plan.addEventListener('pointerdown',event=>{
     if(calibration.second)$('reference-distance').focus();
     return;
   }
+  if(mode==='vignette'){
+    vignetteDrag={origin:point(event),pointerId:event.pointerId};
+    plan.setPointerCapture(event.pointerId);clearVignetteResults();return;
+  }
   const hit=event.target.closest('[data-piece]');
   if (mode==='select' && hit) {
-    selected=Number(hit.dataset.piece);segment=null;
-    const [x,y]=point(event),piece=activePiece();
-    drag={x:x-piece.x,y:y-piece.y,moved:false};
+    const id=Number(hit.dataset.piece);
+    if(event.shiftKey){
+      const ids=selectedPieces().map(p=>p.id);
+      selectPieces(ids.includes(id)?ids.filter(value=>value!==id):[...ids,id]);
+      plan.focus();render();return;
+    }
+    if(!groupSelected.has(id))selectPieces([id]);
+    const origin=point(event);
+    if(groupSelected.size)drag={group:selectedPieces().map(p=>({id:p.id,x:p.x,y:p.y})),origin,moved:false};
+    else{const piece=activePiece();drag={x:origin[0]-piece.x,y:origin[1]-piece.y,moved:false};}
+
     plan.setPointerCapture(event.pointerId);
     plan.focus();render();
   } else if(mode==='select'){
     const hitSegment=event.target.closest('[data-segment]');
-    if(!hitSegment){startCanvasPan(event,true);return;}
-    selected=null;
+    if(!hitSegment){
+      const origin=point(event);
+      marquee={origin,end:origin,pointerId:event.pointerId,base:event.shiftKey?selectedPieces().map(p=>p.id):[]};
+      plan.setPointerCapture(event.pointerId);plan.focus({preventScroll:true});event.preventDefault();return;
+    }
+    clearGroup();selected=null;
     segment={kind:hitSegment.dataset.segment,index:Number(hitSegment.dataset.index)};
     const opening=segment?.kind==='openings' && state.openings[segment.index];
     if(opening?.freestanding){
@@ -1358,6 +1585,18 @@ plan.addEventListener('pointerdown',event=>{
   }
 });
 plan.addEventListener('pointermove',event=>{
+  if(marquee?.pointerId===event.pointerId){marquee.end=point(event);render();return;}
+  if(drag?.group){
+    const [x,y]=point(event),dx=Math.round(x-drag.origin[0]),dy=Math.round(y-drag.origin[1]);
+    if(!drag.moved){if(!dx&&!dy)return;remember();drag.moved=true;}
+    for(const origin of drag.group){const piece=state.pieces.find(p=>p.id===origin.id);if(piece){piece.x=origin.x+dx;piece.y=origin.y+dy;}}
+    render();return;
+  }
+  if(vignetteDrag?.pointerId===event.pointerId){
+    const [x,y]=point(event),[a,b]=vignetteDrag.origin;
+    vignetteRegion={x:Math.min(x,a),y:Math.min(y,b),width:Math.round(Math.abs(x-a)),depth:Math.round(Math.abs(y-b))};
+    $('vignette-width').value=vignetteRegion.width;$('vignette-depth').value=vignetteRegion.depth;render();return;
+  }
   if(canvasPan){
     if(event.pointerId!==canvasPan.pointerId)return;
     const {screenX,screenY,inverse,x,y}=canvasPan;
@@ -1403,12 +1642,23 @@ plan.addEventListener('pointermove',event=>{
 });
 plan.addEventListener('pointerleave',()=>{if(hover){hover=null;render();}});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])plan.addEventListener(type,event=>{
+  if(marquee?.pointerId===event.pointerId){
+    const {origin,end,base}=marquee;marquee=null;
+    if(type==='pointerup'){
+      const [x,y]=origin,[ex,ey]=end;
+      const ids=distance(origin,end)>2?state.pieces.filter(piece=>footprintOutlines(piece).flat().every(([px,py])=>
+        px>=Math.min(x,ex)&&px<=Math.max(x,ex)&&py>=Math.min(y,ey)&&py<=Math.max(y,ey))).map(p=>p.id):[];
+      selectPieces([...base,...ids]);render();
+    }else render();
+    return;
+  }
+  if(vignetteDrag?.pointerId===event.pointerId){vignetteDrag=null;if(type!=='pointerup')resetVignette();else if(vignetteRegion?.width&&vignetteRegion?.depth){$('vignette-panel').hidden=false;clearVignetteResults();}render();return;}
   if(canvasPan){
     if(event.pointerId!==canvasPan.pointerId)return;
     const clear=type==='pointerup'&&canvasPan.clearOnClick&&!canvasPan.moved;
     canvasPan=null;
     plan.classList.remove('canvas-panning');
-    if(clear){selected=segment=null;render();}
+    if(clear){clearGroup();selected=segment=null;render();}
     return;
   }
   if(pathBrush?.pointerId===event.pointerId){finishPath(event);return;}
@@ -1441,9 +1691,24 @@ function removeSegment(){
 }
 $('remove-segment').onclick=removeSegment;
 function removePiece() {
-  if(!activePiece())return;
-  remember();state.pieces=state.pieces.filter(p=>p.id!==selected);selected=null;update();
+  const ids=new Set(selectedPieces().map(p=>p.id));
+  if(!ids.size)return;
+  remember();state.pieces=state.pieces.filter(p=>!ids.has(p.id));selected=null;clearGroup();update();
 }
+$('group-remove').onclick=removePiece;
+$('group-rotate').onclick=()=>{
+  const pieces=selectedPieces();
+  if(pieces.length<2)return;
+  remember();
+  const cx=pieces.reduce((sum,p)=>sum+p.x,0)/pieces.length,cy=pieces.reduce((sum,p)=>sum+p.y,0)/pieces.length;
+  const [cos,sin]=vector(45);
+  for(const piece of pieces){
+    const x=piece.x-cx,y=piece.y-cy;
+    piece.x=cx+x*cos-y*sin;piece.y=cy+x*sin+y*cos;
+    piece.rotation=normalizeAngle(piece.rotation+45);
+  }
+  update();
+};
 const toolShortcuts=new Map([...document.querySelectorAll('.toolbar [aria-keyshortcuts]')].map(control=>
   [control.getAttribute('aria-keyshortcuts').split(' ')[0].toLowerCase(),control]));
 document.addEventListener('keydown',event=>{
@@ -1473,6 +1738,7 @@ document.addEventListener('keydown',event=>{
   }
   if(event.key==='Escape'&&calibration){cancelCalibration();return;}
   if(calibration)return;
+  if(event.key==='Escape'&&mode==='select'&&(groupSelected.size||marquee)){clearGroup();selected=null;render();return;}
   if(event.key==='Escape'){
     const openPanel=['browse','queue'].find(key=>!$(key+'-panel').hidden);
     if(openPanel){
@@ -1494,7 +1760,7 @@ document.addEventListener('keydown',event=>{
   if(editing)return;
   if(mode!=='select'||!['Delete','Backspace'].includes(event.key))return;
   if(segment){event.preventDefault();removeSegment();}
-  else if(activePiece()){event.preventDefault();removePiece();}
+  else if(selectedPieces().length){event.preventDefault();removePiece();}
 });
 $('remove').onclick=removePiece;
 $('clone-piece').onclick=()=>{
@@ -1570,7 +1836,7 @@ function customFootprint(type,width,depth){
 }
 function updateCustomFootprint(){
   const piece=activePiece();
-  if(!piece?.custom)return;
+  if(!piece?.custom||piece.modules?.length)return;
   const type=piece.elementType==='stairs'?'rectangle':$('piece-shape').value,width=inches($('piece-width').value);
   const depth=type==='circle'?width:inches($('piece-depth').value);
   if(![width,depth].every(value=>value>0&&value<=1200)){
@@ -1602,7 +1868,7 @@ $('custom-item').onclick=()=>{
     }
     dialog.close();addToPlan({name:name.value.trim(),...customFootprint(shape.value,w,d)});
   };
-  showDialog('Custom Item',form);name.focus();
+  showDialog('Add Custom Item',form);name.focus();
 };
 for(const [id,field] of [['coffee-clearance','coffeeClearance'],['table-clearance','tableClearance']]){
   $(id).onchange=()=>{remember();activePiece()[field]=$(id).checked;update();};
@@ -1655,9 +1921,10 @@ $('seating-orientation').onchange=()=>changeSeating({orientation:$('seating-orie
 $('seating-depth').onchange=()=>changeSeating({deepSeat:$('seating-depth').value==='deep'});
 $('seating-extension').onchange=()=>changeSeating({chaiseExtension:Number($('seating-extension').value)});
 function updateInspector(){
-  $('inspector').hidden=['selected','selected-segment'].every(id=>$(id).hidden);
+  $('inspector').hidden=['selected','selected-segment','selected-group'].every(id=>$(id).hidden);
 }
 function setSidePanel(panel){
+  if(panel&&mode==='vignette')setMode('select');
   for(const key of ['browse','queue']){
     $(key+'-panel').hidden=key!==panel;
     $(key+'-toggle').setAttribute('aria-expanded',String(key===panel));
@@ -1691,7 +1958,7 @@ function addToPlan(item,at,queueIndex){
   const id=state.next++;
   const {quantity,photos,...product}=item;
   state.pieces.push({...product,id,x:Math.round(px),y:Math.round(py),label:product.elementType?'':String(id).padStart(2,'0'),rotation:0,color:product.color||'#afc9bb'});
-  selected=id;segment=null;setMode('select');update();renderQueue();plan.focus();
+  clearGroup();selected=id;segment=null;setMode('select');update();renderQueue();plan.focus();
 }
 let draggingProduct;
 function dragHandle(node,item,index) {
@@ -1723,7 +1990,7 @@ function seatLabel(item){
 function productRow(item){
   const row=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small');
   row.className='catalog-item';
-  title.textContent=item.quantity>1?`${item.name} · Qty ${item.quantity}`:item.name;
+  title.textContent=item.quantity>1?`${configuredProductTitle(item)} · Qty ${item.quantity}`:configuredProductTitle(item);
   meta.textContent=item.width?[item.depthOptions?'':item.size,seatLabel(item),item.orientation,`${item.width}″ W × ${item.depth}″ D`].filter(Boolean).join(' · '):'Footprint unavailable';
   const actions=document.createElement('div');actions.className='catalog-actions';
   const image=photoImage((item.photos||productPhotos(item))[0]);
@@ -1748,11 +2015,11 @@ function renderCatalog() {
   const words=$('search').value.toLowerCase().replace(/['′″]/g,'').split(/\s+/).filter(Boolean);
   const category=$('category').value,family=$('family').value;
   const matches=catalog.filter(item=>(!category||category===item.category)&&(!family||family===item.family)&&
-    words.every(word=>`${item.name} ${item.size} ${item.orientation||''} ${seatLabel(item)}`.toLowerCase().replace(/['′″]/g,'').includes(word)));
+    words.every(word=>`${configuredProductTitle(item)} ${item.size} ${item.orientation||''} ${seatLabel(item)}`.toLowerCase().replace(/['′″]/g,'').includes(word)));
   $('results').replaceChildren(...matches.map(item=>{
     const {row,actions}=productRow(item);
     const place=button('Place',()=>addToPlan(item));
-    place.setAttribute('aria-label',`Place ${item.name}`);
+    place.setAttribute('aria-label',`Place ${configuredProductTitle(item)}`);
     const queue=button('Queue',()=>{
       remember();
       const existing=state.queue.find(entry=>!entry.modules&&entry.name===item.name&&entry.size===item.size&&entry.width===item.width&&entry.depth===item.depth&&
@@ -1764,7 +2031,7 @@ function renderCatalog() {
       }
       update();renderQueue();
     });
-    queue.setAttribute('aria-label',`Queue ${item.name}`);
+    queue.setAttribute('aria-label',`Queue ${configuredProductTitle(item)}`);
     actions.append(place,queue);
     dragHandle(row,item);
     return row;

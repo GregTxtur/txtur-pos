@@ -5,6 +5,8 @@
   const search = document.querySelector('[data-search]');
   const current = new URL(location.href);
   const params = current.searchParams;
+  const catalogHome=!params.has('category')&&!params.has('product')&&!params.has('sofaSystem')&&!params.has('plan');
+  if(catalogHome){document.querySelector('.staff-catalog-home')?.setAttribute('aria-current','page');document.querySelector('[data-catalog] > h1')?.classList.add('staff-visually-hidden');}
   if(params.has('plan')){
     await window.TXTURCart?.plannerReady;
     if(!window.TXTURCart?.plannerLine())return;
@@ -135,10 +137,11 @@
         });
       }
     }
-    window.TXTURIntroduction?.(categories, catalog.slice());
     const staffOnlyResponse = await fetch('/configurator/staff-only-products.json');
     if (!staffOnlyResponse.ok) throw Error('Could not load the full register catalog. Refresh to try again.');
     const {products: staffOnly, armLinks} = await staffOnlyResponse.json();
+    // Introduction needs the complete register taxonomy, including staff-only collections.
+    window.TXTURIntroduction?.(categories, [...catalog, ...staffOnly]);
     catalog.push(...staffOnly);
     const betaJson = url => fetch(url).then(response => response.ok ? response.json() : {}).catch(() => ({}));
     const [artwork, matrix] = await Promise.all([

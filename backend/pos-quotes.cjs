@@ -15,8 +15,18 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
   };
   const staffFile = 'staff.json';
   const hasStaff = fs.existsSync(join(root, staffFile));
-  const staff = hasStaff ? read(staffFile) : {key:randomBytes(32).toString('hex'), users:[]};
-  const profile = ({id, name, firstName, lastName, email, showroom, admin}) => ({id, name, firstName, lastName, email, showroom, admin});
+  const central = process.env.TXTUR_CENTRAL_STAFF_ENABLED === '1';
+  let staff = hasStaff ? read(staffFile) : {key:randomBytes(32).toString('hex'), users:[]};
+  if (central && !hasStaff) {
+    const keyFile='quote-signing-key.json';
+    if (!fs.existsSync(join(root,keyFile))) {
+      try {fs.writeFileSync(join(root,keyFile),JSON.stringify({key:staff.key}),{mode:0o600,flag:'wx'});}
+      catch(error){if(error.code!=='EEXIST')throw error;}
+    }
+    staff={key:read(keyFile).key,users:[]};
+  }
+  const requestStaff = central ? require('./staff-link.cjs').requestStaff : null;
+  const profile = ({id, name, firstName, lastName, email, showroom, admin,role}) => ({id, name, firstName, lastName, email, showroom, admin,role});
   const signature = value => createHmac('sha256', staff.key).update(value).digest('hex');
   const equal = (a,b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length &&
     timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -25,8 +35,20 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     return {staff:profile(user), session:value + '.' + signature(value)};
   };
   const [id, expires, sig] = String(request.session || '').split('.');
-  const user = Number(expires) > Date.now() && equal(sig, signature(id + '.' + expires)) &&
+  const user = central ? (request.session ? (await requestStaff('status',{session:request.session})).staff : null) :
+    Number(expires) > Date.now() && equal(sig, signature(id + '.' + expires)) &&
     staff.users.find(entry => entry.id === id && !entry.disabled);
+  if(central){
+    const introductionEmails=process.env.TXTUR_INTRO_MAIL_HOLD!=='1';
+    if(request.posLookup==='quoteStaffStatus')return {setup:false,staff:user||null,managed:true,introductionEmails};
+    if(request.posLookup==='quoteStaffSignIn'){
+      if(process.env.TXTUR_STAFF_PIN_ENABLED!=='1')throw Error('Open the authorized staff register to sign in.');
+      return {...await requestStaff('signIn',{pin:String(request.pin||'')}),introductionEmails};
+    }
+    if(request.posLookup==='quoteStaffSignOut')return requestStaff('signOut',{session:request.session});
+    if(request.posLookup==='quoteStaffEmailRecipients')return requestStaff('recipients',{session:request.session});
+    if(['quoteStaffList','quoteStaffAdd'].includes(request.posLookup))throw Error('Staff identities are managed in Thread.');
+  }
   const quoteFile = number => /^QT-[a-f0-9-]{36}$/.test(number || '') ? number + '.json' : '';
   const activity = (action, person, revision) => ({
     action, staff:person ? {id:person.id,name:person.name,email:person.email} : null,
@@ -337,6 +359,16 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     const {owner,...plan} = record;
     return {plan};
   }
+  if (request.posLookup === 'quoteLatestForProject') {
+    const id=String(request.salesOpportunityId||'');
+    if(!/^SALE-[a-zA-Z0-9_-]{1,90}$/.test(id)||!projectBridge)throw Error('Select a valid shared Sales ID.');
+    const {opportunity}=await projectBridge(profile(user),{action:'get',id});
+    if(!opportunity||opportunity.id!==id)throw Error('This sales record is unavailable.');
+    const latest=fs.readdirSync(root).filter(file=>/^QT-[a-f0-9-]{36}\.json$/.test(file)).map(read)
+      .filter(record=>record.cart.salesOpportunityId===id)
+      .sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||b.revision-a.revision)[0];
+    return {quote:latest?withActivity(latest):null};
+  }
   if (request.posLookup === 'quoteFind') {
     const term = String(request.search || '').trim().toLowerCase();
     const sales = new Map();
@@ -352,7 +384,7 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     return {quotes:fs.readdirSync(root)
       .filter(file => /^QT-[a-f0-9-]{36}\.json$/.test(file))
       .map(read).filter(record => sales.has(record.cart.salesOpportunityId) ||
-        [record.number,record.cart.salesProjectId,record.cart.salesTitle,record.cart.customer?.name,record.cart.customer?.email]
+        [record.number,record.cart.salesOpportunityId,record.cart.salesProjectId,record.cart.salesTitle,record.cart.customer?.name,record.cart.customer?.email]
           .some(value => String(value ?? '').toLowerCase().includes(term.replace(/^#/,''))))
       .sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0,20).map(record=>{
         const project=sales.get(record.cart.salesOpportunityId);

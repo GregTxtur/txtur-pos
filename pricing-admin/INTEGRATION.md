@@ -29,7 +29,7 @@ The integration is inactive on a deployed service until `TXTUR_MATRIX_RELEASE` i
 - 58 of 60 Sofa System modules use the existing estimated leather area (13.75 square feet per fabric yard, derived from an eight-yard, 110-square-foot reference). All 24 Block modules have recorded areas. Replace these approximations with confirmed factory dimensions when available.
 - The 51 legacy search-metadata prices were corrected to the matrix starting prices. Search results use the current catalog values, including results sourced from the older compiled search index. The three custom coffee table initial prices are legitimate default configuration prices; the advertised starting prices represent less expensive configurations. Retain that distinction.
 - The earlier factory SKU audit found 235 of 590 materialized records lacking a SKU, many for custom table or deep configurations, and four ambiguous factory matches. These require production mapping review.
-- The quoted price scenario comparison retains all pre-existing pricing holds. It is representative and does not exhaust every possible customization. Crypton custom rates, custom paid-cost markup and Block-specific options are still code-defined rules and need their own review before exposing new administrative controls.
+- The quoted price scenario comparison retains all pre-existing pricing holds. It is representative and does not exhaust every possible customization. Custom paid-cost markup and Block-specific options remain code-defined.
 
 No live Shopify transactions, Airtable changes or hosted deployment actions were needed for this baseline test. Hosted enablement is a separate server configuration step.
 
@@ -45,3 +45,9 @@ The material estimates preserve current modeled pricing. The duplicate factory r
 The current Deep pricing policy is an engine update. Matrix records this as an additional approved version when opening an existing ledger; the saved catalog quantities, fixed premiums and earlier versions are retained. Coordinate the Spec and Website engine deployments with this Matrix restart. Area uses the same approved pricing source and does not need a separate calculation.
 
 The final-price rounding policy adds each fixed premium to the configured amount before the existing rounding cap and preferred endings are applied. Matrix records this engine update as a further approval version, retaining prior data and history.
+
+## Independent upholstery rates and Matrix inspection release
+
+Deploy the updated Spec (including Matrix), Website and Area branches together. The new shared release adds the Crypton rate and reference fabric quantities, and includes the catalog presentation helper in its engine checksum manifest. Back up the Matrix ledger and release before restarting Matrix; it adds a new approved version while retaining past approvals and draft data. Keep the four shared release paths configured as described above. Restart Spec, Website and Area against the same newly exported release. Verify that the pricing-version endpoints report the same approved version and that catalog prices, configured prices and checkout prices agree.
+
+The initial conversion preserves the imported prices, including established exceptions. A fictional $5/yd Crypton adjustment in an isolated ledger was verified in product and Shop displays, both checkout engines and Area's catalog. Draft changes remain private, stale priced checkout payloads are rejected, and restoration returned all consumer prices and Area records to baseline. The read-only pricing simulator, comparison table, dependencies and operational CSV do not modify the approved release.

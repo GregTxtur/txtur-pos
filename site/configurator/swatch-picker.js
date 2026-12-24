@@ -132,8 +132,11 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
             button.classList.toggle('compare-considering',selected);
           };
           updateChoice();
+          let tuChoice;
           button.addEventListener('click', () => {
-            onChoose(library, swatch, name, image);
+            const sourcing=tuChoice ? {mode:'inventory',tu:tuChoice.value} : {mode:'purchase'};
+            if(tuChoice&&!tuChoice.value)return;
+            onChoose(library, swatch, name, image, sourcing);
             if(multiple){updateChoice();dialog.querySelector('header button').textContent=`Done · ${multiple.count()} considering`;}
             else dialog.close();
           });
@@ -151,8 +154,13 @@ window.TXTURSwatchPicker = function (swatchButton, getLibrary, onChoose, {burch 
             const options=inventoryOptions.get(swatch.file)||[];
             const availability=document.createElement('small');
             availability.className='txtur-bolt-availability';
-            availability.textContent=options.map(bolt=>`${bolt.tu}: ${bolt.available} ${bolt.unit} · ${Number(bolt.remaining.toFixed(2))} after cart + item${bolt.sameBolt?'':' · separate bolt for other cart pieces'}`).join(' | ');
-            card.append(availability);
+            availability.textContent='Select the plant TU for this material.';
+            const label=document.createElement('label');
+            label.textContent='Inventory TU';
+            tuChoice=document.createElement('select');
+            tuChoice.setAttribute('aria-label',`Inventory TU for ${name}`);
+            for(const bolt of options)tuChoice.add(new Option(`${bolt.tu}: ${bolt.available} ${bolt.unit} · ${Number(bolt.remaining.toFixed(2))} remaining`,bolt.tu));
+            label.append(tuChoice);card.append(availability,label);
           }
           return card;
         }

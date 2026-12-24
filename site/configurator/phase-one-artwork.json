@@ -710,6 +710,11 @@
         "primary": "/img/phase-one/043-80182W-three-quarter.webp",
         "ratio": "4:3",
         "source": "043-80182W-three-quarter.png"
+      },
+      "80182U": {
+        "primary": "/img/phase-one/80182U-brave-backless-upholstered.webp",
+        "ratio": "4:3",
+        "source": "Generated upholstered-seat review artwork"
       }
     },
     "websiteFrames": {
@@ -3412,12 +3417,12 @@
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 42\"|steel": {
+      "95\" x 42\"|steel": {
         "primary": "/img/phase-one/table-studio-dining-135-beech.webp",
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 42\"|wood": {
+      "95\" x 42\"|wood": {
         "primary": "/img/phase-one/table-studio-dining-137-beech.webp",
         "ratio": "16:9",
         "websiteOnly": true
@@ -3573,7 +3578,7 @@
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 42\"|steel": {
+      "95\" x 42\"|steel": {
         "primary": "/img/phase-one/table-studio-dining-135-lvl.webp",
         "ratio": "16:9",
         "websiteOnly": true
@@ -3590,7 +3595,7 @@
         "websiteOnly": true,
         "label": "Studio render"
       },
-      "96\" x 42\"|wood": {
+      "95\" x 42\"|wood": {
         "primary": "/img/phase-one/table-leg-preview-003-finished.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -3768,12 +3773,12 @@
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 42\"|steel": {
+      "95\" x 42\"|steel": {
         "primary": "/img/phase-one/table-studio-dining-135-white-oak.webp",
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 42\"|wood": {
+      "95\" x 42\"|wood": {
         "primary": "/img/phase-one/table-studio-dining-137-white-oak.webp",
         "ratio": "16:9",
         "websiteOnly": true
@@ -3914,12 +3919,12 @@
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 26\"|steel": {
+      "95\" x 26\"|steel": {
         "primary": "/img/phase-one/table-studio-073.webp",
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 26\"|wood": {
+      "95\" x 26\"|wood": {
         "primary": "/img/phase-one/table-studio-074.webp",
         "ratio": "16:9",
         "websiteOnly": true
@@ -4050,12 +4055,12 @@
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 26\"|steel": {
+      "95\" x 26\"|steel": {
         "primary": "/img/phase-one/table-studio-085.webp",
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 26\"|wood": {
+      "95\" x 26\"|wood": {
         "primary": "/img/phase-one/table-studio-086.webp",
         "ratio": "16:9",
         "websiteOnly": true
@@ -4186,12 +4191,12 @@
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 26\"|steel": {
+      "95\" x 26\"|steel": {
         "primary": "/img/phase-one/table-studio-097.webp",
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "96\" x 26\"|wood": {
+      "95\" x 26\"|wood": {
         "primary": "/img/phase-one/table-studio-098.webp",
         "ratio": "16:9",
         "websiteOnly": true
@@ -4321,7 +4326,7 @@
         "websiteOnly": true,
         "pagePrimary": "/img/phase-one/table-studio-023-page.webp"
       },
-      "96\" x 26\"|": {
+      "95\" x 26\"|": {
         "primary": "/img/phase-one/table-studio-024.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -4345,7 +4350,7 @@
         "websiteOnly": true,
         "pagePrimary": "/img/phase-one/table-studio-027-page.webp"
       },
-      "96\" x 42\" (deep)|": {
+      "95\" x 42\" (deep)|": {
         "primary": "/img/phase-one/table-studio-028.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -4405,7 +4410,7 @@
         "label": "Studio render",
         "pagePrimary": "/img/phase-one/table-leg-preview-010-page-finished.webp"
       },
-      "96\" x 26\"|steel": {
+      "95\" x 26\"|steel": {
         "primary": "/img/phase-one/table-leg-preview-011-finished.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -4433,7 +4438,7 @@
         "label": "Studio render",
         "pagePrimary": "/img/phase-one/table-leg-preview-014-page-finished.webp"
       },
-      "96\" x 42\" (deep)|steel": {
+      "95\" x 42\" (deep)|steel": {
         "primary": "/img/phase-one/table-leg-preview-015-finished.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -4765,7 +4770,7 @@
         "websiteOnly": true,
         "pagePrimary": "/img/phase-one/table-studio-037-page.webp"
       },
-      "96\" x 26\"|": {
+      "95\" x 26\"|": {
         "primary": "/img/phase-one/table-studio-038.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -4789,7 +4794,7 @@
         "websiteOnly": true,
         "pagePrimary": "/img/phase-one/table-studio-041-page.webp"
       },
-      "96\" x 42\" (deep)|": {
+      "95\" x 42\" (deep)|": {
         "primary": "/img/phase-one/table-studio-042.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -4849,7 +4854,7 @@
         "label": "Studio render",
         "pagePrimary": "/img/phase-one/table-leg-preview-021-page-finished.webp"
       },
-      "96\" x 26\"|steel": {
+      "95\" x 26\"|steel": {
         "primary": "/img/phase-one/table-leg-preview-022-finished.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -4877,7 +4882,7 @@
         "label": "Studio render",
         "pagePrimary": "/img/phase-one/table-leg-preview-025-page-finished.webp"
       },
-      "96\" x 42\" (deep)|steel": {
+      "95\" x 42\" (deep)|steel": {
         "primary": "/img/phase-one/table-leg-preview-026-finished.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -5209,7 +5214,7 @@
         "websiteOnly": true,
         "pagePrimary": "/img/phase-one/table-studio-051-page.webp"
       },
-      "96\" x 26\"|": {
+      "95\" x 26\"|": {
         "primary": "/img/phase-one/table-studio-052.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -5233,7 +5238,7 @@
         "websiteOnly": true,
         "pagePrimary": "/img/phase-one/table-studio-055-page.webp"
       },
-      "96\" x 42\" (deep)|": {
+      "95\" x 42\" (deep)|": {
         "primary": "/img/phase-one/table-studio-056.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -5293,7 +5298,7 @@
         "label": "Studio render",
         "pagePrimary": "/img/phase-one/table-leg-preview-032-page-finished.webp"
       },
-      "96\" x 26\"|steel": {
+      "95\" x 26\"|steel": {
         "primary": "/img/phase-one/table-leg-preview-033-finished.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -5321,7 +5326,7 @@
         "label": "Studio render",
         "pagePrimary": "/img/phase-one/table-leg-preview-036-page-finished.webp"
       },
-      "96\" x 42\" (deep)|steel": {
+      "95\" x 42\" (deep)|steel": {
         "primary": "/img/phase-one/table-leg-preview-037-finished.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -5849,7 +5854,7 @@
         "websiteOnly": true,
         "label": "Studio render"
       },
-      "Extra Large Dining (96”W X 42”D X 30”H)|clear": {
+      "Extra Large Dining (95”W X 42”D X 30”H)|clear": {
         "primary": "/img/phase-one/table-studio-dining-135-lvl.webp",
         "ratio": "16:9",
         "websiteOnly": true
@@ -5910,7 +5915,7 @@
         "ratio": "16:9",
         "websiteOnly": true
       },
-      "Extra Large Dining (96”W X 42”D X 30”H)|clear": {
+      "Extra Large Dining (95”W X 42”D X 30”H)|clear": {
         "primary": "/img/phase-one/table-leg-preview-003-finished.webp",
         "ratio": "16:9",
         "websiteOnly": true,
@@ -5961,6 +5966,23 @@
         "width": 55.696,
         "left": 22.66,
         "top": 28.77
+      }
+    }
+  },
+  "brave-backless-counter-stool": {
+    "routes": [
+      "/collections/brave-backless-counter-stool/"
+    ],
+    "bySku": {
+      "80181W": {
+        "primary": "/img/phase-one/80181W-brave-backless-counter.webp",
+        "ratio": "4:3",
+        "source": "Generated counter-height review artwork"
+      },
+      "80181U": {
+        "primary": "/img/phase-one/80181U-brave-backless-upholstered.webp",
+        "ratio": "4:3",
+        "source": "Generated upholstered-seat review artwork"
       }
     }
   }

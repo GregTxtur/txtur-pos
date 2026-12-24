@@ -8,13 +8,16 @@
   const versionKey='txtur-outlook-recipient-replies';
   const updatedPort=60477;
   const version=sessionStorage.getItem(versionKey);
-  let activePort=version==='5'?updatedPort:version==='4'?60476:version==='3'?60475:version==='2'?60474:version==='1'?60473:60465;
+  let activePort=window.txturCentralStaffEnabled?updatedPort:version==='5'?updatedPort:version==='4'?60476:version==='3'?60475:version==='2'?60474:version==='1'?60473:60465;
+  let staffSession=sessionStorage.getItem('txtur-thread-staff-session')||'';
+  let staffProfile=null,centralAdmin=false,recoveryAdmin=false,lastStaffState='';
+  function emitStaff(){const key=JSON.stringify([staffProfile?.id,staffProfile?.role,centralAdmin,recoveryAdmin,accountAddress]);if(key!==lastStaffState){lastStaffState=key;window.dispatchEvent(new Event('txtur-staff-account'));}}
   async function call(action,fields,port,session=browser){
     let response;
     try{
       response=await fetch(hosted?'/mail':'http://127.0.0.1:'+port+'/mail',{
         method:'POST',headers:{'Content-Type':'application/json',...(!hosted&&{'X-TXTUR-Sales':window.txturSalesBridgeToken})},
-        body:JSON.stringify({browser:session,action,...fields}),signal:AbortSignal.timeout(fields.files?.length?110000:35000)
+        body:JSON.stringify({browser:session,action,staffSession,...fields}),signal:AbortSignal.timeout(fields.files?.length?110000:35000)
       });
     }catch{throw Error(hosted?'Thread could not reach the server.':'The local Outlook connection is unavailable.');}
     const result=await response.json();
@@ -35,7 +38,10 @@
   }
   async function request(action,fields={}){
     const response=await call(action,fields,activePort);
-    if(action==='status')setAccount(response.address);
+    if(action==='status'){
+      if(response.managed){staffProfile=response.staff||null;centralAdmin=Boolean(response.centralAdmin);recoveryAdmin=Boolean(response.recoveryAdmin);window.threadCentralRoster=response.staffDirectory||[];window.TXTURSalesGrowth?.setRoster(window.threadCentralRoster);}
+      setAccount(response.address);emitStaff();
+    }
     return response;
   }
   async function campaignRequest(action,fields={}){
@@ -80,7 +86,8 @@
           activePort=updatedPort;
           browser=session;sessionStorage.setItem(key,browser);
           sessionStorage.setItem(versionKey,'5');
-          setAccount(status.address);
+          if(status.managed){staffProfile=status.staff||null;centralAdmin=Boolean(status.centralAdmin);recoveryAdmin=Boolean(status.recoveryAdmin);window.threadCentralRoster=status.staffDirectory||[];window.TXTURSalesGrowth?.setRoster(window.threadCentralRoster);}
+          setAccount(status.address);emitStaff();
           return status;
         }
         if(status.error)throw Error(status.error);
@@ -88,5 +95,34 @@
       throw Error('Microsoft sign-in timed out. Try Connect Microsoft again.');
     }finally{link.remove();}
   }
-  window.TXTUROutlookMail={request,connect,campaignRequest,get accountAddress(){return accountAddress;}};
+  async function staffSignIn(pin){
+    const result=await call('staffPinSignIn',{pin},activePort);
+    staffSession=result.session;sessionStorage.setItem('txtur-thread-staff-session',staffSession);staffProfile=result.staff;
+    await request('status');return staffProfile;
+  }
+  async function staffSignOut(){
+    await call('staffPinSignOut',{},activePort);
+    sessionStorage.removeItem('txtur-thread-staff-session');staffSession='';staffProfile=null;
+    centralAdmin=false;recoveryAdmin=false;setAccount('');emitStaff();
+  }
+  window.TXTUROutlookMail={request,connect,campaignRequest,staffSignIn,staffSignOut,get accountAddress(){return accountAddress;},
+    get staffProfile(){return staffProfile;},get staffAddress(){return staffProfile?.email||accountAddress;},
+    get centralAdmin(){return centralAdmin;},get recoveryAdmin(){return recoveryAdmin;}};
+  // Hosted Thread already knows the person from their Microsoft sign-in, so it never asks for a PIN.
+  if(hosted)document.addEventListener('DOMContentLoaded',()=>request('status').catch(()=>{}));
+  else if(window.txturCentralStaffEnabled)document.addEventListener('DOMContentLoaded',()=>{
+    const gate=document.createElement('dialog');gate.className='growth-dialog';gate.setAttribute('aria-label','Staff sign in');
+    const form=document.createElement('form');form.innerHTML='<h2>Sign in to Thread</h2><label>Four-digit PIN<input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label><button type="submit">Sign in</button>';
+    const message=document.createElement('p');message.setAttribute('role','status');
+    const microsoft=document.createElement('button');microsoft.type='button';microsoft.textContent='Sign in with Microsoft';
+    const link=document.createElement('div');gate.append(form,microsoft,link,message);document.body.append(gate);
+    const switcher=document.createElement('button');switcher.type='button';switcher.textContent='Switch staff';switcher.hidden=true;
+    document.querySelector('.masthead > div')?.prepend(switcher);
+    function paint(){const authenticated=Boolean(staffProfile||recoveryAdmin);switcher.hidden=!authenticated;if(authenticated&&gate.open)gate.close();if(!authenticated&&!gate.open)gate.showModal();}
+    gate.addEventListener('cancel',event=>event.preventDefault());
+    form.onsubmit=async event=>{event.preventDefault();const field=form.querySelector('input');try{await staffSignIn(field.value);message.textContent='';paint();}catch(error){message.textContent=error.message;}finally{field.value='';}};
+    microsoft.onclick=async()=>{try{await connect(link);paint();if(!staffProfile&&!recoveryAdmin)message.textContent='This account has no active staff profile.';}catch(error){message.textContent=error.message;}};
+    switcher.onclick=async()=>{try{await staffSignOut();browser=crypto.randomUUID();sessionStorage.setItem(key,browser);paint();}catch(error){message.textContent=error.message;}};
+    window.addEventListener('txtur-staff-account',paint);gate.showModal();request('status').then(paint).catch(error=>{message.textContent=error.message;});
+  });
 })();

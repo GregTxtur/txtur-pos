@@ -3,31 +3,10 @@
   const nowParts = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const localPart = type => nowParts.find(part=>part.type===type).value;
   const today = ['year','month','day'].map(localPart).join('-');
-  const date = offset => new Date(Date.parse(today) + offset * day).toISOString().slice(0,10);
   const stages = [['Leads',4],['Drafting',0],['Invoiced',1]];
   const stageName = stage => stage===4?'Leads':stage>=1&&stage<=3?'Invoiced':'Drafting';
   const dateOffset = (value,offset) => new Date(Date.parse(value)+offset*day).toISOString().slice(0,10);
-  // Fictional walkthrough records stay in the local beta only.
-  const samples = rows => window.threadHosted ? [] : rows;
-  const contacts = samples([
-    {id:1,name:'Morgan Ellis',city:'Richmond',address:'402 Grove Avenue',phone:'804-555-0142'},
-    {id:2,name:'Robin Vale',city:'Roanoke',address:'15 Market Street',phone:'540-555-0136'},
-    {id:3,name:'Jamie Chen',city:'Richmond',address:'91 Maple Avenue',phone:'804-555-0109'},
-    {id:4,name:'Sam Wright',city:'Roanoke'},
-    {id:5,name:'Jordan Brooks (sample)',city:'Richmond'},
-    {id:6,name:'Avery Brooks',city:'Richmond'},
-    {id:7,name:'Casey Bennett',city:'Richmond'},
-    {id:8,name:'Drew Harper',city:'Richmond'},
-    {id:9,name:'Ellis Monroe',city:'Roanoke'},
-    {id:10,name:'Finley Reed',city:'Roanoke'},
-    {id:11,name:'Harper James',city:'Roanoke'},
-    {id:12,name:'Jules Sutton',city:'Roanoke'},
-    {id:13,name:'Logan Price',city:'Roanoke'},
-    {id:14,name:'Parker Lane',city:'Richmond'},
-    {id:15,name:'Quinn Foster',city:'Richmond'},
-    {id:16,name:'Riley Shaw',city:'Roanoke'},
-  ]);
-  for(const contact of contacts)contact.email=contact.name.split(' (')[0].toLowerCase().replaceAll(' ','.')+'@example.invalid';
+  const contacts = [];
   const snapshot = window.threadShopifySnapshot;
   const mailHistory = window.threadOutlookContactHistory;
   const isShopifyContact=contact=>String(contact.id).startsWith('gid://shopify/Customer/');
@@ -95,68 +74,30 @@
       updated:row.updatedAt,project:row.name,stage:0,total:money?.amount,currency:money?.currencyCode,
       fulfillment:row.displayFulfillmentStatus,transaction:row};
   }
-  const handoff = {
-    contact:5,draft:'D-1051',
-    events:[
-      {at:date(-51),author:'Amanda Angela',source:'Outlook',summary:'Confirmed the customer’s room measurements and delivery constraints.',
-        body:'Jordan confirmed the wall measures 104 inches. The front entrance has a tight turn, so delivery access needs checking before we finalize.'},
-      {at:date(-48),author:'Amanda Angela',source:'Area',summary:'Saved a seating plan with a sofa and two lounge chairs.'},
-      {at:date(-46),author:'Amanda Angela',source:'Spec',summary:'Saved the showroom quote and linked it to the customer.'},
-      {at:date(-45),author:'Amanda Angela',source:'Outlook',summary:'Customer paused the purchase and asked to keep the quote on file.',
-        body:'Jordan asked us to hold the quote while the move date was uncertain. Amanda confirmed the plan and quote could be revisited.'},
-      {at:date(-45),author:'Richmond sales',source:'Teams',summary:'Logged the handoff on the customer’s project.'}
-    ]
-  };
-  const seed = samples([
-    {id:handoff.draft,customer:handoff.contact,project:'Richmond living room',owner:'Amanda Angela',author:'Amanda Angela',store:'Richmond',stage:1,touch:date(-45),status:'Cold',source:'Spec · Sample',total:4680},
-    {id:'LEAD-01',customer:1,project:'Showroom introduction',owner:'You',store:'Richmond',stage:4,source:'Showroom · Sample',touch:date(-1),due:today,next:'Send introduction'},
-    {id:'LEAD-02',customer:3,project:'Ambassador handoff',owner:'You',store:'Richmond',stage:4,source:'Ambassador · Sample',created:date(-2),next:'Make contact'},
-    {id:'D-1052',customer:6,project:'Sectional layout',owner:'You',store:'Richmond',stage:0,source:'Area · Sample',touch:date(-2),due:today,next:'Confirm dimensions before consultation',flagged:true,total:4100},
-    {id:'D-1053',customer:2,project:'Upholstery selections',owner:'You',store:'Roanoke',stage:0,source:'Materials · Sample',touch:date(-8),next:'Check in on fabric samples',total:3200},
-    {id:'D-1054',customer:4,project:'Living room package',owner:'You',store:'Roanoke',stage:1,source:'Spec · Sample',touch:date(-18),due:date(26),next:'Follow up after closing',postponed:{reason:'Waiting for house closing',until:date(26),since:date(-18),noContact:true},total:6800},
-    {id:'D-1042',customer:7,project:'Living room',owner:'You',store:'Richmond',stage:1,touch:date(-8),due:date(-1),next:'Confirm fabric ETA',promise:true,total:4290},
-    {id:'D-1043',customer:8,project:'Guest room',owner:'You',store:'Richmond',stage:0,touch:date(-6),due:date(0),next:'Send layout options',total:2110},
-    {id:'D-1044',customer:9,project:'Dining room',owner:'You',store:'Roanoke',stage:2,touch:date(-10),due:date(5),next:'Check in as agreed',waiting:true,total:3600},
-    {id:'D-1045',customer:3,project:'Reading room',owner:'',store:'Richmond',stage:0,total:990},
-    {id:'D-1046',customer:3,project:'Studio seating',owner:'You',store:'Richmond',stage:1,touch:date(-32),attempts:[date(-29),date(-9)],total:2700},
-    {id:'D-1047',customer:10,project:'Window bench',owner:'You',store:'Roanoke',stage:0,created:date(-31),total:1300},
-    {id:'D-1048',customer:11,project:'Entry bench',owner:'Tess',store:'Roanoke',stage:2,touch:date(-3),total:990,status:'Lost',reason:'Project paused indefinitely'},
-    {id:'D-1049',customer:12,project:'Dining chairs',owner:'You',store:'Roanoke',stage:3,touch:date(-2),total:2400,status:'Converted',order:'1058'},
-    {id:'D-1050',customer:13,project:'Media room',owner:'',store:'Richmond',stage:0,total:1600,status:'Unreviewed'},
-  ]);
   const orderRecord=row=>({...sourceRecord(row),status:row.displayFinancialStatus||'Status unavailable'});
-  const draftRecord=row=>({...sourceRecord(row),status:'Unreviewed',owner:'',store:''});
-  const orders = [...samples([{id:'1058',customer:12,project:'Dining chairs',total:2400,status:'Payment pending',fulfillment:'Unfulfilled',draft:'D-1049'}]),
-    ...(snapshot?.orders || []).map(orderRecord)];
-  const key = 'txtur-thread-worklist-v1';
+  const orders=(snapshot?.orders||[]).map(orderRecord);
+  const key='txtur-thread-worklist-v1';
   let restored={};
-  let sampleRevisions={};
   try { restored=JSON.parse(localStorage.getItem(key))||{}; } catch {}
-  try { sampleRevisions=JSON.parse(localStorage.getItem('txtur-thread-sample-revisions-v1'))||{}; } catch {}
-  const records = [...seed,...(snapshot?.draftOrders || []).map(draftRecord)]
-    .map(row=>({...row,...restored[row.key||row.id]}));
-  records.push(...samples([
-    {...{id:'AREA-01',customer:14,project:'Living room seating plan',owner:'You',store:'Richmond',stage:0,source:'Area · Sample'},...restored['AREA-01']},
-    {...{id:'SPEC-01',customer:15,project:'Clive sofa introduction',owner:'You',store:'Richmond',stage:0,source:'Spec introduction · Sample'},...restored['SPEC-01']},
-    {...{id:'TRADE-01',customer:16,project:'Harbor Grove lounge package',owner:'You',store:'Roanoke',stage:0,source:'Trade quote · Sample'},...restored['TRADE-01']}
-  ]));
-  const revisionSeeds={
-    [handoff.draft]:{key:'richmond-handoff',notes:['Amanda Angela saved the showroom quote with a sofa and two lounge chairs.']},
-    'AREA-01':{key:'area-plan',notes:['Centered the sofa on the fireplace.','Added a chair and left a 36-inch path.']},
-    'SPEC-01':{key:'spec-intro',notes:['Introduced the 75-inch Clive.','Added a Crypton Home option.']},
-    'TRADE-01':{key:'trade-quote',notes:['Initial schedule listed 12 chairs and four benches.','Revised to 16 chairs and four benches. Freight is open.']}
+  const draftRecord=row=>{
+    const record=sourceRecord(row);
+    return {...record,...restored[record.key||record.id],status:'Unreviewed',owner:'',store:''};
   };
+  const records=(snapshot?.draftOrders||[]).map(draftRecord);
   const tabs = ['Comms','Sales','Contacts','Orders','Campaigns','Admin'];
   const nav = $('workspace-nav');
   const panel = $('workspace');
   const main = document.querySelector('main');
-  let tab = window.threadDraftingPreview?'Sales':'Comms', query = '', scope = 'Mine', queue = 'All active', history = false, disposition = 'All', recentDraftsOnly=false, detail, profile;
+  const initialView=new URLSearchParams(location.search).get('view');
+  let tab = initialView==='admin'?'Admin':window.threadDraftingPreview||initialView==='performance'?'Sales':'Comms', query = '', scope = 'Mine', queue = 'All active', history = false, disposition = 'All', recentDraftsOnly=false, detail, profile;
   let feedback = '';
+  let directoryState='loading',directoryError='';
   let deliverySandboxOpen=false;
-  let salesSection='Pipeline';
+  let salesSection=new URLSearchParams(location.search).get('view')==='performance'?'Performance':'Pipeline';
+  let performancePane='Overview';
+  let adminPane=({workflow:'Workflow rules',integrations:'Integrations'})[new URLSearchParams(location.search).get('section')]||'Team and access';
   let homeownerData={requests:[],staff:[],market:''};
   let homeownerLoadError='';
-  let previewRole='Sales staff', handoffFilter='Customer activity';
   const scoreViews=['Company-wide','Richmond','Roanoke'];
   let scoreView='Company-wide';
   try {
@@ -172,14 +113,15 @@
   const pauseReview = row => !row.drafting&&postponed(row)&&age(row.postponed.reviewed||row.postponed.since)>=14;
   const waiting = row => postponed(row)||row.waiting&&row.due>today;
   const effectiveDue = row => {
+    if(row.leadIntake&&!row.leadIntake.followed){const other=row.drafting?.headline?.effectiveDue;return other&&other<row.leadIntake.due?other:row.leadIntake.due;}
     if(row.drafting)return row.drafting.headline?.effectiveDue||'';
-    const appointment=stageName(row.stage)==='Drafting'?row.draftingAppointment?.split('T')[0]:'';
-    return row.postponed?.until||(appointment&&(!row.due||appointment<row.due)?appointment:row.due);
+    if(row.salesNumber&&stageName(row.stage)!=='Leads')return '';
+    return row.postponed?.until||row.due;
   };
   const review = row => !row.drafting && !waiting(row) && !(row.reviewUntil > today) && (age(row.touch || row.created) ?? 0) >= 30;
   const cooling = row => !row.drafting && !waiting(row) && (age(row.touch) ?? 0) >= 7;
   const overdue = row => !waiting(row)&&effectiveDue(row)&&effectiveDue(row)<today;
-  const need = row => row.drafting?row.drafting.urgency:overdue(row)?'Overdue':pauseReview(row)?'Review postponed':postponed(row)?'Postponed':
+  const need = row => row.leadIntake?.overdue?'Overdue':row.leadIntake&&!row.leadIntake.followed&&row.leadIntake.due===today?'Due today':row.drafting?row.drafting.urgency:row.salesNumber&&stageName(row.stage)!=='Leads'?'Review':overdue(row)?'Overdue':pauseReview(row)?'Review postponed':postponed(row)?'Postponed':
     waiting(row)?'Waiting':effectiveDue(row)===today?'Due today':row.flagged?'Flagged':
     review(row)?'30-day review':cooling(row)?'Cooling':!row.next?'No next step':'Scheduled';
   const norm = text => String(text || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -237,55 +179,14 @@
     const uuid = /^SALE-([0-9a-f]{8})-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.exec(id);
     return uuid ? 'SALE-' + uuid[1].toUpperCase() : id;
   }
-  const draftingStatuses = [
-    {label:'Materials review', match:/\b(samples?|swatches?|materials?|fabrics?|upholstery|finishes?)\b/i,
-      icon:'M4 4h10v10H4zM14 8h3v9H8v-3M17 11h3v9h-9v-3'},
-    {label:'Awaiting measurements', match:/\b(measur\w*|dimension\w*)\b/i,
-      icon:'M4 10h16v5H4zM8 10v2m4-2v3m4-3v2'},
-    {label:'Appointment scheduled',
-      icon:'M4 5h16v13H4zM8 3v4m8-4v4M4 9h16m-11 4h6'},
-    {label:'Layout in progress', match:/\b(layout\w*|floor plans?|line drawings?|seating plans?)\b/i,
-      icon:'M4 4h16v16H4zM4 12h8V4m0 12h8'},
-    {label:'Quote prep', match:/\b(pric\w*|invoice\w*|quote\w*|estimat\w*)\b/i,
-      icon:'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6'},
-  ];
-  const draftingDetails={
-    'Materials review':['Ship samples','Samples taken home'],
-    'Appointment scheduled':['In-home consultation','Showroom follow-up'],
-  };
-  function explicitDraftingStatus(row) {
-    return ({Measurements:'Awaiting measurements',Layout:'Layout in progress'})[row.draftingStatus]||row.draftingStatus;
-  }
-  function draftingWork(row) {
-    return draftingStatuses.find(status=>status.label===explicitDraftingStatus(row))||
-      draftingStatuses.find(status=>status.match?.test(row.next||''));
-  }
-  function draftingAppointmentLabel(row) {
-    if(draftingWork(row)?.label!=='Appointment scheduled'||!row.draftingAppointment)return '';
-    const [date,time]=row.draftingAppointment.split('T');
-    const [hour,minute]=time.split(':').map(Number);
-    return [row.draftingDetail,label(date)+' at '+(hour%12||12)+':'+String(minute).padStart(2,'0')+(hour<12?' AM':' PM')+' ET'].join(' · ');
-  }
-  function draftingBadge(status) {
-    const badge=element('small',null,'sales-work-type');
-    const namespace='http://www.w3.org/2000/svg';
-    const icon=document.createElementNS(namespace,'svg');
-    icon.setAttribute('viewBox','0 0 24 24');
-    icon.setAttribute('aria-hidden','true');
-    const shape=document.createElementNS(namespace,'path');
-    shape.setAttribute('d',status.icon);
-    icon.append(shape);
-    badge.append(icon,document.createTextNode(status.label));
-    return badge;
-  }
   function draftRow(row) {
     if(tab==='Sales'&&row.drafting&&stageName(row.stage)!=='Leads'){
       const card=window.ThreadDrafting.card(row,person(row),salesDisplay(row),()=>open(row));card.setAttribute('aria-current',String(detail===row));return card;
     }
-    const appointment=stageName(row.stage)==='Drafting'?draftingAppointmentLabel(row):'';
+    const missingDrafting=tab==='Sales'&&stageName(row.stage)!=='Leads'&&!row.drafting;
     const action = postponed(row)
       ?(row.drafting?.hold||row.postponed).reason+' · Resume '+label((row.drafting?.hold||row.postponed).until)
-      :appointment||(row.next?row.next+(effectiveDue(row)?' · '+label(effectiveDue(row)):''):row.sourceStatus||'No next step');
+      :missingDrafting?'Shared project data unavailable':(row.next?row.next+(effectiveDue(row)?' · '+label(effectiveDue(row)):''):row.sourceStatus||'No next step');
     const touch = age(row.touch);
     const control = rowButton(row.salesNumber?salesDisplay(row)+' · '+row.project:row.source==='Shopify'?row.id:salesReference(row.id)+' · '+row.project,person(row).name+' · '+action+(row.promise?' · Customer promise':''),()=>open(row));
     control.setAttribute('aria-current',String(detail===row));
@@ -295,7 +196,7 @@
     if(tab!=='Sales'){
       if(row.drafting?.actions.some(a=>a.kind==='Respond'&&a.status==='Open'))control.append(element('small','Unresolved customer response','review-alert'));
       control.append(indicator,element('small',row.total==null?'':cash(row.total,row.currency)),
-        element('small',[row.source||'Sample',row.owner||'Unassigned',row.store||'Showroom unknown',
+        element('small',[row.source||'Sales',row.owner||'Unassigned',row.store||'Showroom unknown',
           touch==null?'No contact recorded':touch+' days since client contact'].join(' · ')));
       return control;
     }
@@ -308,14 +209,9 @@
     control.querySelector('span').textContent=action+(row.promise?' · Customer promise':'');
     control.dataset.recordKey=row.key||row.id;
     control.append(indicator,temperature);
-    if(stageName(row.stage)==='Drafting'){
-      const work=draftingWork(row);
-      if(work)control.append(draftingBadge(work));
-      if(work?.label==='Materials review'&&row.draftingDetail)
-        control.append(element('small',row.draftingDetail,'sales-drafting-detail'));
-    }
+    if(row.leadIntake&&!row.leadIntake.followed)control.append(element('small',`${['Unsent','Delivery review'].includes(row.leadIntake.introduction)?'Introduction '+row.leadIntake.introduction.toLowerCase()+' · ':''}Follow-up ${row.leadIntake.overdue?'overdue':'due '+row.leadIntake.due}`,'sales-drafting-detail'));
     if(row.total!=null)control.append(element('small',cash(row.total,row.currency),'sales-card-total'));
-    control.append(element('small',[person(row).name,salesDisplay(row),row.source||'Sample',row.owner||'Unassigned',row.store||'Showroom unknown'].join(' · '),'sales-card-meta'));
+    control.append(element('small',[person(row).name,salesDisplay(row),row.source||'Sales',row.owner||'Unassigned',row.store||'Showroom unknown'].join(' · '),'sales-card-meta'));
     return control;
   }
   function searchList(result, draw) {
@@ -410,7 +306,7 @@
       return row;
     }
   }
-  function monthlySales(){
+  function monthlySales(showSettings=true){
     const aside=element('aside',null,'sales-month');
     const monthFormatter=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'America/New_York'});
     const month=monthFormatter.format(new Date());
@@ -459,7 +355,7 @@
       aside.append(element('p',company?'Shopify sales totals are unavailable.':'Showroom totals need location data from Shopify.'));
     }
     if(!goal)aside.append(element('small','Monthly goal unavailable.'));
-    if(company)aside.append(salesGoalSettings());
+    if(company&&showSettings)aside.append(salesGoalSettings());
     aside.append(button('View orders',()=>{tab='Orders';history=false;detail=profile=undefined;query='';render();}));
     return aside;
   }
@@ -469,7 +365,7 @@
       const amount=Number(localStorage.getItem(goalKey));
       if(Number.isFinite(amount)&&amount>0)return amount;
     } catch {}
-    return view==='Company-wide'?100000:0;
+    return 0;
   }
   function salesGoalSettings(){
     const settings=element('details',null,'sales-goal');
@@ -487,10 +383,9 @@
     return settings;
   }
   function pipeline(result) {
-    const rep=currentSalesRep();
-    const mine=row=>row.primaryOwner?row.primaryOwner.email===window.TXTUROutlookMail?.accountAddress?.toLowerCase():row.drafting?row.owner===rep&&Boolean(rep):row.associates?.some(person=>person.email===window.TXTUROutlookMail?.accountAddress?.toLowerCase())||row.owner===rep&&Boolean(rep)||row.owner==='You'&&
-      (!rep||rep==='Nick'||!['Sales','Shopify'].includes(row.source));
-    const eligible=records.filter(row=>active(row) && (!window.threadDraftingPreview||row.salesNumber) && (scope==='All'||scope==='Mine'&&mine(row)||scope==='Unassigned'&&!row.owner||row.store===scope));
+    const mine=row=>Boolean(row.primaryOwner?.email&&
+      row.primaryOwner.email.toLowerCase()===(window.TXTUROutlookMail?.staffAddress||window.TXTUROutlookMail?.accountAddress)?.toLowerCase());
+    const eligible=records.filter(row=>active(row) && Boolean(row.salesNumber) && (scope==='All'||scope==='Mine'&&mine(row)||scope==='Unassigned'&&!row.owner||row.store===scope));
     const filters=element('div',null,'workspace-actions sales-controls');
     const inQueue=(row,kind)=>kind==='All active'||kind==='Postponed'&&postponed(row)||need(row)===kind;
     const queues=['All active','Overdue','Due today','Flagged','Review','Upcoming','Cooling','Review postponed','Postponed','Waiting','No next step','30-day review'];
@@ -508,6 +403,7 @@
     };
     const createLead=button('+ New sales record',()=>newLead());
     createLead.className='sales-new-lead-trigger';
+    createLead.disabled=directoryState!=='ready';
     const scopePicker=selectOptions(['Mine','Roanoke','Richmond','All','Unassigned'],scope,value=>{
       scope=value;render();$('sales-scope')?.focus();
     },'Sales scope');
@@ -516,13 +412,21 @@
     filters.append(createLead,scopePicker,queuePicker,
       button('Review recent imported drafts',()=>{tab='Orders';history=true;disposition='Unreviewed';recentDraftsOnly=true;detail=profile=undefined;query='';render();}));
     result.append(filters);
+    if(directoryState!=='ready'){
+      const notice=element('section',null,'growth-card');
+      notice.append(element('p',directoryError||'Loading the shared Sales ID directory…'),
+        button('Retry Sales connection',()=>loadSalesDirectory()));
+      result.append(notice);
+      return;
+    }
     homeownerQueue(result);
+    if(window.TXTURSalesPerformance&&window.TXTURSalesLink){const alert=element('div');result.append(alert);window.TXTURSalesLink.request('leadQueue').then(data=>{if(alert.isConnected&&data.review.length)alert.append(button('Lead allocation review · '+data.review.length,()=>{salesSection='Performance';performancePane='Lead allocation';render();}));}).catch(()=>{});}
     searchList(result,list=>{
       const priority=['Overdue','Due today','Flagged','Review','Review postponed','30-day review','Cooling','Upcoming','No next step','Scheduled','Waiting','Postponed'];
       const term=norm(query);
       const matches=eligible.filter(row=>inQueue(row,queue)&&
         (!term||[row.id,row.salesNumber,salesDisplay(row),person(row).name,row.project,...(row.titleAliases||[]),row.next,
-          row.drafting?.headline?.title|| (stageName(row.stage)==='Drafting'?draftingWork(row)?.label:'')].some(value=>norm(value).includes(term))))
+          row.drafting?.headline?.title].some(value=>norm(value).includes(term))))
         .sort((a,b)=>priority.indexOf(need(a))-priority.indexOf(need(b))||
           (effectiveDue(a)||'9999').localeCompare(effectiveDue(b)||'9999')||(a.touch||'9999').localeCompare(b.touch||'9999'));
       list.classList.add('review-board');
@@ -823,29 +727,7 @@
   function openConversation(item){
     window.openThreadConversation(item);
   }
-  function sampleHandoffTimeline(row){
-    const section=element('section',null,'contact-timeline');
-    section.append(element('h4','Shared customer timeline'),element('small','Sample handoff · '+previewRole),
-      selectOptions(['Customer activity','My correspondence'],handoffFilter,value=>{handoffFilter=value;render();},'Timeline view'));
-    const events=[...handoff.events,...(row.handoffs||[])].filter(event=>handoffFilter!=='My correspondence'||event.mine);
-    const list=element('ol',null,'contact-timeline-list');
-    for(const event of events.slice().reverse()){
-      const entry=element('li');
-      entry.append(element('small',[label(event.at),event.author,event.source].join(' · ')),element('strong',event.summary));
-      if(event.body&&previewRole==='CRM admin'){
-        const original=element('details');
-        original.append(element('summary','Read shared email'),element('p',event.body));
-        entry.append(original);
-      }
-      list.append(entry);
-    }
-    if(!events.length)section.append(element('p','Your correspondence will appear here when linked to this customer.'));
-    else section.append(list);
-    return section;
-  }
-
   function activityTimeline(contact,activity){
-    if(contact.id===handoff.contact)return sampleHandoffTimeline(activity.drafts.find(row=>row.id===handoff.draft));
     const section=element('section',null,'contact-timeline');
     section.append(element('h4','Activity timeline'));
     const events=[];
@@ -951,7 +833,7 @@
   function projectReference(row,...parts){
     return row && parts.some(part=>String(part||'').includes(projectMarker(row)));
   }
-  const isActiveClientProject = row => active(row) && (row.owner==='You'||row.associates?.some(person=>person.email===window.TXTUROutlookMail?.accountAddress?.toLowerCase()));
+  const isActiveClientProject = row => active(row)&&Boolean(row.salesNumber&&row.primaryOwner?.email&&row.primaryOwner.email.toLowerCase()===(window.TXTUROutlookMail?.staffAddress||window.TXTUROutlookMail?.accountAddress)?.toLowerCase());
   function emailClient(row, preselect=true){
     const customer=person(row), email=profileEmail(customer);
     const projects=[row,...records.filter(candidate=>candidate!==row&&isActiveClientProject(candidate)&&person(candidate).id===customer.id)];
@@ -1088,17 +970,18 @@
     row.titleAliases=opportunity.titleAliases||[];
     row.projectId=opportunity.projectId;row.sharedVersion=opportunity.version;
     row.sharedCustomerId=opportunity.customerId;
-    if(opportunity.version!==0||opportunity.projectId&&stageName(row.stage)==='Leads')row.stage=projectStage(opportunity.stage);
+    row.stage=projectStage(opportunity.stage);
+    row.store=opportunity.store||'';
     const customer=person(row);
     customer.sharedCustomerId=opportunity.customerId;
     customer.name=opportunity.customer||customer.name;
     customer.email=opportunity.email;
     customer.phone=opportunity.phone;
     row.associates=opportunity.associates||[];
-    row.primaryOwner=opportunity.primaryOwner||null;row.drafting=opportunity.drafting||null;
-    row.owner=row.primaryOwner?.name||(row.drafting?'':row.associates[0]?.name)||'';
+    row.primaryOwner=opportunity.primaryOwner||null;row.drafting=opportunity.drafting||null;row.leadIntake=opportunity.leadIntake||null;
+    row.owner=row.primaryOwner?.name||'';
     if(opportunity.archivedStatus){row.status=opportunity.archivedStatus;row.reason=opportunity.archiveReason||row.reason;}
-    else if(row.sharedArchivedStatus){row.status=null;row.reason='';}
+    else {row.status=null;row.reason='';}
     row.sharedArchivedStatus=opportunity.archivedStatus;
   }
   function linkedSalesPanel(row,toolbar){
@@ -1207,9 +1090,6 @@
     if(bridge)read();
     return section;
   }
-  const manualLeadKey='txtur-thread-manual-leads-v1';
-  let manualLeads={};
-  try { manualLeads=JSON.parse(localStorage.getItem(manualLeadKey))||{}; } catch {}
   function addOpportunity(opportunity){
     const existing=records.find(row=>saleId(row)===opportunity.id);
     if(existing){
@@ -1225,7 +1105,7 @@
         email:opportunity.email,phone:opportunity.phone,sharedCustomerId:opportunity.customerId};
       contacts.push(customer);contactById.set(customer.id,customer);
     }
-    const row={id:opportunity.id,project:opportunity.title,customer:customer.id,owner:opportunity.owner||'You',stage:4,
+    const row={id:opportunity.id,project:opportunity.title,customer:customer.id,owner:opportunity.owner||'',stage:4,
       source:'Sales',salesId:opportunity.id,created:opportunity.created,store:opportunity.store||'',next:opportunity.next||'Make contact',
       ...restored[opportunity.id]};
     records.push(row);
@@ -1234,7 +1114,6 @@
     activity.drafts.push(row);contactActivity.set(customer.id,activity);
     return row;
   }
-  for(const lead of Object.values(manualLeads))addOpportunity(lead);
   function newLead(contact=null){
     const dialog=element('dialog',null,'contact-merge-dialog sales-new-lead');
     const leadId='SALE-'+crypto.randomUUID();
@@ -1282,13 +1161,29 @@
 
   async function loadSalesDirectory(){
     const bridge=window.TXTURSalesLink;
-    if(!bridge)return;
     try{
+      if(!bridge)throw Error('The shared Sales ID service is unavailable.');
       const {opportunities}=await bridge.request('directory');
-      for(const opportunity of opportunities)if(!opportunity.id.startsWith('SALE-HOME-')||opportunity.projectId||opportunity.archivedStatus||records.some(row=>row.id===opportunity.id))addOpportunity(opportunity);
-      if(tab==='Sales'&&!detail)render();
+      if(!Array.isArray(opportunities)||opportunities.some(item=>!item.salesId||!item.customerId||!item.stage))
+        throw Error('The connected Sales ID service is running an older record format. Update the shared service before using Pipeline.');
+      const visible=new Set(opportunities.map(item=>item.id));
+      for(let index=records.length-1;index>=0;index--){
+        const record=records[index];
+        if(!record.salesNumber||visible.has(saleId(record)))continue;
+        if(record.source==='Shopify'){record.status='Unreviewed';record.salesNumber=null;record.projectId=null;record.drafting=null;continue;}
+        records.splice(index,1);
+        const activity=contactActivity.get(record.customer);
+        if(activity)activity.drafts=activity.drafts.filter(item=>item!==record);
+        if(detail===record)detail=undefined;
+      }
+      for(const opportunity of opportunities)if(opportunity.leadIntake||!opportunity.id.startsWith('SALE-HOME-')||opportunity.projectId||opportunity.archivedStatus||records.some(row=>row.id===opportunity.id))addOpportunity(opportunity);
+      directoryState='ready';directoryError='';
+      if(tab==='Sales'&&(!detail||detail.salesNumber&&!detail.drafting))render();
       if(tab==='Comms')activeClients();
-    }catch{}
+    }catch(error){
+      directoryState='unavailable';directoryError=error.message||'The shared Sales ID directory is unavailable.';
+      if(tab==='Sales'&&!detail)render();
+    }
   }
   function syncHomeowners(data){
     homeownerData=data;
@@ -1311,7 +1206,7 @@
       const existing=records.find(row=>row.id===request.id);
       const record=addOpportunity(request);
       record.source='Homeowner Postcard';
-      record.owner=existing?.owner||restored[request.id]?.owner||'';
+      record.owner=request.owner||existing?.owner||restored[request.id]?.owner||'';
       record.store=request.store;
       record.next=request.next;
       record.homeowner=request;
@@ -1418,120 +1313,6 @@
     if(appointment.status==='Proposed'||appointment.eventId)actions.append(button('Cancel appointment',event=>run('cancel',event)));
     section.append(showroomWrap,designerWrap,timeWrap,durationWrap,scopeWrap,approvedWrap,remoteWrap,stockWrap,
       element('p','A request is not a booking. Test holds are internal to the signed-in designer’s Outlook calendar; no invitation is sent.','growth-muted'),actions,auth,message);
-    return section;
-  }
-  function sampleRequestPreview(row) {
-    const dialog=element('dialog',null,'project-email-dialog');
-    const heading=element('h2','Prepare sample requests');
-    heading.id='sample-request-heading';
-    dialog.setAttribute('aria-labelledby',heading.id);
-    const form=element('form');
-    const [shippingWrap,address]=field('Shipping address','text',defaultAddress(person(row))||'');
-    address.required=true;
-    const entries=element('div',null,'sample-request-items');
-    const preview=element('div',null,'sample-request-preview');
-    const fields=[];
-    const addMaterial=()=>{
-      const item=element('fieldset');
-      const [vendorWrap,vendor]=field('Vendor','text');
-      const [materialWrap,material]=field('Material or sample code','text');
-      vendor.required=material.required=true;
-      const line={vendor,material};
-      fields.push(line);
-      const remove=button('Remove',()=>{
-        if(fields.length===1)return;
-        fields.splice(fields.indexOf(line),1);
-        item.remove();preview.replaceChildren();
-      });
-      item.append(element('legend','Sample'),vendorWrap,materialWrap,remove);
-      entries.append(item);
-    };
-    addMaterial();
-    const close=button('Close',()=>dialog.close());
-    const prepare=element('button','Preview vendor emails');
-    prepare.type='submit';prepare.className='primary-action';
-    form.oninput=()=>preview.replaceChildren();
-    form.onsubmit=event=>{
-      event.preventDefault();
-      if(!address.value.trim()||fields.some(line=>!line.vendor.value.trim()||!line.material.value.trim()))return;
-      const vendors=new Map();
-      for(const line of fields){
-        const name=line.vendor.value.trim();
-        const bucket=vendors.get(name.toLowerCase())||{name,materials:new Set()};
-        bucket.materials.add(line.material.value.trim());
-        vendors.set(name.toLowerCase(),bucket);
-      }
-      preview.replaceChildren(...Array.from(vendors.values(),({name,materials})=>{
-        const draft=element('section');
-        draft.append(element('h3',name+' · Sample request'),
-          element('p',salesDisplay(row)),
-          element('p','Please send samples of '+Array.from(materials).join(', ')+' to '+address.value.trim()+'.'));
-        return draft;
-      }));
-    };
-    const actions=element('div',null,'workspace-actions');
-    actions.append(prepare,close);
-    form.append(shippingWrap,entries,button('Add a material',addMaterial),actions,preview);
-    dialog.append(heading,element('p','Preview one request per vendor. These previews stay in Thread.'),form);
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    document.body.append(dialog);dialog.showModal();
-  }
-  function draftingEditor(row){
-    const section=element('section',null,'drafting-editor');
-    section.append(element('h4','Drafting'));
-    const inferred=draftingWork({...row,draftingStatus:undefined});
-    const saved=explicitDraftingStatus(row);
-    const automatic='Automatic';
-    const statusWrap=element('label','Drafting status');
-    const detailFields=element('div',null,'drafting-detail-fields');
-    const [appointmentWrap,appointment]=field('Estimated date and time (ET)','datetime-local',row.draftingAppointment||'');
-    const noteWrap=element('label','Notes');
-    const notes=element('textarea');notes.rows=2;notes.value=row.draftingNotes||'';noteWrap.append(notes);
-    const feedback=element('p');feedback.setAttribute('role','status');
-    let detailSelect;
-    function update(){
-      const options=draftingDetails[status.value];
-      const isAppointment=status.value==='Appointment scheduled';
-      detailFields.replaceChildren();
-      detailSelect=undefined;
-      if(!options)return;
-      const empty=isAppointment?'Choose appointment type':'Choose a sample option';
-      const wrap=element('label',isAppointment?'Appointment type':'Sample handling');
-      detailSelect=selectOptions([empty,...options],options.includes(row.draftingDetail)?row.draftingDetail:empty,showSampleAction,wrap.textContent);
-      wrap.append(detailSelect);
-      detailFields.append(wrap);
-      if(isAppointment)detailFields.append(appointmentWrap);
-      showSampleAction();
-    }
-    const sample=button('Prepare sample requests',()=>sampleRequestPreview(row));
-    function showSampleAction(){
-      sample.remove();
-      if(status.value==='Materials review'&&detailSelect?.value==='Ship samples')detailFields.append(sample);
-    }
-    const labels=draftingStatuses.map(work=>work.label);
-    const status=selectOptions([automatic,...labels],labels.includes(saved)?saved:automatic,update,'Drafting status');
-    statusWrap.append(status);
-    const apply=button('Save drafting details',async()=>{
-      const chosen=status.value;
-      const detail=detailSelect?.value;
-      const isAppointment=chosen==='Appointment scheduled';
-      const validDetail=draftingDetails[chosen]?.includes(detail);
-      if(isAppointment&&(!validDetail||!appointment.value)){
-        feedback.textContent='Choose the appointment type and enter an estimated date and time.';
-        return;
-      }
-      try{await window.TXTURSalesLink.request('activity',{id:saleId(row),label:'Drafting details updated',
-        eventKey:crypto.randomUUID(),description:[chosen,detail].filter(Boolean).join(' · ')});}
-      catch(error){feedback.textContent=error.message;return;}
-      row.draftingStatus=chosen===automatic?undefined:chosen;
-      row.draftingDetail=validDetail?detail:undefined;
-      row.draftingAppointment=isAppointment?appointment.value:undefined;
-      row.draftingNotes=notes.value.trim();
-      persist('Drafting details saved.',row);
-      $('review-detail')?.querySelector('[aria-label="Drafting status"]')?.focus();
-    });
-    update();
-    section.append(statusWrap,element('small',inferred?'Automatic suggests '+inferred.label+'.':'Automatic uses the next step when it can identify a status.'),detailFields,noteWrap,apply,feedback);
     return section;
   }
   function inspector() {
@@ -1670,12 +1451,12 @@
         stage.options[1+stages.findIndex(([name])=>name===stageName(row.stage))].disabled=true;
         toolbar.append(stage,email);
         const linked=linkedSalesPanel(row,toolbar);
-        const appointment=draftingAppointmentLabel(row);
-        const due=postponed(row)?'Resume '+label((row.drafting?.hold||row.postponed).until):row.due?'Due '+label(row.due):'';
-        nextPanel.append(element('h4','Next action'),element('p',row.next||appointment||'No next action set.'),
-          element('small',[due,row.next&&appointment].filter(Boolean).join(' · ')||(!appointment?'No due date set':'')));
         if(managed)view.append(toolbar,managedPanel(),linked,recordActions);
-        else view.append(toolbar,nextPanel,draftingEditor(row),linked,recordActions);
+        else {
+          nextPanel.append(element('p','Shared Drafting data is unavailable. Refresh the Sales ID connection before editing commitments.','review-alert'),
+            button('Refresh project',()=>loadSalesDirectory()));
+          view.append(toolbar,nextPanel,linked,recordActions);
+        }
       }else{
         recordActions.prepend(email);
         if(managed)view.append(managedPanel());
@@ -1683,6 +1464,7 @@
       }
     }
     const customer=person(row);
+    if(tab==='Sales'&&row.leadIntake&&window.TXTURSalesPerformance)view.append(window.TXTURSalesPerformance.leadPanel(row,opportunity=>{applySharedOpportunity(row,opportunity);render();}));
     if(tab==='Sales'&&row.homeowner)view.append(homeownerAppointmentPanel(row));
     if(tab==='Sales'&&customerReminders&&contactById.has(customer.id))
       view.append(customerReminders.profilePanel(customer));
@@ -1717,14 +1499,6 @@
         }));
       return view;
     }
-    if(row.id===handoff.draft){
-      view.append(element('p','Original author · '+row.author));
-      if(row.status==='Cold')view.append(button('Reopen draft in Mine',()=>{
-        row.status=null;row.owner='You';row.touch=today;row.due=today;row.next='Review requested changes';
-        row.handoffs=[...(row.handoffs||[]),{at:today,author:'You',source:'Thread',summary:'Reopened the showroom draft for revisions.',mine:true}];
-        persist('Draft reopened in Mine. The original author and quote are preserved.',row);
-      }));
-    }
     if(!active(row)){
       if(row.sharedArchivedStatus){
         view.append(button('Reopen sales record',async()=>{
@@ -1739,22 +1513,7 @@
       }
       return view;
     }
-    const revision=revisionSeeds[row.id];
-    if(revision){
-      const versions=[...revision.notes.map(text=>({text})),...(sampleRevisions[revision.key]||[])];
-      const ledger=element('details');ledger.append(element('summary','Revision history · '+versions.length+' versions'),
-        ...versions.map((entry,index)=>element('p','Version '+(index+1)+' · '+entry.text)));
-      const [wrap,input]=field('Revision notes','text',versions.at(-1).text);
-      ledger.append(wrap,button('Save revision',()=>{
-        const text=input.value.trim();
-        if(!text||text===versions.at(-1).text)return;
-        const next={...sampleRevisions,[revision.key]:[...(sampleRevisions[revision.key]||[]),{date:today,text}]};
-        try {localStorage.setItem('txtur-thread-sample-revisions-v1',JSON.stringify(next));}
-        catch {status.textContent='Browser storage is unavailable.';return;}
-        sampleRevisions=next;feedback='Revision saved.';render();
-      }));
-      view.append(element('p',versions.at(-1).text),ledger);
-    }
+    if(tab==='Sales'&&stageName(row.stage)!=='Leads'&&!managed)return view;
     const timeline=element('details');timeline.open=true;
     timeline.append(element('summary','Activity'),
       ...(row.attempts||[]).map(at=>element('p','Outreach attempt · '+label(at))),
@@ -1879,13 +1638,14 @@
     const record=addOpportunity(opportunity);record.next=lead.next;
   }
   function currentSalesRep(){
-    const address=window.TXTUROutlookMail?.accountAddress?.trim().toLowerCase();
+    const signed=window.TXTUROutlookMail?.staffProfile;if(signed)return signed.name;
+    const address=window.TXTUROutlookMail?.staffAddress?.trim().toLowerCase()||window.TXTUROutlookMail?.accountAddress?.trim().toLowerCase();
     const roster=window.threadGrowthStaff||{};
     return address&&Object.hasOwn(roster,address)?roster[address]:'';
   }
   const customerReminders=window.TXTURCustomerReminders?.create({
     element,button,canonical:primaryId,findCustomer:id=>contactById.get(id),
-    getOwner:()=>window.TXTUROutlookMail?.accountAddress?.trim().toLowerCase()||'local',
+    getOwner:()=>window.TXTUROutlookMail?.staffAddress?.trim().toLowerCase()||window.TXTUROutlookMail?.accountAddress?.trim().toLowerCase()||'local',
     openCustomer:contact=>{tab='Contacts';query=contact.name;openProfile(contact);},
     refresh:render,
   });
@@ -1897,17 +1657,66 @@
   });
   const postcardCampaigns=window.TXTURPostcardCampaigns?.create({element,button});
   const deliverySandbox=window.TXTURDeliverySandbox?.create({element,button});
+  window.addEventListener('txtur-staff-account',()=>{if(['Ambassador','General Staff'].includes(window.TXTUROutlookMail?.staffProfile?.role)&&scope==='Mine')scope=window.TXTUROutlookMail.staffProfile.market;
+    if(tab==='Admin'||tab==='Campaigns')render();loadSalesDirectory();});
   window.addEventListener('txtur-microsoft-account',()=>{
+    directoryState='loading';directoryError='';
     syncHomeowners({requests:[],staff:[],market:''});homeownerLoadError='';
     if(tab==='Campaigns'&&!postcardCampaigns?.canOpen())tab='Comms';
     render();
     loadHomeowners();
     loadSalesDirectory();
   });
+  function adminWorkspace(result){
+    const panes=['Team and access','Workflow rules','Integrations'];
+    result.classList.add('admin-workspace');
+    result.append(viewSwitcher('Administration',panes,adminPane,value=>{adminPane=value;render();}));
+    const review=Boolean(window.threadDraftingPreview);
+    const section=(title,description)=>{
+      const card=element('section',null,'growth-card admin-card');
+      card.append(element('h3',title));if(description)card.append(element('p',description,'growth-muted'));
+      result.append(card);return card;
+    };
+    function openCampaigns(){tab='Campaigns';detail=profile=undefined;render();}
+    function list(card,entries){
+      const rows=element('dl',null,'admin-facts');
+      for(const [label,value] of entries){const row=element('div');row.append(element('dt',label),element('dd',value));rows.append(row);}
+      card.append(rows);
+    }
+    if(adminPane==='Team and access'){
+      if(window.txturCentralStaffEnabled&&window.TXTURStaffAdmin)window.TXTURStaffAdmin.mount(result);
+      else section('Staff administration','Central staff administration is not enabled in this environment.');
+      return;
+    }
+    if(adminPane==='Workflow rules'){
+      const deadlines=section('Workflow timings','Edit the number beside each rule, then save your changes. New commitments use the saved calendar-day timing at 8 a.m. Eastern.');
+      const editor=element('form',null,'admin-policy-form');deadlines.append(editor);
+      const loading=element('p','Loading current timings…','growth-muted');editor.append(loading);
+      const labels={'Respond':'Customer email response','Follow up':'Customer follow-up','Samples':'Mailed sample follow-up','Layout':'Area layout delivery','Invoice':'Payable invoice follow-up','New lead':'New lead follow-up','Manual':'Maximum manual commitment','Postponement':'Postponement review interval','Appointment early':'First appointment reminder','Appointment late':'Final appointment reminder'};
+      window.TXTURSalesLink.request('workflowSettings').then(({settings})=>{
+        if(!editor.isConnected)return;
+        editor.replaceChildren();
+        const fields={};for(const [key,label] of Object.entries(labels)){
+          const row=element('label',null,'admin-rule-row');row.append(element('span',label));const input=element('input');input.type='number';input.min=1;input.max=key.startsWith('Appointment')?168:90;input.step=1;input.required=true;input.value=settings[key];fields[key]=input;row.append(input,element('span',key.startsWith('Appointment')?'hours before':'calendar days'));editor.append(row);
+        }
+        const save=element('button','Save changes','staff-primary');save.type='submit';const notice=element('p','Current timings are editable.','growth-muted');notice.setAttribute('role','status');const controls=element('div',null,'admin-rule-actions');controls.append(save,notice);editor.append(controls);
+        for(const input of Object.values(fields))input.oninput=()=>{notice.textContent='Unsaved changes';};
+        editor.onsubmit=async event=>{event.preventDefault();if(!editor.reportValidity())return;save.disabled=true;try{await window.TXTURSalesLink.request('workflowSettingsSave',{settings:Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,Number(input.value)]))});notice.textContent='Workflow timings saved.';}catch(error){notice.textContent=error.message;}finally{save.disabled=false;}};
+      }).catch(error=>{editor.replaceChildren(element('p','Unable to load editable timings: '+error.message));});
+      const routing=section('Lead distribution and attribution');
+      list(routing,[['Automatic distribution','Qualified showroom rotation, with starting rank set in staff profiles.'],['Administrative review','Several rooms, entire home, or unresolved market or eligibility.'],['Revenue attribution','Owner receives 100%; a qualifying assisting associate with at least half of substantive points triggers a 50/50 split.'],['Qualifying contributions','Completed substantive consultations and Area planning.'],['Ranking basis','Revenue 40%, conversion 30%, pipeline hygiene 20%, speed to successful sale 10%.']]);
+      return;
+    }
+    const integrations=section('Connection status','Service status reflects this environment.');
+    const mail=window.TXTUROutlookMail;
+    list(integrations,[['Microsoft Outlook / Teams',review?'Simulated administrator; live connection not tested.':mail?.accountAddress?'Microsoft account connected.':'Microsoft account not connected.'],['Shared staff and Sales ID registry',window.txturCentralStaffEnabled?(review?'Isolated review registry enabled.':'Central registry enabled.'):'Central registry not enabled.'],['Shopify',snapshot?'Snapshot refreshed '+timeLabel(snapshot.syncedAt)+' · '+snapshot.orders.length+' orders.':'No Shopify snapshot available.'],['Lob','Mailing and tracking controls in Campaigns.'],['Airtable','Delivery data integration pending.'],['Staff scheduling','Schedule-based routing integration pending.']]);
+    integrations.append(button('Open Comms',()=>{tab='Comms';render();document.dispatchEvent(new Event('txtur:comms-home'));}),button('Open Campaigns',openCampaigns));
+  }
   function render() {
     for(const control of nav.children){
       control.setAttribute('aria-current',control.textContent===tab?'page':'false');
       if(control.textContent==='Campaigns')control.hidden=!postcardCampaigns?.canOpen();
+      if(control.textContent==='Admin'&&window.txturCentralStaffEnabled)control.hidden=!window.TXTUROutlookMail?.centralAdmin;
     }
     main.hidden=tab!=='Comms';panel.hidden=tab==='Comms';
     if(tab==='Comms'){updateCategoryIndex();activeClients();return;}
@@ -1931,13 +1740,14 @@
     }
     if(tab==='Sales'){
       if(customerGrowth){
-        const navigation=viewSwitcher('Sales section',['Pipeline','Customer growth'],salesSection,value=>{
+        const navigation=viewSwitcher('Sales section',['Pipeline','Customer growth','Performance'],salesSection,value=>{
           salesSection=value;render();
           panel.querySelector('[aria-label="Sales section"] [aria-pressed="true"]')?.focus();
         });
         result.append(navigation);
       }
-      if(customerGrowth&&salesSection==='Customer growth'){
+      if(salesSection==='Performance'&&window.TXTURSalesPerformance)window.TXTURSalesPerformance.mount(result,{reloadDirectory:loadSalesDirectory,initialPane:performancePane,onPaneChanged:name=>performancePane=name});
+      else if(customerGrowth&&salesSection==='Customer growth'){
         if(deliverySandbox?.canOpen())result.append(button('Review delivery sandbox',()=>{tab='Orders';history=false;deliverySandboxOpen=true;detail=profile=undefined;render();}));
         customerGrowth.mount(result);
       }
@@ -1946,17 +1756,8 @@
     if(tab==='Orders')ordersView(result);
     if(tab==='Campaigns')postcardCampaigns?.mount(result);
     if(tab==='Admin'){
-      if(!window.threadHosted)result.append(element('h3','Richmond handoff preview'),
-        element('p','Try the sample customer as sales staff or as a CRM admin. This switch applies only to the sample.'),
-        selectOptions(['Sales staff','CRM admin'],previewRole,value=>{previewRole=value;render();},'Sample role'),
-        button('Open Jordan Brooks',()=>{tab='Contacts';query='Jordan Brooks';openProfile(contactById.get(handoff.contact));}));
-      const salesView=element('label','Sales scoreboard preview');
-      salesView.append(selectOptions(scoreViews,scoreView,value=>{
-        scoreView=value;
-        try{localStorage.setItem('txtur-sales-score-view',value);}catch{}
-      },'Sales scoreboard preview'));
-      result.append(salesView);
-      result.append(element('h3','Integrations'),element('p',snapshot?'Shopify snapshot · '+timeLabel(snapshot.syncedAt)+' · '+snapshot.customers.length+' customers · '+snapshot.draftOrders.length+' open drafts · '+snapshot.orders.length+' orders':'Shopify snapshot unavailable.'),element('h3','People and access'),element('p','Salesperson view · Sample assignment.'),element('h3','Sales defaults'),element('p','Cooling starts after seven days without customer contact.'));
+      if(window.txturCentralStaffEnabled&&!window.TXTUROutlookMail?.centralAdmin){result.append(element('p','Verified Microsoft administrator access required.'));layout.append(result);panel.append(layout);return;}
+      adminWorkspace(result);
     }
     layout.append(result);
     if(detail||profile){layout.classList.add('review-reading');layout.append(inspector());}
@@ -1964,7 +1765,7 @@
   }
   for(const name of tabs)nav.append(button(name,()=>{
     tab=name;query='';detail=profile=undefined;feedback='';
-    if(name==='Sales'){scope='Mine';queue='All active';salesSection='Pipeline';}
+    if(name==='Sales'){scope=['Ambassador','General Staff'].includes(window.TXTUROutlookMail?.staffProfile?.role)?window.TXTUROutlookMail.staffProfile.market:'Mine';queue='All active';salesSection='Pipeline';}
     if(name==='Orders'){history=false;deliverySandboxOpen=false;disposition='All';}
     render();
     if(name==='Comms')document.dispatchEvent(new Event('txtur:comms-home'));
@@ -2008,7 +1809,7 @@
         Object.assign(record,fresh);
       }
       else{
-        record=kind==='orders'?orderRecord(row):{...draftRecord(row),...restored[row.id]};
+        record=kind==='orders'?orderRecord(row):draftRecord(row);
         list.push(record);
         if(kind==='orders')snapshot.orders.push(row);else snapshot.draftOrders.push(row);
       }

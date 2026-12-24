@@ -12,6 +12,7 @@ from threading import Lock
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from matrix_release import pricing_data, load_release
+from catalog_presentation import catalog_prices
 import sys
 from uuid import uuid4
 from urllib.parse import unquote, urlsplit
@@ -128,6 +129,7 @@ def catalog_photo(path):
 
 def catalog_items():
     matrix = pricing_data(SITE / 'configurator', 'matrix.json')
+    presentation = catalog_prices(SITE / 'configurator', matrix)
     artwork = json.loads((SITE / 'configurator/phase-one-artwork.json').read_text())
     shop = (SITE / 'collections/index.html').read_text()
     thumbnails = dict(re.findall(r'<a class="card product-card" href="([^"]+)"[^>]*>\s*<img\b[^>]*src="([^"]+)"', shop))
@@ -186,7 +188,7 @@ def catalog_items():
                          else 'sofa' if category == 'Sofas & Loveseats' and not re.search(r'chaise', title, re.I)
                          else 'rectangle')
             if handed or options == [standard]:
-                prices = [product.get('displayPrice') or product.get('price') or standard.get('price')]
+                prices = [presentation.get(match[1], {}).get('starting') or product.get('displayPrice') or product.get('price') or standard.get('price')]
             else:
                 prices = [variant.get('price') for variant in options
                           if (variant.get('size') or variant.get('name') or '').lower() == size.lower()]
@@ -399,6 +401,14 @@ class Preview(SimpleHTTPRequestHandler):
                 return self.send_json({'source':'Matrix' if release else 'bundled', 'version':release['version'] if release else None})
             except (OSError, ValueError, KeyError, TypeError):
                 return self.send_json({'error':'Approved Matrix pricing is unavailable.'}, 503)
+        if self.path == '/vignette-components.json':
+            try:
+                components = pricing_data(SITE / 'configurator', 'sectional-components.json')
+                result = subprocess.run(['node', str(ROOT / 'vignette-components.mjs'), str(SITE / 'configurator')],
+                                        input=json.dumps(components), text=True, capture_output=True, check=True, timeout=12)
+                return self.send_json(json.loads(result.stdout))
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return self.send_json({'error': 'Modular furniture options are unavailable.'}, 503)
         if self.path != '/catalog.json':
             return super().do_GET()
         try:

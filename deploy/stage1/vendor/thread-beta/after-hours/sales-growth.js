@@ -1,31 +1,26 @@
 (() => {
   const key='txtur-thread-customer-growth-v1';
   const labels={cue:'Buying cue',timing:'Delivery check-in',referral:'Introduction invitation'};
-  const salesRoster={
+  let salesRoster={
     Roanoke:[{name:'Nick'},{name:'Paola',aliases:['Paula']},{name:'Jordyn'}],
     Richmond:[{name:'Cameron'},{name:'Amanda Angela'},{name:'Suliyat',aliases:['Suli']}],
   };
   const sellerKey=value=>String(value||'').trim().replace(/\s+/g,' ').toLowerCase();
-  const activeSellers=new Map(Object.values(salesRoster).flat().flatMap(rep=>
+  let activeSellers=new Map(Object.values(salesRoster).flat().flatMap(rep=>
     [rep.name,...(rep.aliases||[])].map(alias=>[sellerKey(alias),rep.name])));
-  const sampleCases=[
-    {id:'demo:dining',name:'Jordan Lane',order:'Sofa',showroom:'Richmond',originalSeller:'Morgan Reed',
-      owner:'Morgan Reed',ownership:'assigned',eligibility:'eligible',reviewed:true,issue:'clear',
-      cue:'Customer plans to furnish the dining room after moving.',cueSource:'Showroom note',
-      relativeDelivery:-400,relativeExchange:-75},
-    {id:'demo:chair',name:'Casey Wood',order:'Dining chairs',showroom:'Richmond',originalSeller:'Morgan Reed',
-      owner:'Morgan Reed',ownership:'assigned',eligibility:'eligible',reviewed:true,issue:'open',
-      cue:'Check in about the lounge after the chairs arrive.',cueSource:'Customer email',
-      relativeDelivery:-220,relativeExchange:-8},
-    {id:'demo:handoff',name:'Drew Park',order:'Ottoman',showroom:'Richmond',originalSeller:'Previous seller',
-      ownership:'departed',eligibility:'eligible',reviewed:true,issue:'clear',relativeDelivery:-210},
-    {id:'demo:timing',name:'Avery Lake',order:'Sectional',showroom:'Richmond',originalSeller:'Morgan Reed',
-      owner:'Morgan Reed',ownership:'assigned',eligibility:'eligible',reviewed:true,issue:'clear',
-      relativeDelivery:-215,relativeExchange:-125},
-    {id:'demo:recent',name:'Blair Stone',order:'Sofa',showroom:'Richmond',originalSeller:'Morgan Reed',
-      owner:'Morgan Reed',ownership:'assigned',eligibility:'eligible',reviewed:true,issue:'clear',
-      relativeDelivery:-45},
-  ];
+  function setRoster(profiles){
+    salesRoster={Richmond:[],Roanoke:[]};
+    for(const person of profiles||[]){
+      if(person.role==='Sales'&&salesRoster[person.market])salesRoster[person.market].push({name:person.name,firstName:person.firstName});
+    }
+        const staff=Object.values(salesRoster).flat(),counts=new Map();
+    for(const person of staff){const first=sellerKey(person.firstName);if(first)counts.set(first,(counts.get(first)||0)+1);}
+    activeSellers=new Map(staff.flatMap(person=>{
+      const first=sellerKey(person.firstName),aliases=first==='paola'?['paula']:first==='suliat'?['suliyat','suli']:first==='suliyat'?['suliat','suli']:[];
+      return [[sellerKey(person.name),person.name],...(counts.get(first)===1?[first,...aliases].map(alias=>[alias,person.name]):[])];
+    }));
+  }
+  if(typeof window!=='undefined'&&window.txturCentralStaffEnabled)setRoster(window.threadCentralRoster||[]);
   const validDate=value=>typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value));
   function offset(today,days){
     return new Date(Date.parse(today)+days*86400000).toISOString().slice(0,10);
@@ -87,7 +82,7 @@
       if(row.ownership==='assigned'&&row.owner)return;
       const market=salesRoster[row.showroom];
       const seller=sellerKey(row.originalSeller);
-      if(!market)return;
+      if(!market?.length)return;
       const active=activeSellers.get(seller);
       if(active){assign(index,active,'Original salesperson');return;}
       if(seller&&!/^[\p{L}][\p{L}\s.'’-]*$/u.test(seller))return;
@@ -136,9 +131,7 @@
     const {element:el,button,today,refresh,loadBuyers,orders,qualify}=context;
     let db={cases:{},campaigns:[]};
     try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.cases&&Array.isArray(saved.campaigns))db=saved;}catch{}
-    const hosted=Boolean(window.threadHosted);
-    const initialMode=hosted||context.hasOrderImport?'actual':'pilot';
-    let mode=initialMode,section='reconnect',list=initialMode==='actual'?'open':'ready',query='',limit=18,feedback='';
+    let section='reconnect',list='open',query='',limit=18,feedback='';
     const visible=new Set();
     let interval=6, policyAccount='', policyReady=false, policyPending=false, canEditPolicy=false, policyError='';
     function loadPolicy(){
@@ -192,21 +185,13 @@
     const dateLabel=value=>validDate(value)?new Intl.DateTimeFormat('en-US',{
       month:'short',day:'numeric',year:'numeric',timeZone:'UTC',
     }).format(new Date(value)):value||'Unavailable';
-    function sampleRows(){
-      return sampleCases.map(s=>({...s,sample:true,orderId:s.id+'-order',
-        deliveryOrder:s.id+'-order',
-        deliveredAt:s.relativeDelivery!=null?offset(today,s.relativeDelivery):'',
-        lastExchange:s.relativeExchange!=null?{at:offset(today,s.relativeExchange),title:'Showroom follow-up'}:null
-      }));
-    }
     function rows(){
-      const cases=(mode==='pilot'?sampleRows():loadBuyers()).map(row=>{
+      const cases=loadBuyers().map(row=>{
         const merged={...row,...db.cases[row.id]};
         merged.activeConversation=merged.conversation==='open'||Boolean(row.recentExchange&&
           (!merged.exchangeReviewedAt||Date.parse(merged.exchangeReviewedAt)<Date.parse(row.lastExchange?.at)));
         return merged;
       });
-      if(mode==='pilot')return cases;
       const result=assignOwners(cases,today,db.assignments,interval);
       if(JSON.stringify(result.assignments)!==JSON.stringify(db.assignments||{}))
         persist({...db,assignments:result.assignments});
@@ -424,17 +409,15 @@
     }
     function reconnect(result){
       const filter=el('div',null,'workspace-actions growth-controls');
-      const modes=select('Records',[...(hosted?[]:[['pilot','Fictional pilot']]),['actual','Shopify customers']],mode);
-      modes[1].onchange=()=>{mode=modes[1].value;list=mode==='actual'?'open':'ready';query='';limit=18;refresh();};
       const picker=select('Queue',[['open','Open follow-ups'],['ready','Ready'],['scheduled','Scheduled'],['review','Needs review'],
         ['completed','Recorded'],['dismissed','Dismissed'],['all','All customers']],list);
       picker[1].onchange=()=>{list=picker[1].value;limit=18;refresh();};
       const search=input('Find a customer or purchase','search',query);
-      filter.append(modes[0],picker[0],search[0]);result.append(filter);
+      filter.append(picker[0],search[0]);result.append(filter);
       const rep=context.currentRep?.();
       loadPolicy();
       if(policyReady&&canEditPolicy)reconnectControls(result);
-      if(mode==='actual'){
+      {
         result.append(el('p',rep?'Your follow-ups · '+rep:
           'Connect a Microsoft work account on the sales roster in Comms to see your follow-ups.','growth-muted'));
         if(!rep)return;
@@ -449,7 +432,7 @@
       const counter=el('p',null,'growth-muted');
       result.append(counter,grid);
       const candidates=rows();
-      const cases=(mode==='actual'?rowsForRep(candidates,rep,today,interval):candidates)
+      const cases=rowsForRep(candidates,rep,today,interval)
         .map(row=>({row,decision:evaluate(row,today,interval)}));
       function draw(){
         const match=query.trim().toLowerCase();
@@ -477,62 +460,11 @@
       }
       if(body.childElementCount){table.append(body);summary.append(table);}
       else summary.append(el('p','No paid orders with product lines in the import.'));
-      const draft=el('section',null,'growth-campaign');
-      const form=el('form',null,'growth-fields');
-      const [nameWrap,name]=input('Campaign name','text');
-      const [creativeWrap,creative]=input('Creative test','text');
-      creative.placeholder='Sofa image vs. broader room';
-      const create=el('button','Save campaign');create.type='submit';create.className='primary-action';
-      const formStatus=el('p');formStatus.setAttribute('role','status');
-      form.append(nameWrap,creativeWrap,create,formStatus);
-      form.onsubmit=event=>{
-        event.preventDefault();
-        if(!name.value.trim()||!creative.value.trim()){formStatus.textContent='Enter the campaign and creative test.';return;}
-        persist({...db,campaigns:[...db.campaigns,{
-          id:'TXT-'+crypto.randomUUID().slice(0,8).toUpperCase(),name:name.value.trim(),
-          creative:creative.value.trim(),events:{},
-        }]});refresh();
-      };
-      draft.append(el('h4','Postcard campaign'),el('p','Plan the creative test and record results from the mail and form systems. No customer records are shared.','growth-muted'),form);
-      for(const campaign of db.campaigns){
-        const item=el('section',null,'growth-campaign growth-campaign-record');
-        item.append(el('h4',campaign.name),el('p',campaign.creative),el('small','Campaign prefix · '+campaign.id,'growth-muted'));
-        const metrics=Object.values(campaign.events||{});
-        item.append(el('p',[
-          metrics.filter(event=>event.postal==='mailed').length+' mailed',
-          metrics.filter(event=>event.postal==='delivered').length+' delivered',
-          metrics.filter(event=>event.postal==='returned').length+' returned',
-          metrics.filter(event=>event.visit).length+' unique card visits',
-          metrics.filter(event=>event.form).length+' cards with a submitted form',
-        ].join(' · ')));
-        const entry=el('form',null,'growth-fields');
-        const [codeWrap,code]=input('Printed card code','text');
-        code.required=true;
-        const [typeWrap,type]=select('Result',[
-          ['mailed','Mailed'],['delivered','Delivered'],['returned','Returned'],
-          ['visit','Card visited'],['form','Form submitted'],
-        ],'mailed');
-        const add=el('button','Record result');add.type='submit';
-        const status=el('p');status.setAttribute('role','status');
-        entry.append(codeWrap,typeWrap,add,status);
-        entry.onsubmit=event=>{
-          event.preventDefault();
-          const ref=code.value.trim().toUpperCase();
-          if(!ref.startsWith(campaign.id+'-')||!/^[A-Z0-9-]{13,40}$/.test(ref)||ref.length<=campaign.id.length+1){
-            status.textContent='Enter a unique card code starting with '+campaign.id+'-.';return;
-          }
-          const existing=campaign.events?.[ref]||{};
-          const next=type.value==='visit'||type.value==='form'?{...existing,[type.value]:true}:{...existing,postal:type.value};
-          if(persist({...db,campaigns:db.campaigns.map(record=>record.id===campaign.id?
-            {...record,events:{...record.events,[ref]:next}}:record)}))refresh();
-        };
-        item.append(entry);draft.append(item);
-      }
-      result.append(summary,draft);
+      result.append(summary);
     }
     function mount(result){
       const nav=el('div',null,'workspace-actions growth-tabs');
-      for(const [value,label] of [['reconnect','Reconnect'],['campaigns','Postcard campaigns']]){
+      for(const [value,label] of [['reconnect','Reconnect'],['patterns','Purchase patterns']]){
         const control=action(label,()=>{section=value;feedback='';refresh();});
         control.setAttribute('aria-pressed',String(section===value));nav.append(control);
       }
@@ -541,12 +473,12 @@
       if(section==='reconnect')reconnect(result);else campaigns(result);
     }
     function editCustomer(id){
-      mode='actual';section='reconnect';list='all';query=id;visible.add(id);
+      section='reconnect';list='all';query=id;visible.add(id);
     }
     return {mount,editCustomer};
   }
 
-  const api={evaluate,patterns,months,assignOwners,rowsForRep,create};
+  const api={evaluate,patterns,months,assignOwners,rowsForRep,create,setRoster};
   if(typeof module==='object')module.exports=api;
   if(typeof window!=='undefined')window.TXTURSalesGrowth=api;
 })();

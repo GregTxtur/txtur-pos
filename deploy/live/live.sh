@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs Spec (as the live register), Matrix, Area and the Sales ID service on TxturTools2.
 #   sudo bash live.sh go         # back up, stop staging, switch the live register, turn on Matrix and Area
+#   sudo bash live.sh preview    # what the staff list move and the price update would do (changes nothing)
 #   sudo bash live.sh check      # health, pricing version and Shopify connection (read-only)
 #   sudo bash live.sh rollback   # previous register release; new quotes and Sales IDs are kept
 # Nothing here deletes files: earlier releases, configs and data stay on the server.
@@ -13,6 +14,7 @@ BRANCH=claude/project-thread-xlxacw
 REPO=https://github.com/GregTxtur/txtur-pos.git
 DROPIN=/etc/systemd/system/txtur-pos.service.d
 CONF=/etc/nginx/sites-available/txtur-stage
+STAFF_ENV=/etc/txtur-pos/staff.env
 PAGE=http://127.0.0.1:8008/configurator/staff-study.html
 [ "$(id -u)" = 0 ] || { echo "Run with sudo."; exit 1; }
 
@@ -31,6 +33,7 @@ User=$RUN_AS
 Group=$RUN_AS
 WorkingDirectory=$DATA
 Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-$STAFF_ENV
 $5
 ExecStart=$3
 Restart=on-failure
@@ -50,10 +53,32 @@ register_start() { # python flags, extra environment
   mkdir -p "$DROPIN"
   cat > "$DROPIN/launch.conf" <<DROP
 [Service]
+EnvironmentFile=-$STAFF_ENV
 ${2:-}
 ExecStart=
 ExecStart=/usr/bin/python3 $1 $APP/current/backend/server.py $APP/current/site 8008
 DROP
+}
+
+fetch() { # sets $new to the current release of the branch
+  sha=$(sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git ls-remote "$REPO" "refs/heads/$BRANCH" | cut -c1-7)
+  [ -n "$sha" ] || { echo "GitHub did not answer."; exit 1; }
+  new=$APP/releases/r-$sha
+  [ -d "$new" ] || sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --single-branch --branch "$BRANCH" "$REPO" "$new"
+}
+
+# One staff list for Thread, Spec, Matrix and Area. Greg chose the administrators and the email hold (2026-12-24).
+staff_env() {
+  cat <<ENV
+TXTUR_CENTRAL_STAFF_ENABLED=1
+TXTUR_STAFF_PIN_ENABLED=1
+TXTUR_SALES_ADMIN_EMAILS=greg@txtur.com,nick@txtur.com
+TXTUR_INTRO_MAIL_HOLD=1
+ENV
+}
+
+staff_move() { # preview|apply
+  sudo -u "$RUN_AS" env $(staff_env) PYTHONDONTWRITEBYTECODE=1 python3 "$new/deploy/live/staff-move.py" "$1" "$new/deploy/stage1/vendor/thread-beta" "$DATA"
 }
 
 status() { curl -s -m 20 -o /dev/null -w '%{http_code}' "$1" || true; }
@@ -70,13 +95,18 @@ rollback() {
 }
 
 case "${1:-}" in
+  preview)
+    fetch
+    echo "staff list after the move:"
+    staff_move preview
+    echo "prices after the update:"
+    sudo -u "$RUN_AS" node "$new/deploy/live/price-preview.mjs" "$APP/current" "$new" "$DATA/matrix/ledger.json"
+    ;;
   go)
-    sha=$(sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git ls-remote "$REPO" "refs/heads/$BRANCH" | cut -c1-7)
-    [ -n "$sha" ] || { echo "GitHub did not answer."; exit 1; }
-    new=$APP/releases/r-$sha
-    [ -d "$new" ] || sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --single-branch --branch "$BRANCH" "$REPO" "$new"
+    fetch
     ln -sfn "$DATA/pos-quotes" "$new/pos-quotes"
     bash "$HERE/../stage1/install.sh" backup
+    staff_move preview  # stops here, before anything changes, if someone still needs a home showroom
 
     echo "existing quotes in the new version:"
     sudo -u "$RUN_AS" node "$new/deploy/live/quotes-check.cjs" "$new"
@@ -92,7 +122,10 @@ Environment=TXTUR_SALES_BRIDGE_PORT=8014"
 Environment=PRICING_STATE=$DATA/matrix/ledger.json
 Environment=PRICING_RELEASE_PATH=$DATA/matrix/shared/approved-release.json
 Environment=PRICING_STAFF_CONFIG=$new/site/configurator
-Environment=PRICING_ADMIN_ORIGIN=https://matrix.txturtools.com"
+Environment=PRICING_ADMIN_ORIGIN=https://matrix.txturtools.com
+Environment=MATRIX_GATE_SIGN_IN=1
+Environment=TXTUR_PROJECT_SERVICE_URL=http://127.0.0.1:8014
+Environment=TXTUR_PROJECT_SERVICE_TOKEN_FILE=$DATA/registry/project-service-token"
     unit txtur-area "TXTUR Area space planner" "/usr/bin/python3 $vendor/area/serve.py 8017" "$DATA/area" "$shared
 Environment=TXTUR_AREA_ORIGIN=https://area.txturtools.com
 Environment=TXTUR_AREA_SPEC_URL=https://pos.txturtools.com/configurator/staff-study.html
@@ -104,7 +137,10 @@ Environment=TXTUR_SPEC_CHECKOUT=$new/backend/checkout.cjs"
     [ "$old" = "$new" ] || echo "$old" > "$APP/previous-release"
     systemctl daemon-reload
     systemctl enable -q txtur-registry txtur-matrix txtur-area
-    systemctl restart txtur-registry txtur-matrix
+    staff_env > "$STAFF_ENV"
+    systemctl restart txtur-registry
+    staff_move apply
+    systemctl restart txtur-matrix
     for _ in $(seq 20); do
       [ -s "$DATA/matrix/shared/approved-release.json" ] && [ -s "$DATA/registry/project-service-token" ] && break
       sleep 1
@@ -143,5 +179,5 @@ Environment=PYTHONDONTWRITEBYTECODE=1"
     echo "shopify: $(echo '{"posLookup":"quoteShopifyStatus"}' | systemd-run --quiet --pipe --wait -p User="$RUN_AS" -p EnvironmentFile=/etc/txtur-pos/shopify.env /usr/bin/node "$APP/current/backend/checkout.cjs" "$APP/current/site/configurator")"
     ;;
   rollback) rollback ;;
-  *) sed -n 2,6p "$0"; exit 1 ;;
+  *) sed -n 2,7p "$0"; exit 1 ;;
 esac

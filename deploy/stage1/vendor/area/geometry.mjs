@@ -72,7 +72,36 @@ export function footprintPoints(piece) {
   const modules=seatingModules(piece);
   if(modules.length)return moduleFootprints(piece,modules).flatMap(part=>
     part.cornerStyle==='arc'?arcCornerPolygons(part).flat():rectanglePoints(part));
+  const shape=placedShape(piece);
+  if(shape==='ellipse'||shape==='pill'){
+    const points=outline(piece).filter((_,index)=>index%6===0);
+    if(shape==='pill'){
+      const mids=rectanglePoints(piece);
+      points.push(mids[1],mids[3],mids[5],mids[7]);
+    }
+    return points;
+  }
+  if(shape==='barrel')return outline(piece).filter((_,index)=>index%8===0||index>=49);
+  if(shape==='contour')return outline(piece).filter((_,index)=>index%4===0||index>=18);
   return rectanglePoints(piece);
+}
+
+// Recover a modular footprint from its real components. Preserve the visible
+// position of each module when an older custom-size edit changed the envelope.
+export function reconcileModuleDimensions(piece) {
+  if(!piece.modules?.length)return false;
+  const dimensions=piece.modules.map(m=>[m.x,m.y,m.width,m.depth]);
+  if(dimensions.some(m=>!m.every(Number.isFinite)||m[2]<=0||m[3]<=0))return false;
+  const width=Math.max(...dimensions.map(([x,,w])=>x+w));
+  const depth=Math.max(...dimensions.map(([,y,,d])=>y+d));
+  if(Math.abs(width-piece.width)<1e-6&&Math.abs(depth-piece.depth)<1e-6)return false;
+  if(![piece.width,piece.depth,piece.x,piece.y].every(Number.isFinite))return false;
+  const [cos,sin]=vector(piece.rotation);
+  const dx=(width-piece.width)/2,dy=(depth-piece.depth)/2;
+  piece.x+=dx*cos-dy*sin;
+  piece.y+=dx*sin+dy*cos;
+  piece.width=width;piece.depth=depth;
+  return true;
 }
 
 function rectanglePoints({x,y,width,depth,rotation}) {
@@ -197,14 +226,14 @@ function outline(piece) {
   if(['ellipse','barrel','pill'].includes(shape)){
     const [cos,sin]=vector(piece.rotation);
     const r=pillRadius(piece.width,piece.depth);
-    points=Array.from({length:48},(_,index)=>{
-      const theta=shape==='barrel'?Math.PI+Math.PI*index/47:2*Math.PI*index/48;
+    points=Array.from({length:shape==='barrel'?49:48},(_,index)=>{
+      const theta=shape==='barrel'?Math.PI+Math.PI*index/48:2*Math.PI*index/48;
       const ux=Math.cos(theta),uy=Math.sin(theta);
       const x=shape==='pill'?r*ux+Math.sign(ux)*(piece.width/2-r):piece.width/2*ux;
       const y=shape==='pill'?r*uy+Math.sign(uy)*(piece.depth/2-r):piece.depth/2*uy;
       return offset([piece.x,piece.y],x*cos-y*sin,x*sin+y*cos);
     });
-    if(shape==='barrel')points.push(footprintPoints(piece)[4],footprintPoints(piece)[6]);
+    if(shape==='barrel')points.push(rectanglePoints(piece)[4],rectanglePoints(piece)[6]);
   }else if(shape==='contour'){
     const w=piece.width/2,d=piece.depth/2,r=roundedBackRadius(piece.width,piece.depth);
     const [cos,sin]=vector(piece.rotation);
@@ -262,7 +291,7 @@ function arcCornerPolygons(part) {
   });
 }
 
-function footprintOutlines(piece) {
+export function footprintOutlines(piece) {
   const modules=seatingModules(piece);
   return modules.length?moduleFootprints(piece,modules).flatMap(part=>
     part.cornerStyle==='arc'?arcCornerPolygons(part):[outline(part)]):[outline(piece)];

@@ -6,17 +6,17 @@
   <title>TXTUR</title>
   <link rel="stylesheet" href="planner.css?v=layout-gaps">
   <script src="sales-link.js" defer></script>
-  <script type="module" src="planner.js?v=delete-layout"></script>
-<link rel="stylesheet" href="planner-facelift.css?v=workspace-controls">
+  <script type="module" src="planner.js?v=area-toolbar-review"></script>
+<link rel="stylesheet" href="planner-facelift.css?v=area-toolbar-review">
 </head>
 <body>
   <header class="app-header" inert>
-    <div class="brand"><img src="area-wordmark.svg" alt="Area" width="306" height="87"></div>
+    <div class="brand"><img src="area-wordmark.svg" alt="Area" width="306" height="87"><span id="staff-identity" class="staff-identity" hidden></span></div>
     <div class="header-actions">
-      <div class="actions document-actions"><button id="new-plan">New Plan</button><button id="reference-import">Import File</button><button id="open-project">Open</button>
+      <div class="actions document-actions"><button id="new-plan">New Plan</button><button id="reference-import">Import Plan</button><button id="open-project">Open</button>
         <button id="save-project">Save</button></div>
-      <button id="prepare-sale">Send to Spec</button><button id="print" class="primary">Format PDF</button>
-      <button id="staff-account" class="account-signout" aria-label="Sign out">Sign Out</button>
+      <div class="actions output-actions"><button id="prepare-sale">Send to Spec</button><button id="print" class="primary">Format PDF</button></div>
+      <button id="staff-account" class="account-signout" aria-label="Log out">Log out</button>
     </div>
   </header>
   <section class="project-bar" aria-label="Project details" inert>
@@ -56,8 +56,15 @@
           <button data-mode="paths" aria-pressed="false" aria-keyshortcuts="P">Paths <kbd class="tool-shortcut" aria-hidden="true">P</kbd></button>
         </div>
         <div class="actions viewport-controls"><button id="undo" aria-keyshortcuts="U Meta+Z Control+Z">Undo <kbd class="tool-shortcut" aria-hidden="true">U</kbd></button><button id="fit" aria-keyshortcuts="F">Fit Plan <kbd class="tool-shortcut" aria-hidden="true">F</kbd></button><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
-        <div class="side-tools"><button class="catalog-toggle" id="browse-toggle" aria-expanded="false" aria-controls="browse-panel">Browse Products</button>
-        <button id="queue-toggle" aria-expanded="false" aria-controls="queue-panel">Placement Queue</button><button id="custom-item">Custom Item</button></div>
+        <div class="side-tools" role="group" aria-label="Furniture tools">
+          <div class="furniture-actions">
+            <button class="catalog-toggle" id="browse-toggle" aria-expanded="false" aria-controls="browse-panel">Browse Products</button>
+            <button data-mode="vignette" aria-pressed="false" aria-controls="vignette-panel">Auto Vignette</button>
+            <button id="custom-item">Add Custom Item</button>
+          </div>
+          <span class="tool-separator" aria-hidden="true"></span>
+          <button id="queue-toggle" aria-expanded="false" aria-controls="queue-panel">Placement Queue</button>
+        </div>
       </div>
       <nav id="layout-tabs" class="layout-tabs" aria-label="Layout options"></nav>
       <div class="plan-stage">
@@ -66,8 +73,33 @@
         <g id="reference-layer" pointer-events="none"></g>
         <rect x="-10000" y="-10000" width="20000" height="20000" fill="url(#grid)" data-grid/>
         <g id="drawing"></g>
+        <g id="vignette-overlay" pointer-events="none"></g>
         <g id="reference-guide" pointer-events="none"></g>
       </svg>
+        <section id="vignette-panel" class="side-panel plan-drawer" hidden>
+          <header class="drawer-header"><h2>Auto Vignette</h2><button id="vignette-cancel" type="button">Close</button></header>
+          <div class="filters"><label>Width (in)<input id="vignette-width" type="number" min="1" max="2400"></label><label>Depth (in)<input id="vignette-depth" type="number" min="1" max="2400"></label></div>
+          <label>Vignette type<select id="vignette-type"><option value="seating">Seating</option><option value="dining">Dining</option></select></label>
+          <div id="vignette-seating">
+            <label>Anchor furniture<select id="vignette-furniture"><option value="sofa">Sofa</option><option value="sectional">Sectional</option><option value="chairs">Lounge chairs only</option></select></label>
+            <label id="vignette-depth-control">Seat depth<select id="vignette-seat-depth"><option value="any">Any · maximize fit</option><option value="standard">Standard</option><option value="deep">Deep</option></select></label>
+            <label id="vignette-modular-control" class="check"><input id="vignette-modular" type="checkbox" checked> Include modular configurations</label>
+            <label id="vignette-anchor-control">Anchor edge<select id="vignette-anchor"><option value="north">Top</option><option value="east">Right</option><option value="south">Bottom</option><option value="west">Left</option></select></label>
+            <div class="vignette-furniture-options">
+              <div class="vignette-option"><label class="check"><input id="vignette-coffee" type="checkbox" checked> Coffee table</label>
+                <select id="vignette-profile" aria-label="Coffee table clearance"><option value="preferred">18″ clearance</option><option value="compact">15″ clearance</option></select></div>
+              <div class="vignette-option"><label class="check"><input id="vignette-chairs-enabled" type="checkbox" checked> Lounge chairs</label>
+                <select id="vignette-chairs" aria-label="Lounge chair count"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+              <div class="vignette-option"><label class="check"><input id="vignette-sides-enabled" type="checkbox" checked> Side tables</label>
+                <select id="vignette-sides" aria-label="Side table count"><option selected>1</option><option>2</option></select></div>
+            </div>
+          </div>
+          <label id="vignette-dining-control" class="check" hidden><input id="vignette-dining-clearance" type="checkbox" checked> Reserve 36″ around table</label>
+          <button id="vignette-generate" type="button">Generate arrangements</button>
+          <p id="vignette-message" role="status">Draw a rectangle on the plan to start.</p>
+          <div id="vignette-results"></div>
+          <button id="vignette-place" type="button" disabled>Place arrangement</button>
+        </section>
         <section id="browse-panel" class="side-panel plan-drawer" aria-labelledby="browse-title" hidden>
           <header class="drawer-header">
             <h2 id="browse-title">Products</h2><button type="button" id="browse-close" aria-label="Close product search">Close</button>
@@ -163,6 +195,11 @@
       <p id="status" role="status"></p>
     </section>
     <aside id="inspector" aria-label="Selection controls" hidden>
+      <section id="selected-group" hidden>
+        <h2 id="selected-group-name"></h2>
+        <p>Drag any selected item to move the group.</p>
+        <div class="actions"><button id="group-rotate" type="button">Rotate 45°</button><button id="group-remove" type="button">Remove selected</button></div>
+      </section>
       <section id="selected" hidden>
         <h2 id="selected-name"></h2>
         <p id="selected-size"></p>
@@ -187,7 +224,8 @@
         <div class="filters"><label>Plan Label<input id="label" maxlength="20"></label><label>Fill Color<input id="color" type="color"></label></div>
         <div class="actions"><button id="rotate">Rotate 90°</button><button id="rotate-45">Rotate 45°</button><button id="clone-piece" type="button">Clone</button><button id="remove">Remove</button></div>
         <details id="clearance-tools" class="angle-controls" hidden><summary>Clearance</summary>
-          <label class="check" id="coffee-clearance-control"><input id="coffee-clearance" type="checkbox"> Coffee Table Clearance · 15″</label>
+          <label class="check" id="coffee-clearance-control"><input id="coffee-clearance" type="checkbox"> Coffee Table Clearance · <span id="coffee-clearance-value">18″</span></label>
+          <label>Clearance preference<select id="coffee-clearance-profile"><option value="preferred">Preferred · 18″</option><option value="compact">Compact · 15″</option></select></label>
           <label class="check" id="table-clearance-control"><input id="table-clearance" type="checkbox"> Table Clearance · 36″</label>
         </details>
         <details id="chair-tools" class="angle-controls" hidden><summary>Dining Chairs</summary>

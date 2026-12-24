@@ -49,7 +49,8 @@ export function cartDemands(lines,pricing,quote,sectionalCatalog) {
   const demands=new Map();
   for (const line of lines) {
     const material=lineMaterial(line);
-    if(!material)continue;
+    const sourcing=line.sectional?.materialSourcing || line.selections?.materialSourcing;
+    if(!material||sourcing?.mode!=='inventory'||!sourcing.tu)continue;
     const [library,file]=material;
     let perUnit=line.inventoryRequirement?.perUnit;
     if(!Number.isFinite(perUnit)&&line.product&&pricing?.products?.[line.product]) {
@@ -72,45 +73,20 @@ export function cartDemands(lines,pricing,quote,sectionalCatalog) {
     const quantity=line.quantity??1;
     const key=swatchKey(library,file);
     const amounts=demands.get(key)||[];
-    amounts.push(Number.isFinite(perUnit)&&perUnit>0&&Number.isInteger(quantity)&&quantity>0?perUnit*quantity:null);
+    amounts.push({tu:sourcing.tu,amount:Number.isFinite(perUnit)&&perUnit>0&&Number.isInteger(quantity)&&quantity>0?perUnit*quantity:null});
     demands.set(key,amounts);
   }
   return demands;
 }
 
-// Search the best-fit possibilities without splitting a line between bolts.
-// Symmetric balances and memoization avoid repeated branches. Stop conservatively
-// if a very large cart exceeds the budget rather than advertising uncertain stock.
-function pack(balances, demands) {
-  const remaining=balances.slice();
-  const sorted=demands.slice().sort((a,b)=>b-a);
-  const seen=new Set();let attempts=0;
-  function place(i) {
-    if(i===sorted.length)return true;
-    if(++attempts>25000)return false;
-    const key=i+'|'+remaining.slice().sort((a,b)=>a-b).join(',');
-    if(seen.has(key))return false;
-    seen.add(key);
-    const tried=new Set();
-    for(const j of remaining.map((_,j)=>j).sort((a,b)=>remaining[a]-remaining[b])) {
-      const available=remaining[j];
-      if(available+1e-8<sorted[i]||tried.has(available))continue;
-      tried.add(available);remaining[j]=Math.max(0,available-sorted[i]);
-      if(place(i+1))return true;
-      remaining[j]=available;
-    }
-    return false;
-  }
-  return place(0)?remaining:null;
-}
-
+// Reserve only yardage explicitly selected from this TU. New purchases and
+// other TUs do not consume its balance, even for the same upholstery.
 export function qualifyingBolts(bolts,required,cart=[]) {
-  if(!Number.isFinite(required)||required<=0||cart.some(q=>!Number.isFinite(q)||q<=0))return [];
-  const balances=bolts.map(b=>b.available);
-  return bolts.flatMap((bolt,i)=>{
-    if(bolt.available+1e-8<required)return [];
-    const trial=balances.slice();trial[i]-=required;
-    const packed=pack(trial,cart);
-    return packed?[{...bolt,remaining:Math.max(0,packed[i]),sameBolt:bolt.available+1e-8>=required+cart.reduce((sum,q)=>sum+q,0)}]:[];
+  if(!Number.isFinite(required)||required<=0)return [];
+  return bolts.flatMap(bolt=>{
+    const demands=cart.filter(line=>line.tu===bolt.tu).map(line=>line.amount);
+    if(!Number.isFinite(bolt.available)||demands.some(value=>!Number.isFinite(value)||value<=0))return [];
+    const combined=required+demands.reduce((sum,value)=>sum+value,0);
+    return bolt.available+1e-8>=combined?[{...bolt,remaining:Math.max(0,bolt.available-combined),sameBolt:true}]:[];
   });
 }

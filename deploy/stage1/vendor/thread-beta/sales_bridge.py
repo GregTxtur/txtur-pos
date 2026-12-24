@@ -2,6 +2,7 @@
 
 import os
 import project_registry
+import staff_registry
 import hmac
 import hashlib
 import json
@@ -32,7 +33,7 @@ PROJECT_TOKEN = PROJECT_TOKEN_FILE.read_text()
 CONFIG = Path(os.environ.get("TXTUR_SALES_CONFIG", ROOT / "after-hours/sales-bridge.private.js"))
 with CONFIG.open("w") as file:
     CONFIG.chmod(0o600)
-    file.write("window.txturSalesBridgeToken=" + json.dumps(TOKEN) + ";\n")
+    file.write("window.txturSalesBridgeToken=" + json.dumps(TOKEN) + ";\nwindow.txturCentralStaffEnabled=" + json.dumps(staff_registry.enabled()) + ";\n")
 DB = PRIVATE / "registry.sqlite"
 ORIGINS = {"null", "http://127.0.0.1:60445", "http://127.0.0.1:60454", "http://127.0.0.1:60455"}
 ID = re.compile(r"SALE-[a-zA-Z0-9_-]{1,90}\Z")
@@ -134,6 +135,34 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         origin = self.headers.get("Origin")
+        if self.path == "/staff":
+            if self.quote_only or not staff_registry.enabled() or not hmac.compare_digest(self.headers.get("X-TXTUR-Project-Service", ""), PROJECT_TOKEN):
+                self.send_json(403, {"error":"Open an authorized staff application."});return
+            try:
+                length=int(self.headers.get("Content-Length","0"))
+                if not 0<length<=8192 or self.headers.get_content_type()!="application/json":raise ValueError("Invalid staff request.")
+                data=json.loads(self.rfile.read(length));action=data.get("action")
+                with connect() as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    if action=="signIn":result=staff_registry.sign_in(db,data.get("pin"),"register")
+                    elif action=="status":result={"staff":staff_registry.session(db,data.get("session")),"managed":True,"setup":False}
+                    elif action=="signOut":staff_registry.sign_out(db,data.get("session"));result={"signedOut":True}
+                    elif action=="administrator":
+                        # Matrix asks this for the Microsoft address its sign-in page has already confirmed.
+                        email=str(data.get("email") or "").strip().casefold()
+                        member=staff_registry.lookup(db,email)
+                        allowed=bool(email) and staff_registry.microsoft_admin(db,{"email":email,"microsoftVerified":True})
+                        result={"admin":{"id":(member or {}).get("id") or email,"name":(member or {}).get("name") or email} if allowed else None}
+                    elif action=="recipients":
+                        staff=staff_registry.session(db,data.get("session"))
+                        if not staff:raise ValueError("Sign in to the register.")
+                        result={"recipients":[{"name":p["name"],"email":p["email"]} for p in staff_registry.profiles(db) if p["email"]!=staff["email"]]}
+                    else:raise ValueError("Unsupported staff request.")
+                self.send_json(401 if result.get("error") else 200,result)
+            except (ValueError,TypeError,KeyError) as error:self.send_json(400,{"error":str(error)})
+            except sqlite3.Error:self.send_json(503,{"error":"The shared staff registry is unavailable."})
+            return
+
         if self.path == "/projects":
             if self.quote_only or not hmac.compare_digest(self.headers.get("X-TXTUR-Project-Service", ""), PROJECT_TOKEN):
                 self.send_json(403, {"error": "Open an authenticated TXTUR application."})
@@ -143,11 +172,18 @@ class Handler(BaseHTTPRequestHandler):
                 if not 0 < length <= 300000 or self.headers.get_content_type() != "application/json":
                     raise ValueError("Invalid project request.")
                 payload = json.loads(self.rfile.read(length))
-                if not isinstance(payload, dict) or payload.get("app") not in {"Spec", "Area"}:
+                if not isinstance(payload, dict) or payload.get("app") not in {"Spec", "Area", "Website"}:
                     raise ValueError("Invalid application.")
                 with connect() as db:
                     db.execute("BEGIN IMMEDIATE")
-                    result = project_registry.dispatch(db, payload["request"], payload["actor"], payload["app"])
+                    if payload["app"] == "Website" and payload["request"].get("action") not in {"consultationSubmit", "consultationStatus"}:
+                        raise ValueError("Unsupported Website action.")
+                    actor=payload["actor"]
+                    if staff_registry.enabled() and payload["app"] in {"Spec","Area"}:
+                        if not (payload["app"]=="Spec" and payload["request"].get("action")=="attachOrder" and actor.get("email")=="checkout@txtur.invalid"):
+                            actor=staff_registry.lookup(db,actor.get("email"))
+                            if not actor or actor["disabled"]:raise ValueError("An active central staff identity is required.")
+                    result = project_registry.dispatch(db, payload["request"], actor, payload["app"])
                 self.send_json(200, result)
             except (ValueError, TypeError, KeyError) as error:
                 self.send_json(400, {"error": str(error)})

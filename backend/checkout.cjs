@@ -1,10 +1,37 @@
 const {readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync} = require('node:fs');
 const {randomUUID} = require('node:crypto');
 const {join, resolve} = require('node:path');
-const {quote,customUpholsteryRate,formatTabletopCut} = require('./pricing.js');
+const {quote,customUpholsteryRate,formatTabletopCut,normalizeTabletopSize} = require('./pricing.js');
 const {pricingSource} = require('./matrix-release.cjs');
 const {priceDelivery} = require('./delivery.cjs');
-const {saleTotals} = require('./cart.js');
+const {saleTotals,configuredProductTitle} = require('./cart.js');
+
+function tabletopFactorySku(product, variant, customCut, selectedSize) {
+  const builds = product.tableVariants || product.tableSizes;
+  if (!builds) return null;
+  if (customCut && customCut.bracket !== customCut.top) return null;
+  const size = product.tableVariants ? variant?.size : selectedSize ?? product.tableSizes[0]?.name;
+  const codes = new Set(builds
+    .filter(build => (build.size || build.name) === size)
+    .map(build => build.sku).filter(Boolean));
+  return codes.size === 1 ? [...codes][0] : null;
+}
+
+function materialSourcingAttributes(selection, staffDraft, configPath, library, file, perUnit, quantity) {
+  if(!staffDraft) {
+    if(selection?.mode==='inventory')throw Error('Plant inventory allocation requires an authorized showroom sale.');
+    return [];
+  }
+  const source=selection || {mode:'purchase'};
+  if(!['purchase','inventory'].includes(source.mode) || (source.mode==='inventory' && !/^TU\s*\d+$/i.test(source.tu||'')) || (source.mode==='purchase' && source.tu))throw Error('Choose a valid material source.');
+  const ids=JSON.parse(readFileSync(join(configPath,'material-ids.json')));
+  const materialId=library&&file ? ids[library]?.[file] : null;
+  return [['Material source',source.mode==='inventory'?'Plant inventory':'Purchase new'],
+    ['Material TU',source.mode==='inventory'?source.tu.trim():null],
+    ['Material ID',materialId],
+    ['Material requirement',Number.isFinite(perUnit)&&perUnit>0?String(perUnit*quantity):null],
+    ['Material unit',Number.isFinite(perUnit)&&perUnit>0?(['leather','carroll'].includes(library)?'sq ft':'yd'):null]];
+}
 
 function draftInput(configPath, cart, delivery) {
   const staffDraft = cart.staffDraft === true && ['richmond','roanoke'].includes(cart.sellingLocation);
@@ -47,21 +74,41 @@ function draftInput(configPath, cart, delivery) {
     if (line.sectional) {
       const {sectionalQuote} = require(resolve(configPath, 'sectional-order.mjs'));
       const build = line.sectional;
-      const {title, amount, details, components} = sectionalQuote(getSectionalCatalog(), build, catalog, quote);
+      const {title, amount, details, components, catalogPriced} = sectionalQuote(getSectionalCatalog(), build, catalog, quote);
+      const {assembleLinear, sectionalCatalogMatch} = require(resolve(configPath,'linear-sofa.mjs'));
+      const {assemble} = require(resolve(configPath,'sectional-engine.mjs'));
+      const {assembleBlock} = require(resolve(configPath,'sectional-block.mjs'));
+      const {sectionalRequirement} = require(resolve(configPath,'material-inventory.mjs'));
+      const block=build.system==='block';
+      const layout={...build.layout,family:build.family,block};
+      const geometry=layout.shape==='straight' ? assembleLinear(getSectionalCatalog(),layout)
+        : block?assembleBlock(getSectionalCatalog(),{...layout,enforceRunLimit:true},build.assembly)
+        : assemble(getSectionalCatalog(),{...layout,enforceRunLimit:true});
+      let factorySku;
+      if(catalogPriced&&!block){
+        const match=sectionalCatalogMatch(catalog,quote,build,geometry);
+        factorySku=match&&(match.deep?match.variant.deepSku:match.variant.sku);
+      }
+      const perUnit=sectionalRequirement(getSectionalCatalog(),geometry,block,build.cover,{matrix:catalog,quote,build});
       const swatch = build.cover === 'burch' ? burchSwatch(build.swatchFile) :
         build.cover === 'carroll' ? carrollSwatch(build.swatchFile) :
         JSON.parse(readFileSync(join(configPath,build.cover === 'leather' ? 'leathers.json' : 'swatches.json')))
           .find(sample => sample.file === build.swatchFile);
       if (!swatch) throw Error('Choose an upholstery swatch for this sectional.');
-      return pricedLine(title, amount, [
-        ...details, ['Swatch', `${swatch.pattern} · ${swatch.color}`], ['Burch SKU', build.cover === 'burch' && swatch.sku], ...componentDetails(components),
+      return pricedLine(configuredProductTitle(title,build.system==='sofa'&&build.layout.depth===40), amount, [
+        ...details, ['Factory SKU', factorySku], ...(build.system==='sofa'&&build.layout.depth===40?[['Seat depth','Deep']]:[]), ['Swatch', `${swatch.pattern} · ${swatch.color}`], ['Burch SKU', build.cover === 'burch' && swatch.sku], ...materialSourcingAttributes(build.materialSourcing,staffDraft,configPath,build.cover,build.swatchFile,perUnit,quantity), ...componentDetails(components),
       ]);
     }
     const product = Object.hasOwn(catalog.products, line.product) && catalog.products[line.product];
     if (!product || !line.selections || typeof line.selections !== 'object') throw Error('Unknown configuration.');
     if (product.shopHidden) throw Error('This product is currently unavailable. Remove it from your cart.');
     if (product.skuHold) throw Error(product.skuHold);
-    const options = line.selections;
+    const options = {...line.selections,top:normalizeTabletopSize(product,line.selections.top)};
+    const solidTable = ['German Beech','White Oak'].includes(product.tabletopMaterial);
+    const varnishes = ['Clear Coat','3AM Black','Lager','Log Cabin','Matte Black','Nightcap','Sandalwood','Stout'];
+    if (solidTable && options.tableVarnish != null && !varnishes.includes(options.tableVarnish)) {
+      throw Error('Choose an available wood varnish.');
+    }
     const lvlTable = product.tabletopMaterial === 'German Beech LVL' ||
       (product.tableSizes && product.title.startsWith('LVL '));
     if (lvlTable && options.finish != null && !['clear','white'].includes(options.finish)) {
@@ -89,7 +136,7 @@ function draftInput(configPath, cart, delivery) {
     if (carroll && (options.material !== 'leather' || !product.fabric)) throw Error('Choose a leather configuration for Carroll.');
     const burch = options.burchSwatch && burchSwatch(options.burchSwatch);
     if (burch && (options.material !== 'crypton' || !product.fabric)) throw Error('Choose a fabric configuration for Burch.');
-    const {amount, variant, deep, leather, premium, factoryPending, customCut, detail} = quote(product, catalog, options);
+    const {amount, variant, deep, leather, factoryPending, customCut, detail} = quote(product, catalog, options);
     if (options.customCut != null && !customCut) throw Error(detail);
     const manualFactory = factoryPending && product.allowManualFactoryIdentification === true && variant && Number.isFinite(amount);
     if (factoryPending && !manualFactory) throw Error('This chaise configuration needs a confirmed factory SKU before ordering.');
@@ -107,8 +154,21 @@ function draftInput(configPath, cart, delivery) {
       }
     }
     const finishSpecies = options.legWood || variant.wood;
-    const legFinish = finishSpecies === 'Walnut' ? 'Clear Coat' : options.legFinish;
+    const hasWoodFinish = product.legs || product.frameWood || product.frameFinish || product.woodDetailFinish;
+    const selectableWood = ['German Beech','White Oak','Oak'].includes(finishSpecies);
+    if (hasWoodFinish && selectableWood && options.legFinish != null && !varnishes.includes(options.legFinish)) {
+      throw Error('Choose an available wood varnish.');
+    }
+    const legFinish = hasWoodFinish && (selectableWood ? options.legFinish || 'Clear Coat' : 'Clear Coat');
     const dimensions = deep ? variant.deepDimensions : variant.dimensions;
+    const tabletopSku = tabletopFactorySku(product, variant, customCut, options.top);
+    const library=options.burchSwatch?'burch':options.carrollSwatch?'carroll':leather?'leather':'fabric';
+    const swatchFile=options.burchSwatch||options.carrollSwatch||options.leatherSwatch||options.fabricSwatch;
+    const {productRequirement}=require(resolve(configPath,'material-inventory.mjs'));
+    const perUnit=productRequirement(product,variant,deep,library);
+    const sourcing=product.fabric&&variant.seatStyle!=='belted'
+      ? materialSourcingAttributes(options.materialSourcing,staffDraft,configPath,library,swatchFile,perUnit,quantity)
+      : [];
     const attributes = [
       ['Cushion layout', variant.layout],
       ['Orientation', variant.orientation],
@@ -121,31 +181,34 @@ function draftInput(configPath, cart, delivery) {
       ].filter(Boolean).join(' × ')],
       ['Seat feel', product.inserts ? (options.insert === 'spring' ? 'Spring Core' : 'High-Tech Foam') :
         product.fixedFoam && 'High-Tech Foam'],
-      ['Upholstery', custom ? 'Custom upholstery' : product.fabric && (leather ? (carroll ? 'Carroll Leather' : 'Moore & Giles Leather') : burch ? 'Burch Fabric' : 'Crypton Home Performance Fabric')],
+      ['Seat style', variant.seatStyle === 'belted' ? 'Webbed' : variant.seatStyle === 'upholstered' ? 'Upholstered' : null],
+      ['Upholstery', variant.seatStyle !== 'belted' && (custom ? 'Custom upholstery' : product.fabric && (leather ? (carroll ? 'Carroll Leather' : 'Moore & Giles Leather') : burch ? 'Burch Fabric' : 'Crypton Home Performance Fabric'))],
       ['Upholstery vendor', custom?.vendor],
       ['Upholstery type', custom?.type],
       ['Upholstery color', custom?.color],
       ['Upholstery grade', customRate?.label],
-      ['Swatch', !custom && (carroll || burch ? `${(carroll || burch).pattern} · ${(carroll || burch).color}` : line.swatch)],
+      ['Swatch', variant.seatStyle !== 'belted' && !custom && (carroll || burch ? `${(carroll || burch).pattern} · ${(carroll || burch).color}` : line.swatch)],
       ['Burch SKU', burch?.sku],
+      ...sourcing,
       ['Kickplate', options.kickplate],
-      ['Belt color', options.belt],
+      ['Belt color', !(product.title.startsWith('Brave Backless') && variant.seatStyle === 'upholstered') && options.belt],
       ['Leg shape', options.legShape || product.legs?.shapes[0]],
       ['Wood species', finishSpecies === 'Oak' ? 'White Oak' : finishSpecies !== 'N/A' && finishSpecies],
-      ['Finish', lvlTable ? options.finish==='white'?'Osmo White':'Osmo Clear' : options.finish || legFinish],
+      ['Finish', lvlTable ? options.finish==='white'?'Osmo White':'Osmo Clear' :
+        solidTable ? options.tableVarnish || 'Clear Coat' : legFinish || options.finish],
       ['Tabletop', customCut?.top || (product.tableVariants ? variant.size : options.top)],
       ['Custom cut', customCut && formatTabletopCut(customCut)],
-      ['Tabletop material', product.tabletopMaterial],
+      ['Tabletop material', product.tabletopMaterial || (product.tableSizes && lvlTable ? 'German Beech LVL' : null)],
       ['Leg style', product.tableVariants && ({steel:'Matte Black Steel',wood:`Wood · ${product.tableLegWood}`}[variant.leg]
         || 'Leg style to confirm')],
       ['Finished height', product.tableVariants && `${variant.dimensions.height}″`],
-      ['Factory tabletop SKU', product.tableVariants && variant.sku],
+      ['Factory tabletop SKU', tabletopSku],
       ['Factory review', manualFactory ? 'Assign factory SKU after configuration review' :
-        product.tableVariants && !variant.sku && 'Match tabletop SKU in Airtable'],
-      ['Factory SKU', !product.tableVariants && !manualFactory && (premium ? null : deep ? variant.deepSku : variant.sku)],
+        (product.tableVariants || product.tableSizes) && !tabletopSku && 'Match tabletop SKU in Airtable'],
+      ['Factory SKU', !product.tableVariants && !product.tableSizes && !manualFactory && (deep ? variant.deepSku : variant.sku)],
       ...componentDetails(modules),
     ];
-    return pricedLine(product.title, amount, attributes);
+    return pricedLine(configuredProductTitle(product.title,deep), amount, attributes);
   });
   const input = {lineItems, tags:['TXTUR Configurator Pilot'], presentmentCurrencyCode:'USD'};
   if (pickup) {
@@ -462,7 +525,7 @@ function rememberDraft(configPath, cart, result) {
   renameSync(temp, join(directory, result.draftId + '.json'));
 }
 
-module.exports = {draftInput, createDraft, createQuoteOrder, sendQuoteInvoice};
+module.exports = {draftInput, createDraft, createQuoteOrder, sendQuoteInvoice, tabletopFactorySku};
 
 if (require.main === module) {
   (async () => {
@@ -486,7 +549,7 @@ if (require.main === module) {
       const {servePosQuotes} = require('./pos-quotes.cjs');
       const {staff} = await servePosQuotes(configPath,{posLookup:'quoteStaffStatus',session:cart.session});
       if (!staff) throw Error('Sign in to the register before linking a Sales opportunity.');
-      const allowed=new Set(['list','search','get','create','promote','updateCustomer','customerHistory','rename','assign','quoteRead']);
+      const allowed=new Set(['list','search','get','create','promote','updateCustomer','customerHistory','rename','assign','reopen','quoteRead','introductionSubmit']);
       if(!allowed.has(cart.request?.action))throw Error('Unsupported Sales action.');
       if(cart.request.action!=='quoteRead'){
         const {requestProject}=require('./project-link.cjs');

@@ -109,7 +109,8 @@ window.TXTURQuoteVisuals = function (line) {
   }
   const thumbnails = Array.isArray(line.thumbnails) ? line.thumbnails : [];
   const finishSample = thumbnails.find(thumb => thumb.label === 'Leg finish');
-  const fabricSample = thumbnails.find(thumb => thumb.src && thumb.label !== 'Leg finish');
+  const fabricSample = thumbnails.find(thumb => thumb.src && !['Leg finish','Tabletop finish'].includes(thumb.label));
+  const tabletopSample = thumbnails.find(thumb => thumb.label === 'Tabletop finish');
   const sectional = line.sectional;
   const seat = details.get('Seat feel') || details.get('Seat insert') || (sectional?.insert === 'spring' ? 'Spring Core' : '');
   if (seat && /spring|foam/i.test(seat)) {
@@ -120,14 +121,26 @@ window.TXTURQuoteVisuals = function (line) {
   }
   const shape = details.get('Leg shape') || details.get('Leg style') || sectional?.leg;
   const wood = details.get('Wood species') || details.get('Wood') || sectional?.wood;
-  const finish = details.get('Finish') || sectional?.finish || 'Clear Coat';
+  const finish = details.get('Tabletop varnish') || details.get('Finish') || sectional?.finish || 'Clear Coat';
+  const tabletopMaterial = details.get('Tabletop material') || (line.consoleBuild && details.get('Material'));
+  let tabletopFile;
+  if (tabletopMaterial) {
+    tabletopFile = /LVL/i.test(tabletopMaterial) ? (finish === 'Osmo White' ? 'Osmo White LVL.JPG' : 'Osmo Clear LVL.JPG') :
+      tabletopMaterial === 'German Beech' ? finish + ' Beech.JPG' :
+      tabletopMaterial === 'White Oak' ? finish + ' White Oak.JPG' :
+      tabletopMaterial === 'Walnut' ? 'Clear Coat Walnut.JPG' : '';
+    addImage((tabletopFile && '/configurator/woods/' + encodeURIComponent(tabletopFile)) || tabletopSample?.src,
+      'Tabletop finish','staff-quote-swatch');
+  }
   const species = typeof wood === 'string' ? wood.replace(/^German Beech$/i,'Beech') : '';
   const woodFile = shape === 'Matte Black Steel' ? 'matte-black-steel.jpg' :
-    /LVL/i.test(species) ? 'Osmo Clear LVL.JPG' :
+    tabletopFile && /wood/i.test(shape || '') ? tabletopFile :
+    /LVL/i.test(species) ? (finish === 'Osmo White' ? 'Osmo White LVL.JPG' : 'Osmo Clear LVL.JPG') :
     species === 'Beech' ? finish + ' Beech.JPG' :
     species === 'White Oak' ? finish + ' White Oak.JPG' :
     species === 'Walnut' ? 'Clear Coat Walnut.JPG' : '';
-  const woodFigure = addImage(finishSample?.src || (woodFile && '/configurator/woods/' + encodeURIComponent(woodFile)),
+  const woodSource = woodFile && '/configurator/woods/' + encodeURIComponent(woodFile);
+  const woodFigure = addImage((tabletopMaterial && woodSource) || finishSample?.src || woodSource,
     'Leg & finish','staff-quote-swatch');
   if (shape) {
     const icon = document.createElement('span');

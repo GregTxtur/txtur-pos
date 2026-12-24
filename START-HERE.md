@@ -19,3 +19,7 @@ The runtime pricing matrix is site/configurator/matrix.json. The editable pricin
 Use a private GitHub repository for the POS code and release configuration. Keep the Shopify environment file, password file and quote data outside Git. Deploy an approved commit to a new release directory, link it to the same data directory, switch current and restart the service. Verify the same staff URL after deployment. To roll back, point current to the previous release and restart. The TXTUR Tools tile stays on the same URL.
 
 Provisioning the hostname, staff gateway, credentials, service and tile requires Lightsail access. This ZIP is the release payload for that work.
+
+## Introduction and lead allocation
+
+Deploy this register together with the updated Thread Sales ID service and its staff eligibility profiles. Introduction uses the signed-in PIN identity; both Save and Send create one durable lead, with an inbox copy or a 30-minute queued customer email. Configure the current `TXTUR_PROJECT_SERVICE_URL` and `TXTUR_PROJECT_SERVICE_TOKEN_FILE` and the Thread introduction delivery worker as described in Thread's handoff. No mail is sent from the register browser. The dedicated HTTPS register backend must retain the authorized origin and staff sign-in controls.

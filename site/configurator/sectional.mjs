@@ -446,6 +446,7 @@ function updateMaterialPrice() {
         ...(opt.block && !straight && {assembly:blockAssembly}), cover:pricedCover, insert, wood,
         finish:wood==='Walnut'?'Clear Coat':field('finish').value,
         leg:opt.block?'Block Leg':field('leg').value, swatchFile:swatch?.file,
+        ...(document.body.hasAttribute('data-staff-register') && {materialSourcing:swatch?.sourcing || {mode:'purchase'}}),
       };
       const {title,amount,details,catalogPriced}=sectionalQuote(catalog,sectional,pricingMatrix,window.TXTURPricing.quote);
       price.textContent=money.format(amount);
@@ -453,7 +454,7 @@ function updateMaterialPrice() {
       app.querySelector('[data-estimate-note]').textContent=catalogPriced?'This configuration matches the catalog build.'
         :'Price is based on the modules in this layout.';
       if (!reviewing && swatch && window.TXTURCart) {
-        cartLine={title,amount,details:[...details,['Swatch',swatch.name]],thumbnails:[{label:swatch.name,src:swatch.src}],sectional,inventoryRequirement:{perUnit:sectionalRequirement(catalog,result,opt.block,pricedCover,{matrix:pricingMatrix,quote:window.TXTURPricing.quote,build:sectional})}};
+        cartLine={title:sectional.system==='sofa'&&sectional.layout.depth===40?title+', Deep Seat':title,amount,details:[...details,...(sectional.system==='sofa'&&sectional.layout.depth===40?[['Seat depth','Deep']]:[]),['Swatch',swatch.name],...(sectional.materialSourcing ? [['Material source',sectional.materialSourcing.mode==='inventory'?sectional.materialSourcing.tu:'Purchase new']] : [])],thumbnails:[{label:swatch.name,src:swatch.src}],sectional,inventoryRequirement:{perUnit:sectionalRequirement(catalog,result,opt.block,pricedCover,{matrix:pricingMatrix,quote:window.TXTURPricing.quote,build:sectional})}};
         addSectional.disabled=false;
       }
     }
@@ -518,8 +519,8 @@ function refreshFinishSpecs(opt,cover,insert,wood,reviewing) {
   app.querySelector('[data-swatch-caption]').textContent=swatch?.name ?? 'Choose an upholstery swatch';
 }
 
-window.TXTURSwatchPicker(upholsteryButton,upholsteryLibrary,(library,swatch,name,image)=>{
-  swatchChoices.set(library==='burch'?'fabric':library==='carroll'?'leather':library,{name,src:image.src,file:swatch.file,library});
+window.TXTURSwatchPicker(upholsteryButton,upholsteryLibrary,(library,swatch,name,image,sourcing)=>{
+  swatchChoices.set(library==='burch'?'fabric':library==='carroll'?'leather':library,{name,src:image.src,file:swatch.file,library,sourcing});
   updateMaterialPrice();
 },{burch:document.body.hasAttribute('data-staff-register'),carroll:document.body.hasAttribute('data-staff-register'),inventoryContext:library=>({
   perUnit:sectionalRequirement(catalog,current?.result,current?.opt?.block,library,

@@ -29,6 +29,7 @@ const files = {
   "sectional-components.json": JSON.stringify(release.data.sectional, null, 2),
   "console-prices.json": JSON.stringify(release.data.console, null, 2),
   "pricing.js": pricing,
+  "catalog-presentation.cjs": readFileSync(new URL("../site/configurator/catalog-presentation.cjs", import.meta.url)),
 };
 for (const [name, contents] of Object.entries(files))
   writeFileSync(join(out, name), contents, { flag: "wx" });

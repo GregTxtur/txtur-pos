@@ -90,7 +90,7 @@
         const actions=el('div',null,'drafting-panel-actions');
         const add=el('details');add.append(el('summary','Add action'));
         const [titleWrap,title]=field('Commitment','text');title.maxLength=160;
-        const [dateWrap,due]=field('Due date','date',nowDate());due.min=nowDate();due.max=offsetDay(nowDate(),7);
+        const [dateWrap,due]=field('Due date','date',nowDate());due.min=nowDate();due.max=offsetDay(nowDate(),data.manualMaxDays||7);
         add.append(titleWrap,dateWrap,button('Save action',()=>mutate({operation:'add',title:title.value,due:due.value})));
         const flag=button(data.flag?'Clear attention':'Flag for attention',()=>{if(data.flag)mutate({operation:'clearFlag'});else promptReason('Why does this project need attention?',true,memo=>mutate({operation:'flag',reason:memo}));});
         const memo=el('details');memo.append(el('summary','Edit memo'));const memoField=el('textarea',data.memo);memoField.value=data.memo||'';memoField.rows=3;memoField.maxLength=1000;memo.append(memoField,button('Save memo',()=>mutate({operation:'memo',memo:memoField.value})));
@@ -102,9 +102,12 @@
         const [aWrap,aTitle]=field('Appointment title','text',data.appointment?.title||'');
         const localTime=value=>{if(!value)return '';const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value));const p=k=>parts.find(x=>x.type===k).value;return `${p('year')}-${p('month')}-${p('day')}T${p('hour')}:${p('minute')}`;};
         const [sWrap,start]=field('Starts (ET)','datetime-local',localTime(data.appointment?.start));const [eWrap,end]=field('Ends (ET)','datetime-local',localTime(data.appointment?.end));
-        const appt=status=>mutate({operation:'appointment',status,title:aTitle.value,start:toEastern(start.value),end:toEastern(end.value)});
-        appointmentEdit.append(aWrap,sWrap,eWrap,button('Save proposed',()=>appt('Proposed')),button('Confirm appointment',()=>appt('Confirmed')));
-        if(data.appointment&&['Proposed','Confirmed'].includes(data.appointment.status))for(const status of ['Completed','Cancelled'])appointmentEdit.append(button(status==='Completed'?'Record outcome':'Cancel appointment',()=>promptReason('Record the reason or outcome',true,memo=>mutate({operation:'appointment',status,reason:memo}))));
+        const categoryWrap=el('label','Appointment type'),category=el('select');
+        for(const type of ['Other','Showroom consultation','Remote consultation','In-home consultation'])category.append(new Option(type,type));
+        category.value=data.appointment?.category||'Other';categoryWrap.append(category);
+        const appt=status=>mutate({operation:'appointment',status,title:aTitle.value,start:toEastern(start.value),end:toEastern(end.value),category:category.value});
+        appointmentEdit.append(categoryWrap,aWrap,sWrap,eWrap,button('Save proposed',()=>appt('Proposed')),button('Confirm appointment',()=>appt('Confirmed')));
+        if(data.appointment&&['Proposed','Confirmed'].includes(data.appointment.status))for(const status of ['Completed','Missed','Cancelled'])appointmentEdit.append(button(status==='Completed'?'Record outcome':status==='Missed'?'Mark missed':'Cancel appointment',()=>promptReason('Record the reason or outcome',true,memo=>mutate({operation:'appointment',status,reason:memo}))));
         actions.append(add,flag,memo,hold,appointmentEdit);root.append(actions);
         const evidence=el('details');evidence.append(el('summary','Confirm client activity'));
         for(const [name,kind] of [['Layout','layoutShared'],['Review','reviewShared']]){

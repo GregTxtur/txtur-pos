@@ -68,16 +68,32 @@ async function api(path, payload) {
 }
 function update(next) {
   state = next;
+  if(state.locked){
+    draft=null;report=null;
+    const locked=state.gate
+      ?panel("Administrators only","Matrix opens for staff administrators. An administrator can add you in Thread under Admin.")
+      :panel("Administrator sign-in","Open Matrix with your verified Microsoft administrator account.");
+    if(!state.gate)locked.append(button("Sign in with Microsoft",()=>$("#admin").click(),"primary"));
+    content.replaceChildren(locked);
+    for(const nav of document.querySelectorAll("nav button"))nav.disabled=true;
+    $("#version").textContent="Microsoft administrator access required";
+    $("#dirty").textContent="";
+    $("#save").disabled=$("#review").disabled=true;
+    $("#admin").hidden=Boolean(state.gate);
+    $("#admin").textContent="Sign in with Microsoft";
+    return;
+  }
+  for(const nav of document.querySelectorAll("nav button"))nav.disabled=false;
   draft = clone(state.draft);
   report = null;
   sync();
   render();
 }
 function dirty() {
-  return !same(draft, state.draft);
+  return Boolean(state&&!state.locked&&!same(draft,state.draft));
 }
 function sync() {
-  if (!state) return;
+  if (!state||state.locked) return;
   $("#version").textContent =
     "Approved review version " + state.history[0].version;
   $("#dirty").textContent = dirty()
@@ -89,7 +105,7 @@ function sync() {
   if (state.distribution && !state.distribution.current)
     $("#dirty").textContent += " · Distribution pending";
   $("#admin").textContent = state.admin
-    ? state.admin.name + " · Lock editing"
+    ? state.admin.name + (state.gate ? "" : " · Lock editing")
     : "Unlock editing";
   $("#review").disabled = busy;
 }
@@ -216,6 +232,7 @@ function controls() {
     "Shared rates used by configured products and sectional pricing.",
   );
   for (const [key, label, unit] of [
+    ["cryptonRate", "Crypton Home", "$/yd"],
     ["burchRate", "Burch", "$/yd"],
     ["leatherRate", "Moore & Giles", "$/sq ft"],
     ["carrollRate", "Carroll Leather", "$/sq ft"],
@@ -235,6 +252,7 @@ function controls() {
         unit,
       ),
     );
+  materials.append(rateDependencyPanel());
   const rules = panel(
     "Pricing rules",
     "Apply uniform changes to the catalog and applicable sectional rules.",
@@ -344,7 +362,7 @@ function controls() {
     ),
     el(
       "p",
-      "The Crypton custom-material rate, paid-cost markup and Block-specific option rules currently live in the calculation code. Their migration to editable controls needs a separate pricing parity check.",
+      "All four upholstery rates are independently adjustable. Product and module prices display the furniture base excluding the imported upholstery allowance. The retained reference values preserve legacy exceptions. Custom paid-cost markup and Block-specific option rules remain code-defined.",
       "sub",
     ),
   );
@@ -402,6 +420,12 @@ function changeDefault(product, key, value) {
           variant[key] = value;
       }
 }
+const roundMoney = value => Math.round(value * 100) / 100;
+function productBase(product) {
+  const m = product.modulePricing;
+  const included = m?.codes.length > 1 ? m.fabricCharge : product.fabric ? (product.fabricCharge ?? product.default.fabricCharge) : 0;
+  return {included: included ?? 0, base: roundMoney((m?.base ?? product.price) - (included ?? 0)), anchor: m?.base ?? product.price};
+}
 function productList() {
   const p = panel(
     null,
@@ -410,7 +434,7 @@ function productList() {
   const { wrap, body } = table([
     "Product",
     "Factory SKU",
-    "Base price",
+    "Furniture base",
     "Fabric yd",
     "Leather sq ft",
     "Variants",
@@ -443,7 +467,7 @@ function productList() {
       if (product.shopHidden)
         title.append(el("span", "Hidden from shop", "muted"));
       cell(row, product.default.sku || "—");
-      cell(row, money(product.price), "num");
+      cell(row, money(productBase(product).base), "num");
       cell(row, String(product.default.fabricYards ?? "—"), "num");
       cell(row, String(product.default.leatherArea ?? "—"), "num");
       cell(row, String(product.variants.length), "num");
@@ -485,6 +509,95 @@ function editableJson(title, value, apply) {
   );
   return details;
 }
+function selectInput(label, entries) {
+  const input = el("select");
+  input.setAttribute("aria-label", label);
+  for (const [value, text] of entries) {
+    const option = el("option", text); option.value = value; input.append(option);
+  }
+  return input;
+}
+function openProduct(id) {
+  page = "products"; productId = id; query = ""; render();
+}
+function rateDependencyPanel() {
+  const details = el("details", null, "dependency-panel");
+  details.append(el("summary", "Explore upholstery pricing dependencies"));
+  const rate = selectInput("Upholstery rate", [["cryptonRate","Crypton Home"],["burchRate","Burch"],["carrollRate","Carroll Leather"],["leatherRate","Moore & Giles"]]);
+  const results = el("div");
+  let request = 0;
+  const run = async () => {
+    const current = ++request;
+    results.replaceChildren(el("p", "Checking price sensitivity…", "sub"));
+    try {
+      const data = await api("rate-dependencies", {edit:state.edit,draft,key:rate.value});
+      if (current !== request) return;
+      results.replaceChildren(el("p", `A hypothetical ${money(data.increment)} rate increase changes ${data.changes} of ${data.evaluated} sampled prices across ${data.products.length} products and ${data.modules.length} modules.`, "sub"));
+      const {wrap,body} = table(["Product", "Changed scenarios", "Price change range"]);
+      for (const item of data.products) {
+        const row=el("tr");cell(row).append(button(item.name,()=>openProduct(item.id),"name-link"));cell(row,item.count,"num");cell(row,`${money(item.min)} – ${money(item.max)}`,"num");body.append(row);
+      }
+      results.append(wrap);
+      const moduleList = el("details");moduleList.append(el("summary", `${data.modules.length} affected modules`));
+      for (const item of data.modules) moduleList.append(button(`${item.name} · ${item.id.split("/").at(-1)}`,()=>{page="sectionals";query=item.id.split("/").at(-1);render();},"name-link"));
+      results.append(moduleList);
+    } catch (error) { if (current===request) results.replaceChildren(el("p",error.message,"error")); }
+  };
+  details.append(rate,button("Check impact",run,"outline"),results);
+  rate.onchange=run;
+  return details;
+}
+function pricingInspector(product, id) {
+  const panelNode = panel("Pricing simulator", "Calculate the selected catalog configuration using the working draft. Prices and selections here are for inspection.");
+  const variants = [product.default, ...(product.tableVariants || product.tableSizes || product.variants)];
+  const controls = el("div",null,"workbook-toolbar");
+  const choose = selectInput("Configuration", variants.map((variant,index)=>[String(index),`${index ? `Build ${index}` : "Default"} · ${[variant.size||variant.name,variant.sku,variant.wood,variant.layout,variant.orientation,variant.leg,variant.seatStyle].filter(Boolean).join(" / ")}`]));
+  controls.append(choose);
+  const selections = {};
+  function addOption(key,label,entries){const field=selectInput(label,entries);selections[key]=field;controls.append(field);return field;}
+  if (variants.some(v=>v.deepPrice!=null||v.deepSku)||product.chaiseExtensions) addOption("depth","Seating depth",[["standard","Standard depth"],["deep","Deep depth"]]);
+  if (product.legs) addOption("legWood","Leg wood",[["German Beech","German Beech"],["White Oak","White Oak"],["Walnut","Walnut"]]);
+  const varnishes = ["Clear Coat","3AM Black","Lager","Log Cabin","Matte Black","Nightcap","Sandalwood","Stout"];
+  const solidTable = ["German Beech","White Oak"].includes(product.tabletopMaterial);
+  const lvlTable = product.tabletopMaterial === "German Beech LVL" || (product.tableSizes && product.title.startsWith("LVL "));
+  const hasFrameFinish = product.legs || product.frameWood || product.frameFinish || product.woodDetailFinish;
+  let frameFinish;
+  if (lvlTable) addOption("finish","Varnish (included)",[["clear","Osmo Clear"],["white","Osmo White"]]);
+  else if (solidTable) addOption("tableVarnish","Varnish (included)",varnishes.map(finish=>[finish,finish]));
+  else if (hasFrameFinish) frameFinish = addOption("legFinish","Varnish (included)",varnishes.map(finish=>[finish,finish]));
+  function updateFrameFinish(){
+    if (!frameFinish) return;
+    const wood = selections.legWood?.value || variants[Number(choose.value)]?.wood;
+    const selectable = ["German Beech","White Oak","Oak"].includes(wood);
+    if (!selectable) frameFinish.value = "Clear Coat";
+    frameFinish.disabled = !selectable;
+  }
+  if (product.inserts) addOption("insert","Seat insert",[["foam","Foam"],["spring","Spring core"]]);
+  if (product.chaiseExtensions) addOption("chaiseExtension","Chaise extension",[["","Catalog extension"],...product.chaiseExtensions.map(n=>[String(n),`${n}″ chaise extension`])]);
+  const results=el("div");let request=0;let activeTier=0;
+  async function calculate(){
+    updateFrameFinish();
+    const current=++request;results.replaceChildren(el("p","Calculating…","sub"));
+    try {
+      const options=Object.fromEntries(Object.entries(selections).filter(([,input])=>input.value).map(([key,input])=>[key,key==="chaiseExtension"?Number(input.value):input.value]));
+      const rows=await api("inspect-product",{edit:state.edit,draft,id,index:Number(choose.value),options});
+      if (current!==request) return;
+      activeTier=Math.min(activeTier,rows.length-1);
+      const cards=el("div",null,"tier-cards");const traceArea=el("div");
+      function showTrace(index){
+        activeTier=index;const row=rows[index];traceArea.replaceChildren(el("h3",row.tier+" · price calculation"));
+        if (row.price===null) traceArea.append(el("p",row.detail||"Pricing unavailable.","sub"));
+        else {const {wrap,body}=table(["Calculation step","Detail","Amount"]);for(const step of row.trace){const tr=el("tr");cell(tr,step.label);cell(tr,step.detail||"—");cell(tr,money(step.value),"num");body.append(tr);}const sum=el("tr");cell(sum,"Final configured price");cell(sum,"");cell(sum,money(row.price),"num");body.append(sum);traceArea.append(wrap);if(row.detail)traceArea.append(el("p",row.detail,"sub"));}
+        for(const [i,card] of [...cards.children].entries())card.classList.toggle("selected",index===i);
+      }
+      for(const [i,row] of rows.entries()){const card=button("",()=>showTrace(i),"tier-card");card.append(el("span",row.tier),el("strong",money(row.price)));cards.append(card);}
+      results.replaceChildren(cards,traceArea);showTrace(activeTier);
+    }catch(error){if(current===request)results.replaceChildren(el("p",error.message,"error"));}
+  }
+  controls.append(button("Recalculate",calculate,"outline"));
+  choose.onchange=calculate;for(const input of Object.values(selections))input.onchange=calculate;
+  panelNode.append(controls,results);calculate();return panelNode;
+}
 function productDetail() {
   const product = draft.matrix.products[productId];
   const p = panel();
@@ -511,12 +624,15 @@ function productDetail() {
     grid.append(div);
   }
   num(
-    "Base retail price ($)",
-    product.price,
+    "Furniture base excluding upholstery ($)",
+    productBase(product).base,
     (value) => {
       const old = product.price;
-      product.price = value;
-      if (product.default.price === old) changeDefault(product, "price", value);
+      const {included, anchor} = productBase(product);
+      const replacement = roundMoney(value + included);
+      product.price = roundMoney(old + replacement - anchor);
+      if (product.modulePricing) product.modulePricing.base = replacement;
+      if (product.default.price === old) changeDefault(product, "price", product.price);
     },
     { min: 0.01 },
   );
@@ -528,7 +644,7 @@ function productDetail() {
       { min: 0.01 },
     );
   for (const [key, label] of [
-    ["fabricCharge", "Included fabric ($)"],
+    ["fabricCharge", "Imported fabric allowance ($)"],
     ["fabricYards", "Fabric yards"],
     ["leatherArea", "Leather square feet"],
     ["deepFabricYards", "Deep fabric yards"],
@@ -546,6 +662,17 @@ function productDetail() {
       },
       { nullable: true },
     );
+  }
+  const baseDetails = productBase(product);
+  if (product.fabric) {
+    const module = product.modulePricing?.codes.length > 1 ? product.modulePricing : null;
+    const yards = module?.fabricYards ?? product.default.fabricYards;
+    const reference = module?.cryptonReferenceYards ?? product.default.cryptonReferenceYards;
+    if (Number.isFinite(yards) && Number.isFinite(reference)) {
+      const charge = roundMoney(yards*draft.matrix.cryptonRate) + baseDetails.included - roundMoney(reference*27.93);
+      grid.append(field("Crypton Home upholstery", `${yards} yd × ${money(draft.matrix.cryptonRate)}/yd; imported exceptions retained`, el("strong", money(charge))));
+      grid.append(field("Upholstered base before rounding", "Furniture base + Crypton Home", el("strong", money(baseDetails.base+charge))));
+    }
   }
   p.append(grid);
   const variants = panel(
@@ -591,7 +718,7 @@ function productDetail() {
       (value) => (draft.matrix.products[productId] = value),
     ),
   );
-  content.append(p, variants);
+  content.append(p, pricingInspector(product, productId), variants);
 }
 function sectionals() {
   const p = panel(
@@ -601,10 +728,10 @@ function sectionals() {
   const { wrap, body } = table([
     "System / module",
     "SKU",
-    "Base price ($)",
+    "Furniture base ($)",
     "Fabric yd",
     "Leather sq ft",
-    "Fabric included ($)",
+    "Imported allowance ($)",
   ]);
   const fill = (count) => {
     body.replaceChildren();
@@ -628,6 +755,11 @@ function sectionals() {
         if (system === "Sofa system" && id.startsWith("SS-"))
           title.append(el("small", "Initial leather estimate", "muted"));
         cell(row, module.factorySku || id);
+        const related = Object.entries(draft.matrix.products).filter(([,product])=>product.modulePricing?.codes.includes(id));
+        if (related.length) {
+          const dependency=el("details",null,"module-links");dependency.append(el("summary",`${related.length} linked catalog products`));
+          for(const [key,product] of related)dependency.append(button(product.title,()=>openProduct(key),"name-link"));title.append(dependency);
+        }
         for (const key of [
           "price",
           "fabricYards",
@@ -637,7 +769,7 @@ function sectionals() {
           const td = cell(row, null, "num");
           if (Object.hasOwn(module, key))
             td.append(
-              inputValue(module[key], (value) => (module[key] = value), {
+              inputValue(key === "price" ? roundMoney(module.price - (module.fabricCharge ?? 0)) : module[key], (value) => (module[key] = key === "price" ? roundMoney(value + (module.fabricCharge ?? 0)) : value), {
                 nullable: module[key] === null,
                 min: 0,
               }),
@@ -781,16 +913,16 @@ function reviewPage() {
     pin.inputMode = "numeric";
     pin.autocomplete = "current-password";
     const controls = el("div", null, "publish-fields");
-    controls.append(note, confirmation, pin);
+    controls.append(note,confirmation);if(!state.microsoft)controls.append(pin);
     const action = button(
       "Approve review version",
       async () => {
         if (
           !note.value.trim() ||
           confirmation.value !== "PUBLISH" ||
-          !pin.value
+          (!state.microsoft && !pin.value)
         ) {
-          say("Add a note, type PUBLISH and re-enter your PIN.", true);
+          say(state.microsoft?"Add a note and type PUBLISH.":"Add a note, type PUBLISH and re-enter your PIN.",true);
           return;
         }
         if (!confirm("Authorize this new review pricing version?")) return;
@@ -1126,7 +1258,7 @@ function showOperational() {
           Record: kind + (kind === "Default" ? "" : ` ${index + 1}`),
           SKU: entry.sku,
           Price: entry.price,
-          "Catalog base price": product.price,
+          "Catalog base price": productBase(product).base,
           "Fabric yards": entry.fabricYards,
           "Leather sq ft": entry.leatherArea,
           "Deep SKU": entry.deepSku,
@@ -1171,19 +1303,32 @@ function showOperational() {
     "Operational configurations",
     "One row per source configuration record. Search, page through the catalog, or reveal the complete set of underlying fields. Select a product to open its editor.",
   );
-  let showAll = false,
-    offset = 0;
+  const groups = {
+    Core:core, Pricing:["Price","Catalog base price","Included fabric","Deep price delta"],
+    Materials:["Fabric yards","Leather sq ft","Deep fabric yards","Deep leather sq ft","Included fabric"],
+    Dimensions:["Width","Depth","Height"], Options:["Wood","Orientation","Layout","Deep SKU"],
+    Manufacturing:["SKU","Deep SKU"], All:all,
+  };
+  let columns=[...core], offset=0, sortKey="Product", sortDirection=1;
   const area = el("div");
   const tools = el("div", null, "workbook-toolbar");
   const search = el("input");
   search.type = "search";
   search.placeholder = "Search products or SKUs";
   const count = el("small", "");
-  const columnToggle = button("All fields", () => {
-    showAll = !showAll;
-    columnToggle.textContent = showAll ? "Core fields" : "All fields";
-    draw();
-  });
+  const group=selectInput("Column group",Object.keys(groups).map(key=>[key,key]));
+  const columnPicker=el("details",null,"column-picker");columnPicker.append(el("summary","Choose columns"));
+  const columnOptions=el("div",null,"column-options");columnPicker.append(columnOptions);
+  function updatePicker(){
+    columnOptions.replaceChildren();
+    for(const key of all.filter(k=>k!=="Product")){const label=el("label");const check=el("input");check.type="checkbox";check.checked=columns.includes(key);check.onchange=()=>{columns=check.checked?[...columns,key]:columns.filter(x=>x!==key);draw();};label.append(check,el("span",key));columnOptions.append(label);}
+  }
+  group.onchange=()=>{columns=[...new Set(["Product","Record",...groups[group.value]])];updatePicker();draw();};updatePicker();
+  const csvValue=value=>{const raw=value==null?"":String(value);const safe=typeof value==="string"&&/^[=+@\-\t\r]/.test(raw)?"'"+raw:raw;return '"'+safe.replaceAll('"','""')+'"';};
+  const exportCsv=button("Export CSV",()=>{
+    const text=[columns,...filtered().map(row=>columns.map(key=>row.values[key]))].map(row=>row.map(csvValue).join(",")).join("\r\n");
+    const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));const link=el("a");link.href=url;link.download="matrix-operational-configurations.csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  },"outline");
   search.oninput = () => {
     offset = 0;
     draw();
@@ -1191,7 +1336,9 @@ function showOperational() {
   tools.append(
     search,
     count,
-    columnToggle,
+    group,
+    columnPicker,
+    exportCsv,
     button("← Previous", () => {
       offset = Math.max(0, offset - 40);
       draw();
@@ -1203,17 +1350,15 @@ function showOperational() {
   );
   const filtered = () =>
     rows.filter((row) =>
-      `${row.values.Product} ${row.values.SKU || ""} ${row.values.Record}`
-        .toLowerCase()
-        .includes(search.value.toLowerCase()),
-    );
+      Object.values(row.values).some(value=>String(value??"").toLowerCase().includes(search.value.toLowerCase())),
+    ).sort((left,right)=>{const a=left.values[sortKey],b=right.values[sortKey];if(a==null&&b!=null)return 1;if(b==null&&a!=null)return -1;return sortDirection*(typeof a==="number"&&typeof b==="number"?a-b:String(a??"").localeCompare(String(b??""),undefined,{numeric:true}));});
   function draw() {
     area.replaceChildren();
-    const columns = showAll ? all : core;
     const matching = filtered();
     count.textContent = `${Math.min(offset + 40, matching.length)} of ${matching.length} records · ${columns.length} fields`;
     const { wrap, body } = table(columns);
-    wrap.classList.add("workbook-grid");
+    wrap.classList.add("workbook-grid","operational-grid");
+    [...wrap.querySelectorAll("th")].forEach((header,index)=>{const key=columns[index];header.replaceChildren(button(key+(sortKey===key?(sortDirection===1?" ↑":" ↓"):""),()=>{sortDirection=sortKey===key?-sortDirection:1;sortKey=key;offset=0;draw();},"sort-heading"));header.setAttribute("aria-sort",sortKey===key?(sortDirection===1?"ascending":"descending"):"none");});
     for (const { id, values } of matching.slice(offset, offset + 40)) {
       const tr = el("tr");
       for (const column of columns) {
@@ -1264,14 +1409,20 @@ function render() {
 for (const nav of document.querySelectorAll("nav button"))
   nav.onclick = () => goto(nav.dataset.page);
 $("#admin").onclick = async () => {
+  if (state.gate) return;
   if (state.admin) {
     if (dirty() && !confirm("Discard unsaved adjustments and lock editing?"))
       return;
     update(await api("sign-out", {}));
   } else {
-    $("#admin-error").textContent = "";
-    $("#admin-dialog").showModal();
-    $("#admin-pin").focus();
+    $("#admin-error").textContent="";
+    const microsoft=Boolean(state?.microsoft);
+    const pin=$("#admin-pin");pin.hidden=microsoft;pin.required=!microsoft;
+    const label=document.querySelector('label[for="admin-pin"]');if(label)label.hidden=microsoft;
+    const instructions=$("#admin-instructions");if(instructions&&microsoft)instructions.textContent="Use your verified Microsoft administrator account.";
+    $("#admin-microsoft")?.replaceChildren();
+    $("#admin-form").querySelector('button[type="submit"]').textContent=microsoft?"Continue with Microsoft":"Unlock";
+    $("#admin-dialog").showModal();if(!microsoft)pin.focus();
   }
 };
 $("#admin-cancel").onclick = () => $("#admin-dialog").close();
@@ -1279,9 +1430,20 @@ $("#admin-form").onsubmit = async (event) => {
   event.preventDefault();
   const pin = $("#admin-pin");
   try {
-    update(await api("sign-in", { pin: pin.value }));
-    $("#admin-dialog").close();
-    say("Administrator editing unlocked.");
+    const result=await api("sign-in",{pin:pin.value});
+    if(result.microsoft&&result.url){
+      const slot=$("#admin-microsoft"),link=el("a","Open Microsoft sign-in");
+      link.href=result.url;link.target="_blank";link.rel="noopener noreferrer";slot.replaceChildren(link);link.focus();
+      for(let attempt=0;attempt<120;attempt++){
+        await new Promise(resolve=>setTimeout(resolve,1500));
+        if(!$("#admin-dialog").open)return;
+        const status=await api("sign-in-status",{});
+        if(status.pending)continue;
+        update(status);$("#admin-dialog").close();say("Microsoft administrator access verified.");return;
+      }
+      throw Error("Microsoft sign-in timed out. Try again.");
+    }
+    update(result);$("#admin-dialog").close();say("Administrator editing unlocked.");
   } catch (error) {
     $("#admin-error").textContent = error.message;
   } finally {

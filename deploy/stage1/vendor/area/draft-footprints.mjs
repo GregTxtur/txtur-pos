@@ -1,3 +1,4 @@
+import {baseProductTitle} from './product-title.mjs';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createRequire} from 'node:module';
@@ -46,9 +47,11 @@ function footprint(line) {
   const product=matrix.products[line.product];
   if(!product)return null;
   const {variant,deep}=pricing.quote(product,matrix,line.selections || {});
-  const alternate=product.tableSizes?.find(item=>item.name===line.selections?.top);
+  const selectedTop=pricing.normalizeTabletopSize(product,line.selections?.top);
+  const alternate=product.tableSizes?.find(item=>item.name===selectedTop);
   const dimensions=alternate?.dimensions || (deep?variant?.deepDimensions:variant?.dimensions);
   const cut=line.selections?.customCut;
+  if(cut && Math.max(cut.width,cut.depth)>95)return null;
   if(cut)return {width:cut.width,depth:cut.depth,shape:cut.shape==='round'?'ellipse':'rectangle',category:'Tables'};
   const size=alternate?.name || variant?.size || '';
   return {...dimensions,shape:basicShape(product.title,size),category:product.category || '',size,orientation:variant?.orientation,deepSeat:deep};
@@ -60,7 +63,7 @@ function importLine(line,index) {
     const item=footprint(line);
     if(item && [item.width,item.depth].every(n=>Number.isFinite(n)&&n>0)){
       const {width,depth,shape,category,size='',modules,orientation,deepSeat}=item;
-      return {name,quantity,width,depth,shape,category,size,modules,orientation,deepSeat,requiresOriginal:Boolean(line.sectional||line.consoleBuild||line.selections?.customCut),
+      return {name:deepSeat?baseProductTitle(name):name,quantity,width,depth,shape,category,size,modules,orientation,deepSeat,requiresOriginal:Boolean(line.sectional||line.consoleBuild||line.selections?.customCut),
         unitPrice:Number.isFinite(line.amount)&&line.amount>=0?line.amount:undefined,
         posLineCents:Number.isSafeInteger(lineNets[index])&&lineNets[index]>=0?lineNets[index]:undefined};
     }

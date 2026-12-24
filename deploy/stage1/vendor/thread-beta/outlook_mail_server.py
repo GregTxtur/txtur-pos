@@ -1,6 +1,8 @@
 """Delegated Outlook access for the local Thread beta."""
 import project_registry
+import staff_registry
 import drafting_work
+import lead_work
 import os
 import base64
 import binascii
@@ -26,10 +28,13 @@ from sales_bridge import Handler, ID, TOKEN, ThreadingHTTPServer, connect, text
 
 CLIENT = "85f4140f-7dbf-4121-8a05-9298128d0b81"
 AUTHORITY = "https://login.microsoftonline.com/3116ed93-5e34-4ae0-8423-677a2ddd8442/oauth2/v2.0"
-PORT = next((port for flag, port in (
+PORT = int(os.environ.get("TXTUR_OUTLOOK_PORT", next((port for flag, port in (
     ("--customer-growth", 60477), ("--reply-files", 60476), ("--outreach-edit", 60475), ("--outreach-drafts", 60474), ("--recipient-replies", 60473)
-) if flag in sys.argv[1:]), 60465)
-REDIRECT = os.environ.get("TXTUR_OUTLOOK_REDIRECT") or f"http://localhost:{PORT}"
+) if flag in sys.argv[1:]), 60465)))
+REDIRECT = os.environ.get("TXTUR_MICROSOFT_REDIRECT_URI", f"http://localhost:{PORT}")
+redirect_parts=urlsplit(REDIRECT)
+if (redirect_parts.scheme!="https" and REDIRECT!=f"http://localhost:{PORT}") or redirect_parts.query or redirect_parts.fragment or not redirect_parts.hostname:
+    raise ValueError("Configure the registered Microsoft HTTPS callback URI.")
 GRAPH = "https://graph.microsoft.com/v1.0"
 SCOPES = " ".join("https://graph.microsoft.com/" + scope for scope in (
     "User.Read", "Mail.ReadWrite", "Mail.Send", "Chat.Read", "ChatMessage.Send",
@@ -326,7 +331,9 @@ def sync_drafting_mail(entry,result,include_sent=True):
         messages.extend(outlook_message(item,entry) for item in sent)
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
-        markers=drafting_work.observe_mail(db,messages,{'email':entry['address'],'name':entry.get('name') or entry['address']},project_registry.project_row)
+        actor={'email':entry['address'],'name':entry.get('name') or entry['address']}
+        markers=drafting_work.observe_mail(db,messages,actor,project_registry.project_row)
+        lead_work.observe_outbound(db,messages,actor)
     for message in incoming:
         if message['id'] in markers:message['drafting']=markers[message['id']]
 
@@ -526,7 +533,9 @@ class MailHandler(Handler):
     def log_request(self, *args):
         pass
 
-    # The hosted server overrides these four to use the visitor's Microsoft sign-in.
+    # The hosted server overrides these to use the visitor's Microsoft sign-in in place of the staff PIN.
+    pin_sign_in = True
+
     def mail_allowed(self):
         return (self.headers.get("Origin") == "null" and
                 hmac.compare_digest(self.headers.get("X-TXTUR-Sales", ""), TOKEN))
@@ -537,17 +546,24 @@ class MailHandler(Handler):
     def browser_key(self, browser):
         return browser
 
-    def project_actor(self, entry):
-        if not entry or entry.get("error"):
-            raise ValueError("Connect your Outlook account first.")
-        address = entry.get("address", "").casefold()
-        if not address.endswith("@txtur.com"):
-            raise ValueError("Connect your TXTUR staff account.")
-        return {"email": address, "name": entry.get("name") or address}
+    def station_staff(self, db, data):
+        return staff_registry.session(db, data.get("staffSession"))
+
+    def verified_address(self, entry):
+        """The company address that Microsoft has confirmed for this visitor."""
+        return entry["address"].casefold() if entry and entry.get("address") and not entry.get("error") else ""
+
+    def project_actor(self, entry, address, station):
+        if not station and (not address or not staff_registry.enabled() and not address.endswith("@txtur.com")):
+            raise ValueError("Sign in with your staff PIN or Microsoft account.")
+        actor = dict(station) if station else {"email": address, "name": entry.get("name") or address}
+        if address and address == actor["email"]:
+            actor["microsoftVerified"] = True
+        return actor
 
     def do_GET(self):
         url = urlsplit(self.path)
-        if url.path != "/" or self.headers.get("Host") != f"localhost:{PORT}":
+        if url.path != (redirect_parts.path or "/") or self.headers.get("Host") != redirect_parts.netloc:
             self.send_error(404)
             return
         self.finish_sign_in(url)
@@ -598,8 +614,8 @@ class MailHandler(Handler):
             if not re.fullmatch(r"[0-9a-f-]{36}", browser):
                 raise ValueError("Open Thread again to connect Outlook.")
             browser = self.browser_key(browser)
-            if action == "connect":
-                scopes = TEAMS_FILE_SCOPES if data.get("teamsFiles") is True else SCOPES
+            if action in {"connect","connectIdentity"}:
+                scopes = "https://graph.microsoft.com/User.Read offline_access" if action=="connectIdentity" else TEAMS_FILE_SCOPES if data.get("teamsFiles") is True else SCOPES
                 if data.get("calendar") is True:
                     scopes += " https://graph.microsoft.com/Calendars.ReadWrite"
                 verifier, state = secrets.token_urlsafe(48), secrets.token_urlsafe(32)
@@ -617,7 +633,34 @@ class MailHandler(Handler):
                     "code_challenge_method": "S256", "prompt": "select_account",
                 })})
                 return
+            if staff_registry.enabled() and self.pin_sign_in and action in {"staffPinSignIn","staffPinStatus","staffPinSignOut"}:
+                with connect() as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    if action=="staffPinSignIn":
+                        staff_registry.sign_out(db,data.get("staffSession"))
+                        result=staff_registry.sign_in(db,data.get("pin"),"Thread")
+                    elif action=="staffPinSignOut":
+                        staff_registry.sign_out(db,data.get("staffSession"));result={"signedOut":True}
+                    else:
+                        staff=staff_registry.session(db,data.get("staffSession"))
+                        result={"managed":True,"staff":staff}
+                self.send_json(401 if result.get("error") else 200,result)
+                return
             entry = connected(browser)
+            pin_staff=None
+            if staff_registry.enabled():
+                with connect() as db:
+                    pin_staff=self.station_staff(db,data)
+                    if entry and entry.get("address") and not entry.get("error"):
+                        ms_address=entry["address"].casefold()
+                        if pin_staff and ms_address!=pin_staff["email"]:
+                            entry=None
+                        else:
+                            member=staff_registry.bind_microsoft(db,ms_address,entry["account"])
+                            # Hosted Thread also serves TXTUR people who are not on the sales staff list.
+                            unlisted=not self.pin_sign_in and not staff_registry.lookup(db,ms_address)
+                            if not member and not unlisted and ms_address not in staff_registry.recovery_admins():
+                                entry=None
             if action == "status":
                 status = {key: entry[key] for key in ("address", "error") if key in entry} if entry else {}
                 if status.get("address"):
@@ -626,27 +669,37 @@ class MailHandler(Handler):
                     status["teamsFiles"] = can_send_teams_files(entry)
                     status["campaignReports"] = True
                     status["calendar"] = can_calendar(entry)
+                if staff_registry.enabled():
+                    verified=self.verified_address(entry)
+                    with connect() as db:
+                        member=staff_registry.lookup(db,verified) if verified else None
+                        status["staff"]=pin_staff or (staff_registry.principal(member) if member and not member["disabled"] else None)
+                        status["managed"]=True
+                        status["recoveryAdmin"]=verified in staff_registry.recovery_admins()
+                        status["centralAdmin"]=bool(verified and staff_registry.microsoft_admin(db,{"email":verified,"microsoftVerified":True}))
+                        if status["staff"] or status["centralAdmin"]:
+                            status["staffDirectory"]=[staff_registry.principal(person) for person in staff_registry.profiles(db)]
                 self.send_json(200, status)
                 return
             if action == "projectBridge":
-                actor = self.project_actor(entry)
-                address = actor["email"]
+                address = self.verified_address(entry)
+                actor = self.project_actor(entry, address, pin_staff)
                 fields = data.get("request")
                 if not isinstance(fields, dict) or fields.get("action") not in project_registry.PROJECT_ACTIONS:
                     raise ValueError("Invalid project request.")
-                if fields.get("action") in {"link", "attachOrder"}:
+                if fields.get("action") in {"link","attachOrder"}:
                     raise ValueError("Save the record in its original application.")
-                if entry and not entry.get("error") and fields.get('action')=='directory' and os.environ.get('TXTUR_DRAFTING_MAIL_SYNC')=='1' and time.monotonic()-drafting_checks.get(address,0)>60:
+                if fields.get('action')=='directory' and entry and not entry.get("error") and os.environ.get('TXTUR_DRAFTING_MAIL_SYNC')=='1' and time.monotonic()-drafting_checks.get(address,0)>60:
                     drafting_checks[address]=time.monotonic()
                     try:sync_drafting_mail(entry,live_mail(entry,'outlookInbox',{}))
                     except (HTTPError,URLError,ValueError,KeyError):pass
                 with connect() as db:
                     db.execute("BEGIN IMMEDIATE")
-                    result = project_registry.dispatch(db, fields, actor, "Thread")
-                self.send_json(200, result)
+                    result=project_registry.dispatch(db,fields,actor,"Thread")
+                self.send_json(200,result)
                 return
             if not entry or entry.get("error"):
-                raise ValueError("Connect your Outlook account first.")
+                raise ValueError("Connect your own Outlook account first.")
             if action == "consultationCalendar":
                 self.send_json(200, calendar_action(entry, data, graph, connect))
                 return

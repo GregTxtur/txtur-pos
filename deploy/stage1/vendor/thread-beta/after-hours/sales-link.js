@@ -8,7 +8,7 @@
     const emailQuote=action==='quoteStage';
     if(!emailQuote){
       const outlook=window.TXTUROutlookMail;
-      if(!outlook?.accountAddress)throw Error('Connect your TXTUR Microsoft account to access shared projects.');
+      if(!outlook?.staffAddress&&!outlook?.accountAddress)throw Error('Sign in with your staff PIN or Microsoft account to access shared projects.');
       return outlook.request('projectBridge',{request:{action,...fields}});
     }
 

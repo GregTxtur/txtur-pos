@@ -93,7 +93,7 @@
     <dialog id="admin-dialog">
       <form id="admin-form">
         <h2>Administrator sign-in</h2>
-        <p class="sub">
+        <p class="sub" id="admin-instructions">
           Use your existing Spec administrator PIN to unlock editing.
         </p>
         <label for="admin-pin">Administrator PIN</label
@@ -108,7 +108,7 @@
           <button type="button" id="admin-cancel" class="outline">Cancel</button
           ><button class="primary" type="submit">Unlock</button>
         </div>
-        <p id="admin-error" role="alert"></p>
+        <div id="admin-microsoft"></div><p id="admin-error" role="alert"></p>
       </form>
     </dialog>
   </body>

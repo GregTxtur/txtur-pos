@@ -13,3 +13,7 @@ python3 serve.py 60455
 ```
 
 Open [Space Planner](http://127.0.0.1:60455/). For POS handoff, run the full local POS on port 60445. Saved projects live outside the checkout in `work/space-planner-projects`.
+
+## Shared Matrix release
+
+With `TXTUR_MATRIX_RELEASE` and `TXTUR_CATALOG_SITE` configured to the coordinated Matrix/Spec release, catalog starting prices include the approved upholstery rate calculated by the same pricing engine. Existing price snapshots in imported POS drafts remain intact. Deploy Area together with the corresponding Spec and Website pricing engines, then check `/api/pricing-version` and `/catalog.json`.

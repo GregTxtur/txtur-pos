@@ -27,6 +27,7 @@ User=$RUN_AS
 Group=$RUN_AS
 WorkingDirectory=$DATA
 Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/etc/txtur-pos/staff.env
 $4
 ExecStart=$3
 Restart=on-failure
@@ -62,13 +63,14 @@ case "${1:-}" in
 
     unit txtur-thread "TXTUR Thread staff workspace" "/usr/bin/python3 $CODE/hosted_server.py" "Environment=TXTUR_THREAD_PORT=8018
 Environment=TXTUR_THREAD_ORIGIN=https://thread.txturtools.com
-Environment=TXTUR_OUTLOOK_REDIRECT=https://thread.txturtools.com/auth/callback
+Environment=TXTUR_MICROSOFT_REDIRECT_URI=https://thread.txturtools.com/auth/callback
 Environment=TXTUR_THREAD_STAFF=$DATA/pos-quotes/staff.json
 Environment=TXTUR_THREAD_DATA=$DATA/thread
 Environment=TXTUR_THREAD_SPEC_URL=https://pos.txturtools.com/configurator/staff-study.html
 Environment=TXTUR_THREAD_AREA_URL=https://area.txturtools.com/
 Environment=TXTUR_SALES_PRIVATE_DIR=$DATA/registry
 Environment=TXTUR_SALES_CONFIG=$DATA/thread/unused-local-config.js
+Environment=TXTUR_SALES_SHOPIFY_SNAPSHOT=$IMPORTS/shopify-snapshot.private.js
 Environment=TXTUR_POLISH_PORT=8019" "ReadWritePaths=$DATA/thread $DATA/registry"
     unit txtur-thread-polish "TXTUR Thread proofreader" "/usr/bin/node $CODE/draft_polish_server.mjs" \
       "Environment=TXTUR_POLISH_PORT=8019

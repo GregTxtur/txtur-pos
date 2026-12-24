@@ -6,12 +6,17 @@ Sales ID is assigned once, when any record enters the pipeline.
 import json
 import re
 import drafting_work
+import lead_work
+import sales_analytics
+import staff_registry
+import workflow_settings
 from datetime import datetime, timezone
 from uuid import uuid4
 
 
 PROJECT_ACTIONS = {
     "directory", "search", "list", "get", "create", "ensure", "promote", "rename",
+    *lead_work.ACTIONS, *sales_analytics.ACTIONS, *staff_registry.ACTIONS, *workflow_settings.ACTIONS,
     "updateCustomer", "customerHistory", "assign", "stage", "link", "linkCompare", "activity", "attachOrder", "attachDraft", "archive", "reopen", "draftingAction", "draftingConfirm",
 }
 
@@ -98,7 +103,11 @@ def initialize(db):
             PRIMARY KEY(app,record,revision)
         );
     """)
+    workflow_settings.initialize(db)
     drafting_work.initialize(db)
+    lead_work.initialize(db)
+    staff_registry.initialize(db)
+    sales_analytics.initialize(db)
     # Keep every existing opportunity link intact. Rows with saved work already
     # qualify as projects; other previously linked leads remain leads.
     db.execute('BEGIN IMMEDIATE')
@@ -214,6 +223,7 @@ def project_row(db, opportunity):
     record["associates"] = [dict(r) for r in db.execute(
         "SELECT email,name FROM project_associate WHERE opportunity=? ORDER BY name,email",(opportunity,))]
     record['primaryOwner']=drafting_work.primary(db,record)
+    record['leadIntake']=lead_work.info(db,opportunity)
     if record['projectId']:
         record['drafting']=drafting_work.projection(db,record)
     return record
@@ -232,6 +242,7 @@ def event(db, opportunity, actor, app, action, record="", detail="", key=None):
 
 def get(db, opportunity):
     record = project_row(db,opportunity)
+    if record.get("leadIntake"): record["leadIntake"] = lead_work.info(db,opportunity,True)
     return {"opportunity":record,
             "artifacts":[dict(row) for row in db.execute(
                 "SELECT app,record,title FROM artifact WHERE opportunity=? ORDER BY app,title",(opportunity,))],
@@ -271,11 +282,27 @@ def promote(db, opportunity, actor, app, title=None):
 
 def dispatch(db, data, actor, app):
     action = data.get("action")
+    if action in workflow_settings.ACTIONS:
+        lead_work.require_admin(actor, app, db)
+        if action=='workflowSettingsSave':workflow_settings.save(db,data.get('settings'),actor)
+        return {'settings':workflow_settings.get(db)}
+    if action in staff_registry.ACTIONS:
+        if app!='Thread' or not staff_registry.enabled() or not staff_registry.microsoft_admin(db,actor):
+            raise ValueError('Central staff management requires a verified Microsoft administrator in Thread.')
+        if action=='staffSave':staff_registry.save_profile(db,data,actor)
+        if action=='staffDelete':staff_registry.delete_profile(db,staff_registry.text(data,'id',100),actor)
+        return {'staff':[person for person in lead_work.staff_with_ranks(db,include_inactive=True) if not person.get('deleted')]}
+    if staff_registry.enabled() and action=='assign' and not staff_registry.microsoft_admin(db,actor):
+        raise ValueError('Only a verified Microsoft administrator can change associate assignments.')
+    if action in lead_work.ACTIONS: return lead_work.dispatch(db,data,actor,app)
+    if action in sales_analytics.ACTIONS: return sales_analytics.dispatch(db,data,actor,app)
     identity = value(data,"id")
     if re.fullmatch(r"[0-9]{6,15}",identity):
         found=db.execute("SELECT opportunity FROM sales_reference WHERE number=?",(int(identity),)).fetchone()
         if not found: raise ValueError("This Sales ID is unavailable.")
         identity=found["opportunity"]
+    if identity and not lead_work.visible(db,identity,actor,app):
+        raise ValueError("This Sales opportunity is unavailable.")
     if action == "customerHistory":
         actor_key(actor)
         customer_id = value(data, "customerId")
@@ -299,7 +326,7 @@ def dispatch(db, data, actor, app):
             return get(db,identity)
         if action == "directory":
             return {"opportunities":[project_row(db,row["opportunity"]) for row in db.execute(
-                "SELECT opportunity FROM sales_customer ORDER BY created DESC")]}
+                "SELECT opportunity FROM sales_customer WHERE opportunity NOT IN (SELECT opportunity FROM lead_intake WHERE state<>'Assigned') ORDER BY created DESC")]}
         term = value(data,"query").casefold() or value(data,"email").casefold()
         requested = value(data,"customerId")
         if action == "list":
@@ -325,7 +352,8 @@ def dispatch(db, data, actor, app):
             item = profile(db,row["id"])
             records=[project_row(db,r["opportunity"]) for r in db.execute(
                 """SELECT s.opportunity FROM sales_customer s JOIN sales_reference r
-                   ON r.opportunity=s.opportunity WHERE s.customer_id=? ORDER BY r.number DESC""",(item["id"],))]
+                   ON r.opportunity=s.opportunity WHERE s.customer_id=? ORDER BY r.number DESC""",(item["id"],)) if lead_work.visible(db,r["opportunity"],actor,app)]
+            if not records: continue
             item["projects"]=[record for record in records if record["projectId"] and not record["archivedStatus"]]
             item["leads"]=[record for record in records if not record["projectId"] and not record["archivedStatus"]]
             item["archived"]=[record for record in records if record["archivedStatus"]]
@@ -361,8 +389,12 @@ def dispatch(db, data, actor, app):
         db.execute("INSERT INTO sales_customer(opportunity,customer_id,stage,created,showroom) VALUES(?,?,?,?,?)",
                    (identity,customer_id,"Drafting" if direct_project else "Lead",now(),showroom))
         db.execute("INSERT INTO sales_reference(opportunity) VALUES(?)",(identity,))
+        staff=staff_registry.lookup(db,actor_key(actor)) if staff_registry.enabled() else None
         if data.get('source') not in {'introduction','homeowner'}:
-            drafting_work.set_primary(db,identity,actor)
+            if staff and staff['role'] in {'Ambassador','General Staff'}:
+                lead_work.route_ambassador_project(db,identity,staff,actor)
+            else:
+                drafting_work.set_primary(db,identity,actor)
             db.execute("INSERT INTO project_associate VALUES(?,?,?)",
                        (identity,actor_key(actor),value(actor,"name") or actor_key(actor)))
         if direct_project:

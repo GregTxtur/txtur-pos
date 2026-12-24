@@ -18,6 +18,15 @@ export function materialPrice(catalog, result, system, selections, standardResul
       : module.type==='chaise'?1:module.type==='seat'?module.seats:0),0);
     deepPremium=positions*rate;
   }
+  if(selections.cover==='fabric' && Number.isFinite(rules.cryptonRate)) {
+    const yards=modules.reduce((total,{datum})=>total+datum.fabricYards,0);
+    const reference=modules.reduce((total,{datum})=>total+datum.cryptonReferenceYards,0);
+    const included=modules.reduce((total,{datum})=>total+datum.fabricCharge,0);
+    if(![yards,reference,included].every(Number.isFinite)) throw Error('Crypton pricing needs confirmed reference fabric quantities.');
+    const furnitureBase=amount-included;
+    const referenceAdjustment=included-Math.round(reference*27.93*100)/100;
+    amount=Math.round((furnitureBase+Math.round(yards*rules.cryptonRate*100)/100+referenceAdjustment)*100)/100;
+  }
   if(['leather','carroll'].includes(selections.cover)) {
     const leatherRate=selections.cover==='carroll'?rules.carrollRate:rules.leatherRate;
     const anchor=catalog['80410'];
@@ -32,7 +41,7 @@ export function materialPrice(catalog, result, system, selections, standardResul
       leatherArea+=area;
       fabricCharge+=datum.fabricCharge;
     }
-    amount+=Math.round(leatherArea*leatherRate*100)/100-fabricCharge;
+    amount=(amount-fabricCharge)+Math.round(leatherArea*leatherRate*100)/100;
   }
   if(selections.cover==='burch') {
     if(!Number.isFinite(rules.burchRate)||modules.some(({datum})=>!(datum?.fabricYards>0)||!Number.isFinite(datum?.fabricCharge))) {
@@ -40,7 +49,7 @@ export function materialPrice(catalog, result, system, selections, standardResul
     }
     const yards=modules.reduce((total,{datum})=>total+datum.fabricYards,0);
     const included=modules.reduce((total,{datum})=>total+datum.fabricCharge,0);
-    amount+=Math.max(0,Math.round(yards*rules.burchRate*100)/100-included);
+    amount=(amount-included)+Math.max(included,Math.round(yards*rules.burchRate*100)/100);
   }
   if(selections.insert==='spring'&&block) {
     const span=result.shapes.reduce((total,p)=>total+seatingWidth(

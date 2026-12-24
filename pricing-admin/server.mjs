@@ -1,6 +1,6 @@
 import http from "node:http";
 import { execFileSync } from "node:child_process";
-import { administrator, signIn, signOut, verifyPin } from "./auth.mjs";
+import { administrator, signIn, signOut, verifyPin, microsoftRequired, gateSignIn, beginMicrosoft, completeMicrosoft } from "./auth.mjs";
 import {
   readFileSync,
   writeFileSync,
@@ -11,9 +11,9 @@ import {
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { baseline, clone, validate, difference, equal } from "./model.mjs";
+import { baseline, clone, validate, difference, equal, inspectProduct, rateDependencies } from "./model.mjs";
 import { exportSharedRelease } from "./shared-release.mjs";
-import { migrateSofaSystemLedger, migrateFlatDeepPricingLedger, migrateRoundedDeepPricingLedger, restorePricingDraft } from "./sofa-system-migration.mjs";
+import { migrateSofaSystemLedger, migrateFlatDeepPricingLedger, migrateRoundedDeepPricingLedger, migrateUpholsteryLedger, restorePricingDraft } from "./sofa-system-migration.mjs";
 
 const host = "127.0.0.1"; // Review service is deliberately local until hosting/auth integration is approved.
 const port = Number(process.env.PRICING_PORT || 60489);
@@ -38,8 +38,14 @@ const freshInstallation = !existsSync(statePath);
 let state = freshInstallation
   ? { edit: 1, draft: clone(baseline), releases: [initial] }
   : JSON.parse(readFileSync(statePath, "utf8"));
-const fixedDepth = migrateFlatDeepPricingLedger(migrateSofaSystemLedger(state), { fresh: freshInstallation });
-const migrated = migrateRoundedDeepPricingLedger(fixedDepth, { fresh: freshInstallation });
+import { migrateDeepSeatLedger, migrateStandardFrameLedger, migrateCatalogReconciliationLedger } from "./deep-seat-catalog-migration.mjs";
+import { migrateTabletopLedger } from "./tabletop-catalog-migration.mjs";
+
+const options = {fresh: freshInstallation, validate};
+const fixedDepth = migrateFlatDeepPricingLedger(migrateSofaSystemLedger(state), options);
+const rounded = migrateRoundedDeepPricingLedger(fixedDepth, options);
+const migrated = [migrateUpholsteryLedger, migrateTabletopLedger, migrateDeepSeatLedger,
+  migrateStandardFrameLedger, migrateCatalogReconciliationLedger].reduce((ledger, migrate) => migrate(ledger, options), rounded);
 validate(migrated.draft);
 function persist(next) {
   mkdirSync(dirname(statePath), { recursive: true, mode: 0o700 });
@@ -70,7 +76,9 @@ const distributionStatus = () => {
     return { version: null, current: false };
   }
 };
-const info = (admin = null) => ({
+const info = (admin = null) => microsoftRequired&&!admin?{locked:true,microsoft:true,gate:gateSignIn}:({
+  gate:gateSignIn,
+  microsoft:microsoftRequired,
   distribution: distributionStatus(),
   admin: admin ? { id: admin.id, name: admin.name } : null,
   edit: state.edit,
@@ -140,6 +148,7 @@ http
       if (req.method === "GET" && url.pathname === "/api/state")
         return respond(res, 200, info(await administrator(req)));
       if (req.method === "GET" && url.pathname === "/api/workbook") {
+        if(microsoftRequired&&!await administrator(req))return respond(res,403,{error:"Microsoft administrator required."});
         const args = ["sheet", "row", "column"].map((key, index) =>
           String(
             Math.max(
@@ -162,6 +171,7 @@ http
         return respond(res, 200, JSON.parse(result));
       }
       if (req.method === "GET" && url.pathname === "/api/workbook-download") {
+        if(microsoftRequired&&!await administrator(req))return respond(res,403,{error:"Microsoft administrator required."});
         res.writeHead(200, {
           "Content-Type":
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -179,6 +189,7 @@ http
         );
       }
       if (req.method === "GET" && url.pathname === "/api/release") {
+        if(microsoftRequired&&!await administrator(req))return respond(res,403,{error:"Microsoft administrator required."});
         const release = approved();
         return respond(res, 200, {
           ...release,
@@ -196,9 +207,12 @@ http
         ![
           "/api/save",
           "/api/review",
+          "/api/inspect-product",
+          "/api/rate-dependencies",
           "/api/publish",
           "/api/restore",
           "/api/sign-in",
+          "/api/sign-in-status",
           "/api/sign-out",
           "/api/distribute",
         ].includes(url.pathname)
@@ -212,21 +226,32 @@ http
       )
         return respond(res, 403, { error: "Open the dashboard directly." });
       const input = await body(req);
+      if (gateSignIn && url.pathname.startsWith("/api/sign-"))
+        return respond(res,404,{error:"Matrix uses your TXTUR Tools sign-in."});
       if (url.pathname === "/api/sign-in")
-        return respond(res, 200, info(await signIn(res, input.pin)));
+        return respond(res,200,microsoftRequired?await beginMicrosoft(res):info(await signIn(res,input.pin)));
+      if(url.pathname==="/api/sign-in-status"){
+        if(!microsoftRequired)return respond(res,404,{error:"Microsoft sign-in is not enabled."});
+        const result=await completeMicrosoft(req,res);
+        return respond(res,200,result.pending?result:info(result.staff));
+      }
       if (url.pathname === "/api/sign-out") {
         signOut(req, res);
         return respond(res, 200, info());
       }
       const admin = await administrator(req);
-      if (url.pathname !== "/api/review" && !admin)
+      if (!["/api/review", "/api/inspect-product", "/api/rate-dependencies"].includes(url.pathname) && !admin)
         return respond(res, 403, {
-          error: "Sign in as a Spec administrator to make changes.",
+          error: microsoftRequired?"Microsoft administrator required.":"Sign in as a Spec administrator to make changes.",
         });
       if (input.edit !== state.edit)
         return respond(res, 409, {
           error: "A newer draft exists. Reload before continuing.",
         });
+      if (url.pathname === "/api/inspect-product")
+        return respond(res, 200, inspectProduct(validate(input.draft), input.id, input.index, input.options));
+      if (url.pathname === "/api/rate-dependencies")
+        return respond(res, 200, rateDependencies(validate(input.draft), input.key));
       if (url.pathname === "/api/review")
         return respond(
           res,
@@ -268,9 +293,13 @@ http
       if (url.pathname === "/api/publish") {
         if (input.confirmation !== "PUBLISH")
           throw Error("Type PUBLISH to confirm the pricing release.");
-        const renewed = await verifyPin(input.pin);
-        if (renewed.staff.id !== admin.id)
-          throw Error("Confirm using your own administrator PIN.");
+        if(microsoftRequired){
+          const renewed=await administrator(req);
+          if(!renewed||renewed.id!==admin.id)throw Error("Confirm using your verified Microsoft account.");
+        }else{
+          const renewed=await verifyPin(input.pin);
+          if(renewed.staff.id!==admin.id)throw Error("Confirm using your own administrator PIN.");
+        }
         if (input.edit !== state.edit)
           return respond(res, 409, {
             error: "A newer draft exists. Reload before continuing.",

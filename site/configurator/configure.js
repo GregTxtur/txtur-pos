@@ -206,7 +206,7 @@
     panel.classList.add('txtur-table-controls');
     const sizes = [...new Set(product.tableVariants.map(build => build.size))];
     add('top','Tabletop Size',sizes.map(size => [size,size]));
-    const requestedTop = plannerLine?.size || tableTransfer?.get('tabletop');
+    const requestedTop = window.TXTURPricing.normalizeTabletopSize(product,plannerLine?.size || tableTransfer?.get('tabletop'));
     fields.top.value = sizes.includes(requestedTop) ? requestedTop : start.size;
     fields.top.closest('label').classList.add('txtur-table-size-field');
     if (product.tableVariants.some(build => build.leg)) {
@@ -240,7 +240,8 @@
   }
   if (product.tableSizes) {
     add('top','Tabletop',product.tableSizes.map(({name}) => [name,name]));
-    if (product.tableSizes.some(({name})=>name===plannerLine?.size)) fields.top.value=plannerLine.size;
+    const requestedTop = window.TXTURPricing.normalizeTabletopSize(product,plannerLine?.size);
+    if (product.tableSizes.some(({name})=>name===requestedTop)) fields.top.value=requestedTop;
   }
   if (lvlTable) {
     toggle('finish','Finish',[['clear','Osmo Clear'],['white','Osmo White']]);
@@ -324,6 +325,7 @@
       }
     }
   }
+  let updateTableWoodLinks, syncTableVarnish;
   if (tableFamily && !plannerLine) {
     const nav = document.createElement('nav');
     nav.className = 'txtur-arm-switch txtur-table-wood-switch';
@@ -331,17 +333,18 @@
     const title = document.createElement('h2');
     title.textContent = 'Tabletop Wood';
     const links = document.createElement('div');
-    function updateWoodLinks() {
+    updateTableWoodLinks = () => {
       for (const link of links.children) {
         const url = new URL(staffMode ? location.href : link.dataset.path, location.origin);
         if (staffMode) {
           url.hash = '';
           url.searchParams.set('product',link.dataset.path);
-          for (const key of ['tabletop','tableLeg','cutLength','cutWidth']) url.searchParams.delete(key);
+          for (const key of ['tabletop','tableLeg','cutLength','cutWidth','tableVarnish','finish']) url.searchParams.delete(key);
         }
         if (!link.hasAttribute('aria-current')) {
           url.searchParams.set('tabletop',fields.top.value);
           if (fields.tableLeg) url.searchParams.set('tableLeg',fields.tableLeg.value);
+          if (fields.tableVarnish && /custom-(?:beech|white-oak)-/.test(link.dataset.path)) url.searchParams.set('tableVarnish',fields.tableVarnish.value);
           if (staffMode && customCutControls?.section.open) {
             const {length,width}=customCutControls;
             if (length.value && width.value) {
@@ -352,7 +355,7 @@
         }
         link.href = url.pathname + url.search;
       }
-    }
+    };
     for (const [wood, label] of tableMaterials) {
       const key = 'custom-' + wood + '-' + tableFamily[1];
       if (!products[key] || products[key].shopHidden) continue;
@@ -365,22 +368,24 @@
     nav.append(title,links);
     if (staffMode) controls.before(nav);
     else panel.before(nav);
-    controls.addEventListener('change',updateWoodLinks);
+    controls.addEventListener('change',updateTableWoodLinks);
     if (staffMode) {
-      controls.addEventListener('input',updateWoodLinks);
-      customCutControls?.section.addEventListener('toggle',updateWoodLinks);
+      controls.addEventListener('input',updateTableWoodLinks);
+      customCutControls?.section.addEventListener('toggle',updateTableWoodLinks);
     }
-    updateWoodLinks();
+    updateTableWoodLinks();
   }
-  if (!staffMode && product.tableVariants && ['German Beech','White Oak'].includes(tabletopMaterial)) {
-    add('tableVarnish','Tabletop Varnish',woodFinishes.map(finish => [finish,finish]));
+  if (product.tableVariants && ['German Beech','White Oak'].includes(tabletopMaterial)) {
+    add('tableVarnish','Varnish',woodFinishes.map(finish => [finish,finish]));
     const field = fields.tableVarnish;
+    const requestedVarnish = new URLSearchParams(location.search).get('tableVarnish');
+    if (woodFinishes.includes(requestedVarnish)) field.value = requestedVarnish;
     field.closest('label').hidden = true;
     panel.classList.add('txtur-table-varnish');
     const finishControl = document.createElement('div');
     finishControl.className = 'txtur-table-varnish-field';
     const label = document.createElement('span');
-    label.textContent = 'Tabletop Varnish';
+    label.textContent = 'Varnish';
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'txtur-table-varnish-trigger';
@@ -388,7 +393,7 @@
     const picker = document.createElement('dialog');
     picker.className = 'txtur-swatches txtur-table-varnish-picker';
     picker.setAttribute('aria-labelledby','txtur-table-varnish-title');
-    picker.innerHTML = '<header><h2 id="txtur-table-varnish-title">Tabletop Varnish</h2><button type="button">Close</button></header><div class="txtur-swatch-grid"></div>';
+    picker.innerHTML = '<header><h2 id="txtur-table-varnish-title">Varnish Options</h2><button type="button">Close</button></header><div class="txtur-swatch-grid"></div>';
     const grid = picker.querySelector('.txtur-swatch-grid');
     for (const finish of woodFinishes) {
       const option = document.createElement('button');
@@ -401,8 +406,7 @@
       option.append(photo,finish);
       option.addEventListener('click', () => {
         field.value = finish;
-        syncVarnish();
-        refresh();
+        field.dispatchEvent(new Event('change',{bubbles:true}));
         picker.close();
       });
       grid.append(option);
@@ -415,13 +419,12 @@
       }
       picker.showModal();
     });
-    const syncVarnish = () => {
+    syncTableVarnish = () => {
       trigger.textContent = field.value;
-      trigger.setAttribute('aria-label','Browse tabletop varnishes, selected ' + field.value);
+      trigger.setAttribute('aria-label','Browse varnish options, selected ' + field.value);
     };
-    field.addEventListener('change',syncVarnish);
-    trigger.addEventListener('focus',syncVarnish);
-    syncVarnish();
+    trigger.addEventListener('focus',syncTableVarnish);
+    syncTableVarnish();
     finishControl.append(label,trigger);
     controls.append(finishControl);
     panel.append(picker);
@@ -764,9 +767,11 @@
     const rows = layout.querySelectorAll('.txtur-cushions > div');
     const fabricSample = printBuild?.swatch?.[1];
     const finishSample = legSpec.querySelector('img');
+    const tabletopSample = tabletopMaterial && layout.querySelector('.txtur-leg-visuals img');
     const thumbnails = [
       fabricSample && {label:printBuild.swatch[0],src:fabricSample.currentSrc || fabricSample.src},
       finishSample && {label:'Leg finish',src:finishSample.currentSrc || finishSample.src},
+      tabletopSample && {label:'Tabletop finish',src:tabletopSample.currentSrc || tabletopSample.src},
     ].filter(Boolean);
     const added=window.TXTURCart.add({
       ...cartLine,
@@ -844,7 +849,8 @@
     supports.className = 'txtur-table-supports';
     supports.dataset.leg = variant.leg;
     const style = variant.leg === 'steel' ? 'Matte Black Steel' : product.tableLegWood;
-    const finish = tableSwatch(style);
+    const finish = variant.leg === 'steel' ? tableSwatch(style) :
+      lvlTable ? tableSwatch(tabletopMaterial,varnish) : tableSwatch(style,varnish);
     const visuals = document.createElement('div');
     visuals.className = 'txtur-leg-visuals';
     visuals.append(supports);
@@ -996,6 +1002,10 @@
       selections.carrollSwatch = selectedSwatches.leather.carrollFile;
     }
     const belted = selections.seatStyle === 'belted';
+    const noBacklessBelt = panel.dataset.config.startsWith('brave-backless-') && selections.seatStyle === 'upholstered';
+    const beltControl = controls.querySelector('input[name="txtur-belt"]')?.closest('fieldset');
+    if (beltControl) beltControl.hidden = noBacklessBelt;
+    if (noBacklessBelt) delete selections.belt;
     if (belted) {
       for (const key of ['material','fabricSwatch','leatherSwatch','burchSwatch','carrollSwatch']) delete selections[key];
     }
@@ -1019,9 +1029,12 @@
         width:length.valueAsNumber,depth:width.valueAsNumber,
       };
     }
-    const {amount, detail, variant, deep, leather, wood, premium, factoryPending, customCut} =
+    const {amount, detail, variant, deep, leather, wood, factoryPending, customCut} =
       window.TXTURPricing.quote(product, pricing, selections);
     inventoryBuild={variant,deep};
+    const configuredTitle = deep ? product.title + ', Deep Seat' : product.title;
+    const productHeading = panel.closest('[data-product], .product')?.querySelector('h1');
+    if (productHeading && fields.depth) productHeading.textContent = configuredTitle;
     if (staffUpholstery) {
       staffUpholstery.hidden = belted || !variant;
       const fabricYards = deep ? variant?.deepFabricYards : variant?.fabricYards;
@@ -1077,6 +1090,8 @@
       visuals.append(image);
       legSpec.replaceChildren(visuals,caption);
     }
+    updateTableWoodLinks?.();
+    syncTableVarnish?.();
     if (varnishButton) varnishButton.textContent = 'Browse Varnish Options · ' + fields.legFinish.value;
     if (tableLegNote) {
       tableLegNote.hidden = selections.tableLeg !== 'wood';
@@ -1091,7 +1106,13 @@
       product.variants.find(build => build.layout === variant.layout && build.orientation === variant.orientation);
     updateArtwork(chaiseReference?.sku || variant?.sku ||
       ((product.variants?.length ?? 0) <= 1 ? start.sku || 'fixed-route' : null), variant, selections);
-    panel.dataset.factorySku = premium ? '' : (deep ? variant?.deepSku || '' : variant?.sku || '');
+    const tabletopBuilds = product.tableVariants || product.tableSizes;
+    const tabletopSize = product.tableVariants ? variant?.size : selections.top ?? product.tableSizes?.[0]?.name;
+    const tabletopCodes = tabletopBuilds && new Set(tabletopBuilds
+      .filter(build => (build.size || build.name) === tabletopSize).map(build => build.sku).filter(Boolean));
+    panel.dataset.factorySku = factoryPending ? '' : tabletopCodes
+      ? (tabletopCodes.size === 1 && (!customCut || customCut.bracket === customCut.top) ? [...tabletopCodes][0] : '')
+      : (deep ? variant?.deepSku || '' : variant?.sku || '');
     const selectedTableSize = product.tableSizes?.find(option => option.name === selections.top)
       ?? product.tableSizes?.[0];
     const displayBuild = selectedTableSize ?? variant;
@@ -1108,7 +1129,7 @@
     for (const [key, label] of Object.entries({...variantFields, top:'Tabletop', tableLeg:'Leg Style', tableVarnish:'Tabletop Varnish', finish:'Finish', kickplate:'Kickplate', belt:'Belt color', material:'Upholstery'})) {
       if (sectionalPlan && (key === 'layout' || key === 'orientation')) continue;
       const field = fields[key];
-      if (!field || (belted && key === 'material')) continue;
+      if (!field || (belted && key === 'material') || (noBacklessBelt && key === 'belt')) continue;
       const heading = document.createElement('dt');
       heading.textContent = label;
       const value = document.createElement('dd');
@@ -1145,9 +1166,10 @@
     const custom = selections.customUpholstery;
     const customDescription = custom && [custom.vendor,custom.type,custom.color].join(' · ');
     const chosen = !custom && selectedSwatches[leather ? 'leather' : 'fabric'];
+    if (staffMode && !belted && (chosen || custom)) selections.materialSourcing = custom ? {mode:'purchase'} : chosen.sourcing || {mode:'purchase'};
     printButton.disabled = !Number.isFinite(amount) && !document.body.classList.contains('txtur-product-review');
     printBuild = {
-      title: product.title,
+      title: configuredTitle,
       price: price.textContent || 'Pricing pending',
       dimensions: deep ? variant?.deepDimensions : finishedBuild?.dimensions,
       dimensionsText: dimensionsLine?.textContent.replace(/^Dimensions\s*[—–-]?\s*/, ''),
@@ -1159,6 +1181,7 @@
         printRow('Kickplate', 'kickplate'),
         printRow('Belt color', 'belt'),
         printRow('Seat depth', 'depth', variant?.dimensions?.seatDepth && 'Standard'),
+        staffMode && selections.materialSourcing && {name:'Material source',selected:selections.materialSourcing.mode==='inventory' ? selections.materialSourcing.tu : 'Purchase new'},
         printRow('Chaise extension', 'chaiseExtension'),
         custom
           ? {name:'Custom upholstery',selected:customDescription,
@@ -1198,7 +1221,7 @@
     cartLine = {
       product: panel.dataset.config,
       ...(staffMode && panel.dataset.productPath && {productPath:panel.dataset.productPath}),
-      title: product.title,
+      title: configuredTitle,
       amount,
       selections,
       swatch: chosen?.caption.textContent || '',
@@ -1437,7 +1460,7 @@
     }
     window.TXTURSwatchPicker(swatchButton,
       () => fields.material?.value === 'leather' ? (selectedSwatches.leather?.carrollFile ? 'carroll' : 'leather') : selectedSwatches.fabric?.burchFile ? 'burch' : 'fabric',
-      (library, swatch, name, image) => {
+      (library, swatch, name, image, sourcing) => {
         customUpholstery = undefined;
         const selected = image.cloneNode();
         selected.alt = name;
@@ -1445,7 +1468,7 @@
         const caption = document.createElement('strong');
         caption.textContent = name;
         selectedSwatches[library === 'burch' ? 'fabric' : library === 'carroll' ? 'leather' : library] = {
-          image:selected,caption,file:swatch.file,...(library === 'burch' && {burchFile:swatch.file}),
+          image:selected,caption,file:swatch.file,sourcing,...(library === 'burch' && {burchFile:swatch.file}),
           ...(library === 'carroll' && {carrollFile:swatch.file}),
         };
         refresh();
@@ -1491,7 +1514,7 @@
         image.alt = swatch.name;
         const caption = document.createElement('strong');
         caption.textContent = swatch.name;
-        selectedSwatches[library] = {image, caption,file:swatch.file,...(swatch.burchFile && {burchFile:swatch.burchFile}),...(swatch.carrollFile && {carrollFile:swatch.carrollFile})};
+        selectedSwatches[library] = {image, caption,file:swatch.file,sourcing:swatch.sourcing,...(swatch.burchFile && {burchFile:swatch.burchFile}),...(swatch.carrollFile && {carrollFile:swatch.carrollFile})};
       }
       if (skipped.length) {
         const warning = armSwitch.querySelector('[data-arm-transfer-note]');
@@ -1509,7 +1532,7 @@
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const options = Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.value]));
       const swatches = Object.fromEntries(Object.entries(selectedSwatches).map(([library, item]) =>
-        [library, {src:new URL(item.image.src).pathname, name:item.caption.textContent,file:item.file,burchFile:item.burchFile,carrollFile:item.carrollFile}]));
+        [library, {src:new URL(item.image.src).pathname, name:item.caption.textContent,file:item.file,burchFile:item.burchFile,carrollFile:item.carrollFile,sourcing:item.sourcing}]));
       try {
         sessionStorage.setItem(key, JSON.stringify({target:target.pathname + target.search, options, swatches}));
       } catch {}
@@ -1537,7 +1560,7 @@
       }
       const swatchKeys = ['fabricSwatch','leatherSwatch','burchSwatch','carrollSwatch'];
       for (const [name,value] of Object.entries(options)) {
-        if (name !== 'top' && !swatchKeys.includes(name)) restore(name,value);
+        if (name !== 'top' && name !== 'materialSourcing' && !swatchKeys.includes(name)) restore(name,value);
       }
       const libraries = [
         ['burchSwatch','fabric','burch','burch-swatches.json'],
@@ -1560,7 +1583,7 @@
           caption.textContent = `${swatch.pattern} · ${swatch.color}`;
           image.alt = caption.textContent;
           image.src = '/configurator/' + directory + '/' + swatch.file.split('/').map(encodeURIComponent).join('/');
-          selectedSwatches[kind] = {image,caption,file:swatch.file,
+          selectedSwatches[kind] = {image,caption,file:swatch.file,sourcing:emailQuoteLine ? options.materialSourcing : undefined,
             ...(key === 'burchSwatch' && {burchFile:swatch.file}),
             ...(key === 'carrollSwatch' && {carrollFile:swatch.file})};
         } catch {

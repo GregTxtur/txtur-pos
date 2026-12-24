@@ -1,3 +1,4 @@
+import {configuredProductTitle} from './product-title.mjs';
 import {photoImage,photoPicker} from './product-photo.mjs';
 const SVG='http://www.w3.org/2000/svg';
 const svgTags=new Set(['g','line','rect','circle','ellipse','polygon','path','text','title']);
@@ -267,7 +268,7 @@ export function openReport({report,plan,drawing,pieces,details,fit,save,catalogP
       const override={rectangle:'rectangle',oval:'oval',circle:'round',pill:'pill'}[piece.tableShape];
       const size=`${piece.width}″ × ${piece.depth}″`+(override?` · ${override}`:'');
       const posCents=piece.posLineCents ?? (hasPrice(piece.unitPrice)?Math.round(piece.unitPrice*100):undefined);
-      const base={id:String(piece.id),label:piece.label,name:piece.name,size,quantity:1,unit:'',final:'',
+      const base={id:String(piece.id),label:piece.label,name:configuredProductTitle(piece),size,quantity:1,unit:'',final:'',
         startingPrice:catalogPrice(piece),posCents,photos:productPhotos(piece),projectPhoto:piece.presentationPhoto};
       const chairs=chairsFor(piece);
       return chairs.length?[base,{id:piece.id+'-chairs',label:piece.label,name:chairName(piece),size:`${chairs[0].width}″ × ${chairs[0].depth}″ each`,quantity:chairs.length,unit:'',final:'',

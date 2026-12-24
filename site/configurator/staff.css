@@ -1027,3 +1027,5 @@ a { color: inherit; }
 .staff-email-quote a,.staff-email-quote button { margin-right:.8rem; }
 .staff-email-quote a { color:#315843; text-decoration:underline; }
 .staff-email-quote pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+
+.staff-introduction .intro-name{display:grid;grid-template-columns:minmax(90px,.7fr) 1fr 1fr;gap:.65rem}.staff-introduction .intro-choice{border:0;padding:0;margin:0;display:block}.staff-introduction .intro-choice>div{display:flex;flex-wrap:wrap;gap:.35rem}.staff-introduction .intro-choice label{display:flex;align-items:center;border:1px solid var(--staff-rule,#ccd5cc);padding:.5rem .65rem;border-radius:.3rem;cursor:pointer;font-weight:500}.staff-introduction .intro-choice input[type=radio]{width:auto;margin:0 .3rem 0 0}.staff-introduction .intro-choice label:has(input:checked){background:#e5ede6;border-color:#638174}.staff-introduction .intro-send-note{font-size:.85rem;color:var(--staff-muted,#4e5e54)}@media(max-width:480px){.staff-introduction .intro-name{grid-template-columns:1fr 1fr}.staff-introduction .intro-name label:first-child{grid-column:1/-1}}
