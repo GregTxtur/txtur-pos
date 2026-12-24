@@ -86,6 +86,6 @@ Greg confirmed that the Mac registry holds only test records and copies of Shopi
 - `TXTUR_CENTRAL_STAFF_ENABLED=1` everywhere. Settings shared by every service are in `/etc/txtur-pos/staff.env`, written by `deploy/live/live.sh go`.
 - Staff are managed in Thread, Admin. `deploy/live/staff-move.py` moves the register's list once, keeping IDs and four-digit PINs, after backing up the registry.
 - On the server, Thread and Matrix use the company Microsoft sign-in in front of them (`X-Auth-Request-Email`) as the verified identity: `hosted_server.py` and `MATRIX_GATE_SIGN_IN=1`. Neither opens a second Microsoft sign-in. Keep both when merging later branches.
-- `TXTUR_INTRO_MAIL_HOLD=1` turns off introduction emails: Spec offers Save only, and nothing is queued. The mail worker is not installed.
+- Introduction emails: Greg turned them on (2026-12-24). `thread.sh mail` proves the company mail certificate, starts `txtur-thread-mail` (`hosted_mail.py`) and removes `TXTUR_INTRO_MAIL_HOLD`; `thread.sh mail-off` holds them again. While held, Spec offers Save only and nothing is queued. Nick's `lead_mail_worker.py` is used only for its queue function.
 - Not running on the server: postcard campaigns, Outlook tracking (`TXTUR_DRAFTING_MAIL_SYNC`), the homeowner calendar.
 - `deploy/live/live.sh preview` shows the staff move and every price change without changing anything.

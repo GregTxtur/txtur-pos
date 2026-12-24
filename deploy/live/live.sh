@@ -67,14 +67,15 @@ fetch() { # sets $new to the current release of the branch
   [ -d "$new" ] || sudo -u ubuntu env GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --single-branch --branch "$BRANCH" "$REPO" "$new"
 }
 
-# One staff list for Thread, Spec, Matrix and Area. Greg chose the administrators and the email hold (2026-12-24).
+# One staff list for Thread, Spec, Matrix and Area. Greg chose the administrators (2026-12-24).
 staff_env() {
   cat <<ENV
 TXTUR_CENTRAL_STAFF_ENABLED=1
 TXTUR_STAFF_PIN_ENABLED=1
 TXTUR_SALES_ADMIN_EMAILS=greg@txtur.com,nick@txtur.com
-TXTUR_INTRO_MAIL_HOLD=1
 ENV
+  # Introduction emails stay held until "thread.sh mail" has proved the company mail certificate works.
+  [ -e /etc/txtur-pos/intro-mail-on ] || echo TXTUR_INTRO_MAIL_HOLD=1
 }
 
 staff_move() { # preview|apply

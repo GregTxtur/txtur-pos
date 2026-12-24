@@ -3,6 +3,7 @@
 #   sudo bash thread.sh go       # install or update Thread, its proofreader and the nightly import
 #   sudo bash thread.sh web      # nginx and certificate (needs the thread DNS record first)
 #   sudo bash thread.sh import   # refresh customers, drafts and orders now
+#   sudo bash thread.sh mail     # turn on introduction emails (Greg, 2026-12-24); "mail-off" holds them again
 #   sudo bash thread.sh check    # read-only
 # Nothing here deletes files. To go back, point /opt/txtur-thread/current at an earlier release and restart txtur-thread.
 set -euo pipefail
@@ -174,11 +175,48 @@ NGINX
     systemctl start txtur-thread-import || true
     journalctl -u txtur-thread-import -n 6 --no-pager -o cat
     ;;
+  mail)
+    # The certificate settings come from the CRM's own configuration. Values are copied, never printed.
+    install -d -m 700 /etc/txtur-thread
+    ( umask 077; grep -E '^CRM_MAIL_(TENANT_ID|CLIENT_ID|CERT_THUMBPRINT)=.+' /opt/txtur-crm/.env > /etc/txtur-thread/mail.env || true )
+    key=$(grep -E '^CRM_MAIL_PRIVATE_KEY_PATH=' /opt/txtur-crm/.env | cut -d= -f2- | tr -d "\"' " || true)
+    [ "$(wc -l < /etc/txtur-thread/mail.env)" = 3 ] && [ -n "$key" ] && [ -f "$key" ] ||
+      { echo "The mail certificate is not set up on this server. Introduction emails stay held."; exit 1; }
+    [ -x "$APP/mail-venv/bin/python" ] || python3 -m venv "$APP/mail-venv"
+    "$APP/mail-venv/bin/pip" -q install 'msal>=1.28' 'httpx>=0.27'
+    unit txtur-thread-mail "TXTUR introduction emails" "$APP/mail-venv/bin/python $CODE/hosted_mail.py run" "EnvironmentFile=/etc/txtur-thread/mail.env
+LoadCredential=mail-key:$key
+RestartSec=30
+Environment=TXTUR_SALES_PRIVATE_DIR=$DATA/registry
+Environment=TXTUR_SALES_CONFIG=$DATA/thread/unused-local-config.js" "ReadWritePaths=$DATA/registry"
+    systemctl daemon-reload
+    # The worker signs in to Microsoft before anything else and stops if that fails. Nothing is queued yet.
+    systemctl restart txtur-thread-mail
+    sleep 6
+    if ! journalctl -u txtur-thread-mail --since "-15s" -o cat | grep -q "accepted the mail certificate"; then
+      journalctl -u txtur-thread-mail -n 4 --no-pager -o cat
+      systemctl stop txtur-thread-mail
+      echo "Microsoft did not accept the mail sign-in. Introduction emails stay held."
+      exit 1
+    fi
+    systemctl enable -q txtur-thread-mail
+    touch /etc/txtur-pos/intro-mail-on
+    sed -i '/^TXTUR_INTRO_MAIL_HOLD=/d' /etc/txtur-pos/staff.env
+    systemctl restart txtur-registry txtur-thread txtur-area txtur-pos
+    echo "Introduction emails are on."
+    ;;
+  mail-off)
+    systemctl disable -q --now txtur-thread-mail
+    mv /etc/txtur-pos/intro-mail-on /etc/txtur-pos/intro-mail-off
+    echo TXTUR_INTRO_MAIL_HOLD=1 >> /etc/txtur-pos/staff.env
+    systemctl restart txtur-registry txtur-thread txtur-area txtur-pos
+    echo "Introduction emails are held. Any already queued stay unsent."
+    ;;
   check)
     echo "release: $(readlink -f "$APP/current")"
-    for s in txtur-thread txtur-thread-polish txtur-thread-live txtur-registry txtur-pos txtur-thread-import.timer; do echo "$s: $(systemctl is-active "$s" || true)"; done
+    for s in txtur-thread txtur-thread-polish txtur-thread-live txtur-thread-mail txtur-registry txtur-pos txtur-thread-import.timer; do echo "$s: $(systemctl is-active "$s" || true)"; done
     echo "thread: $(status http://127.0.0.1:8018/health)   unsigned visitor: $(status http://127.0.0.1:8018/)   register: $(status http://127.0.0.1:8008/configurator/staff-study.html)"
     ls -l "$IMPORTS"
     ;;
-  *) sed -n 2,7p "$0"; exit 1 ;;
+  *) sed -n 2,8p "$0"; exit 1 ;;
 esac
