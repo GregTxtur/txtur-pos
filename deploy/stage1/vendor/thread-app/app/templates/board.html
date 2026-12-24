@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ pipe.name }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <div class="flex items-center gap-1 overflow-x-auto">
+    {% for p in pipelines %}
+    <a href="{{ url_for('board', key=p.key) }}" class="btn btn-sm {% if p.id == pipe.id %}btn-primary{% else %}btn-ghost{% endif %} whitespace-nowrap">{{ p.name }}</a>
+    {% endfor %}
+  </div>
+  <div class="ml-auto flex items-center gap-2">
+    <form method="get" class="flex items-center gap-2" hx-boost="true">
+      <select name="owner" class="input w-auto py-1.5 text-xs" onchange="this.form.submit()">
+        <option value="">Everyone</option>
+        <option value="me" {% if owner == 'me' %}selected{% endif %}>Mine</option>
+        {% for u in users %}<option value="{{ u.id }}" {% if owner == u.id|string %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}
+      </select>
+      <label class="muted flex items-center gap-1 text-xs"><input type="checkbox" name="show_closed" value="true" {% if show_closed %}checked{% endif %} onchange="this.form.submit()"> closed</label>
+    </form>
+    {% if pipe.kind == 'sale' and user.has_role('sales') %}
+    <a href="{{ url_for('contact_new') }}?pipeline={{ pipe.id }}" class="btn btn-sm">+ Deal</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if request.query_params.get('created') %}
+<div class="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">Created {{ request.query_params.get('created') }} new pitch card{{ '' if request.query_params.get('created') == '1' else 's' }}.</div>
+{% endif %}
+
+<div class="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 md:-mx-6 md:px-6" id="board" data-move-url="{{ url_for('board_move', key=pipe.key) }}">
+  {% for s in pipe.stages %}
+  <div class="kanban-col stage-{{ s.color or 'slate' }}">
+    <div class="flex items-center gap-2 px-3 pt-3 pb-2">
+      <span class="stage-dot"></span>
+      <span class="text-sm font-semibold">{{ s.name }}</span>
+      <span class="muted ml-auto text-xs">{{ by_stage[s.id]|length }}</span>
+    </div>
+    <div class="stage-list flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2" data-stage="{{ s.id }}" data-lost="{{ 'true' if s.is_lost else 'false' }}">
+      {% for d in by_stage[s.id] %}{% include "partials/deal_card.html" %}{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function initBoard(){
+  const board = document.getElementById('board'); if(!board || !window.Sortable) return;
+  const url = board.dataset.moveUrl;
+  const canMove = {{ 'true' if user.has_role('sales','ops') else 'false' }};
+  board.querySelectorAll('.stage-list').forEach(list => {
+    new Sortable(list, {
+      group: 'deals', animation: 150, ghostClass: 'sortable-ghost', disabled: !canMove, delay: 120, delayOnTouchOnly: true,
+      filter: 'a[href]:not(.deal-card)',
+      onEnd: async (evt) => {
+        const to = evt.to.dataset.stage, from = evt.from.dataset.stage;
+        if (to === from) return;
+        const card = evt.item;
+        let reason = '';
+        if (evt.to.dataset.lost === 'true') { reason = prompt('Why was it lost? (optional)') || ''; }
+        const body = new URLSearchParams({deal_id: card.dataset.id, stage_id: to, lost_reason: reason});
+        const r = await fetch(url, {method:'POST', body, headers:{'HX-Request':'true'}});
+        if (!r.ok) { evt.from.insertBefore(card, evt.from.children[evt.oldIndex] || null); alert('Could not move that deal.'); return; }
+        card.outerHTML = await r.text();
+        board.querySelectorAll('.kanban-col').forEach(col => {
+          col.querySelector('.muted.ml-auto').textContent = col.querySelectorAll('.deal-card').length;
+        });
+      }
+    });
+  });
+  // clicking a card should navigate; dragging should not
+  board.addEventListener('click', e => { const a = e.target.closest('a.deal-card'); if (a && board.dataset.dragging) e.preventDefault(); });
+}
+document.addEventListener('DOMContentLoaded', initBoard);
+document.addEventListener('htmx:afterSettle', e => { if (e.target === document.body) initBoard(); });
+</script>
+{% endblock %}

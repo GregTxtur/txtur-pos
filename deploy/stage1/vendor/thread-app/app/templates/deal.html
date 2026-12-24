@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}{{ d.title }} · {{ app_name }}{% endblock %}
+{% block content %}
+{% set can_edit = user.has_role('sales','ops') %}
+{% set c = d.contact %}
+<div class="mb-4 flex flex-wrap items-start gap-3" x-data="{edit:false}">
+  <div class="min-w-0 flex-1">
+    <div class="muted text-xs"><a href="{{ url_for('board', key=d.pipeline.key) }}" class="hover:underline">{{ d.pipeline.name }}</a> · {{ d.lob|lob }}{% if d.origin_ref %} · via {{ d.origin_ref }}{% endif %}</div>
+    <h1 class="truncate">{{ d.title }}</h1>
+    {% if c %}
+    <div class="muted mt-1 flex flex-wrap items-center gap-x-3 text-sm">
+      <a href="{{ url_for('contact', contact_id=c.id) }}" class="font-medium text-stone-800 hover:underline dark:text-stone-100">{{ c.full_name }}</a>
+      {% if c.email %}<span>{{ c.email }}</span>{% endif %}{% if c.phone %}<span>{{ c.phone|phone }}</span>{% endif %}
+      {% if c.is_furniture_customer %}<span class="badge badge-brand">furniture customer</span>{% endif %}
+      {% if c.is_restaurant_guest and d.pipeline.kind != 'pitch' %}<span class="badge badge-amber">Stock guest</span>{% endif %}
+      {% if c.email_consent is false %}<span class="badge badge-rose">no email opt-in</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% if can_edit %}
+  <div class="flex flex-wrap gap-2">
+    <button class="btn btn-sm" @click="edit=!edit">Edit</button>
+    {% if d.pipeline.kind == 'pitch' and user.has_role('sales') %}
+      {% if not d.closed_at %}<button class="btn btn-accent btn-sm" hx-get="{{ url_for('deal_compose', deal_id=d.id) }}" hx-target="#modal" hx-swap="innerHTML">Write invitation</button>{% endif %}
+      {% if d.stage.key in ('hosted','follow_up','accepted') %}
+      <form method="post" action="{{ url_for('deal_handoff', deal_id=d.id) }}" onsubmit="return confirm('Open a Retail Sale deal for this guest?')"><button class="btn btn-primary btn-sm">Hand off to Retail Sale</button></form>
+      {% endif %}
+    {% endif %}
+    {% if c %}<button class="btn btn-sm" hx-get="{{ url_for('contact_emails', contact_id=c.id) }}?deal_id={{ d.id }}" hx-target="#modal" hx-swap="innerHTML">Log email</button>{% endif %}
+    <button class="btn btn-sm" @click="$refs.event.showModal()">Schedule</button>
+  </div>
+  {% endif %}
+  <form x-show="edit" x-cloak method="post" action="{{ url_for('deal_update', deal_id=d.id) }}" class="card card-pad grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="sm:col-span-2"><label class="label">Title</label><input name="title" value="{{ d.title }}" class="input"></div>
+    <div><label class="label">Value</label><input name="value" value="{{ d.value or '' }}" class="input" inputmode="decimal"></div>
+    <div><label class="label">Owner</label><select name="owner_id" class="input"><option value="">—</option>{% for u in users %}<option value="{{ u.id }}" {% if d.owner_id == u.id %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}</select></div>
+    {% if d.pipeline.key == 'retail_sale' %}<div><label class="label">Shopify draft order #</label><input name="shopify_draft_order_id" value="{{ d.shopify_draft_order_id or '' }}" class="input"></div>{% endif %}
+    <div class="sm:col-span-2 lg:col-span-4"><label class="label">Notes</label><textarea name="notes" rows="3" class="input">{{ d.notes or '' }}</textarea></div>
+    <div class="flex gap-2 sm:col-span-2 lg:col-span-4"><button class="btn btn-primary">Save</button><button type="button" class="btn" @click="edit=false">Cancel</button></div>
+  </form>
+
+  <dialog x-ref="event" class="w-full max-w-md rounded-xl p-0 backdrop:bg-black/40 dark:bg-stone-900 dark:text-stone-100">
+    <form hx-post="{{ url_for('deal_event', deal_id=d.id) }}" hx-target="#flash" class="card-pad grid gap-3">
+      <h2>Schedule on my Outlook calendar</h2>
+      <div><label class="label">What</label><input name="subject" class="input" value="{{ 'In-home consult' if d.pipeline.key == 'retail_sale' else 'Meeting' }} · {{ c.full_name if c else d.title }}" required></div>
+      <div class="grid grid-cols-2 gap-3"><div><label class="label">When</label><input name="start" type="datetime-local" class="input" required></div><div><label class="label">Minutes</label><input name="minutes" type="number" value="60" class="input"></div></div>
+      <div><label class="label">Where</label><input name="location" class="input" value="{{ (c.address1 ~ ', ' ~ c.city) if c and c.address1 else '' }}"></div>
+      {% if c and c.email %}<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="invite_contact" value="true"> Send {{ c.first_name or 'them' }} an invite</label>{% endif %}
+      <div class="flex justify-end gap-2"><button type="button" class="btn" @click="$refs.event.close()">Cancel</button><button class="btn btn-primary">Add to calendar</button></div>
+    </form>
+  </dialog>
+</div>
+
+<div id="flash"></div>
+
+<!-- Stage stepper -->
+<div class="card mb-5 overflow-x-auto">
+  <div class="flex min-w-max items-stretch">
+    {% for s in d.pipeline.stages %}
+    {% set is_current = s.id == d.stage_id %}
+    {% set passed = s.sort_order < d.stage.sort_order and not d.stage.is_closed %}
+    <form method="post" action="{{ url_for('deal_stage', deal_id=d.id) }}" class="flex-1 stage-{{ s.color or 'slate' }}" {% if s.is_lost %}onsubmit="const r=prompt('Why was it lost? (optional)'); if(r===null) return false; this.lost_reason.value=r;"{% endif %}>
+      <input type="hidden" name="stage_id" value="{{ s.id }}"><input type="hidden" name="lost_reason" value="">
+      <button {% if not can_edit or is_current %}disabled{% endif %} class="flex w-full min-w-28 flex-col items-center gap-1 border-b-2 px-3 py-3 text-xs transition {% if is_current %}border-[var(--c)] font-semibold text-stone-900 dark:text-white{% elif passed %}border-stone-200 text-stone-500 dark:border-stone-700{% else %}border-transparent text-stone-500 hover:bg-stone-50 dark:hover:bg-stone-800{% endif %}">
+        <span class="stage-dot {% if not is_current and not passed %}opacity-40{% endif %}"></span>{{ s.name }}
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+  <div class="muted flex flex-wrap gap-x-4 px-4 py-2 text-xs">
+    <span>In <b>{{ d.stage.name }}</b> for {{ d.days_in_stage }} day{{ 's' if d.days_in_stage != 1 }}</span>
+    <span>Opened {{ d.opened_at|date }}</span>
+    {% if d.owner %}<span>Owner {{ d.owner.display_name }}</span>{% endif %}
+    {% if d.value %}<span>{{ d.value|money }}</span>{% endif %}
+    {% if d.lost_reason %}<span class="text-rose-600">Lost: {{ d.lost_reason }}</span>{% endif %}
+    {% if d.parent %}<span>From <a href="{{ url_for('deal', deal_id=d.parent.id) }}" class="hover:underline">{{ d.parent.pipeline.name }} #{{ d.parent.id }}</a></span>{% endif %}
+    {% for ch in d.children %}<span>→ <a href="{{ url_for('deal', deal_id=ch.id) }}" class="hover:underline">{{ ch.pipeline.name }} #{{ ch.id }}</a></span>{% endfor %}
+  </div>
+</div>
+
+<div class="grid gap-5 lg:grid-cols-3">
+  <div class="space-y-5 lg:col-span-2">
+    {% if d.pipeline.kind == 'pitch' and d.touchpoint %}
+    {% set tp = d.touchpoint %}
+    <section class="card card-pad border-l-4 border-l-amber-400">
+      <h2 class="mb-1">Reservation</h2>
+      <div class="text-lg font-medium">{{ tp.occurred_at|dt('%A, %B %-d · %-I:%M %p') }}</div>
+      <div class="muted text-sm">Party of {{ tp.party_size or '?' }}{% if tp.location %} · {{ tp.location }}{% endif %}{% if tp.status %} · {{ tp.status }}{% endif %}</div>
+      {% set prior = c.touchpoints|selectattr('id','ne',tp.id)|list if c else [] %}
+      <div class="mt-2 text-sm">
+        {% if prior %}<span class="badge badge-amber">Returning guest · {{ prior|length }} prior visit{{ 's' if prior|length != 1 }}</span>{% else %}<span class="badge badge-sky">First visit</span>{% endif %}
+        {% if c and c.is_furniture_customer %}<span class="badge badge-brand">Already a furniture customer</span>{% endif %}
+        {% if c and not c.email %}<span class="badge badge-rose">No email on file — call or greet in person</span>{% endif %}
+      </div>
+      {% if pitch and pitch.offer %}<div class="muted mt-2 text-xs">Offer: {{ pitch.offer.name }}</div>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if can_edit and c %}
+    <form hx-post="{{ url_for('contact_note', contact_id=c.id) }}" hx-target="#timeline" hx-swap="afterbegin" class="card card-pad" x-data="{kind:'note'}" @htmx:after-request="$el.querySelector('textarea').value=''">
+      <input type="hidden" name="deal_id" value="{{ d.id }}">
+      <div class="mb-2 flex gap-1">
+        {% for k, lbl in [('note','Note'),('call','Call'),('meeting','Meeting'),('email','Email')] %}
+        <button type="button" class="btn btn-sm" :class="kind==='{{ k }}' ? 'btn-primary' : 'btn-ghost'" @click="kind='{{ k }}'">{{ lbl }}</button>
+        {% endfor %}
+        <input type="hidden" name="kind" :value="kind">
+      </div>
+      <textarea name="body" rows="2" class="input" placeholder="What happened?" required @keydown.meta.enter="$el.form.requestSubmit()" @keydown.ctrl.enter="$el.form.requestSubmit()"></textarea>
+      <div class="mt-2 flex justify-end"><button class="btn btn-primary btn-sm">Save</button></div>
+    </form>
+    {% endif %}
+
+    <section class="card">
+      <div class="px-4 pt-4 sm:px-5"><h2>Activity</h2></div>
+      <ul id="timeline" class="divide-y divide-stone-100 px-4 sm:px-5 dark:divide-stone-800">
+        {% set hide_deal = True %}
+        {% for a in d.activities %}{% with kind='activity', item=a %}{% include "partials/timeline_item.html" %}{% endwith %}{% else %}
+        <li class="muted py-6 text-center text-sm">Nothing yet.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="space-y-5">
+    {% with files=d.files, target={'deal_id': d.id} %}{% include "partials/files_panel.html" %}{% endwith %}
+    <section class="card card-pad">
+      <h2 class="mb-2">Tasks</h2>
+      <ul class="divide-y divide-stone-100 dark:divide-stone-800">
+        {% for t in open_tasks %}{% include "partials/task_row.html" %}{% else %}<li class="muted py-2 text-sm">No open tasks.</li>{% endfor %}
+      </ul>
+      {% if can_edit %}
+      <form method="post" action="{{ url_for('deal_task', deal_id=d.id) }}" class="mt-2 grid gap-2">
+        <input name="title" placeholder="Add a task…" class="input" required>
+        <div class="flex gap-2"><input name="due" type="datetime-local" class="input"><button class="btn btn-sm">Add</button></div>
+      </form>
+      {% endif %}
+      {% if done_tasks %}
+      <details class="mt-2"><summary class="muted cursor-pointer text-xs">Done ({{ done_tasks|length }})</summary>
+        <ul class="divide-y divide-stone-100 dark:divide-stone-800">{% for t in done_tasks %}{% include "partials/task_row.html" %}{% endfor %}</ul></details>
+      {% endif %}
+    </section>
+    {% if d.notes %}<section class="card card-pad"><h2 class="mb-1">Notes</h2><div class="prose-sm whitespace-pre-wrap">{{ d.notes }}</div></section>{% endif %}
+    {% if d.stage.cadence %}
+    <section class="card card-pad">
+      <h2 class="mb-1">What happens in {{ d.stage.name }}</h2>
+      <ul class="muted space-y-1 text-xs">{% for cd in d.stage.cadence %}<li>+{{ cd.offset_hours // 24 if cd.offset_hours >= 24 else cd.offset_hours }}{{ 'd' if cd.offset_hours >= 24 else 'h' }} · {{ cd.title }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+<div id="modal"></div>
+{% endblock %}

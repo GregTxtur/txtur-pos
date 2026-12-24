@@ -1,0 +1,21 @@
+<div class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-6" x-data @click.self="$el.remove()">
+  <form hx-post="{{ url_for('deal_compose_send', deal_id=d.id) }}" hx-target="#flash" hx-swap="innerHTML" @htmx:after-request="if(event.detail.successful) $root.remove()"
+        class="card card-pad flex max-h-[92vh] w-full max-w-2xl flex-col gap-3 rounded-b-none sm:rounded-b-xl">
+    <div class="flex items-center justify-between">
+      <h2>Personal invitation</h2>
+      <button type="button" class="btn btn-ghost btn-sm" @click="$root.remove()">✕</button>
+    </div>
+    {% if no_email %}
+    <div class="rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-900/30 dark:text-rose-200">No email address for this guest. Call them, or greet them at the host stand — and log it as a call.</div>
+    {% elif no_consent %}
+    <div class="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">This guest did not opt in to emails from us. A personal, one-to-one note about their own reservation is a service message, not marketing — keep it that way.</div>
+    {% endif %}
+    <div><label class="label">To</label><input name="to" value="{{ to }}" class="input" type="email"></div>
+    <div><label class="label">Subject</label><input name="subject" value="{{ subject }}" class="input"></div>
+    <div class="min-h-0 flex-1"><label class="label">Message — edit freely, make it yours</label><textarea name="body" rows="12" class="input font-sans leading-relaxed">{{ body }}</textarea></div>
+    <div class="flex items-center justify-between gap-2">
+      <span class="muted text-xs">Creates a draft in <b>your</b> Outlook. Nothing is sent until you send it.</span>
+      <button class="btn btn-primary" {% if no_email %}disabled{% endif %}>Create draft in Outlook</button>
+    </div>
+  </form>
+</div>

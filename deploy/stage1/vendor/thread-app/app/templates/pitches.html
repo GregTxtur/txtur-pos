@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Pitches · {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="mb-1">Pitches</h1>
+<p class="muted mb-5 max-w-2xl text-sm">A Pitch is a standing way we turn one kind of guest into another. Each one has its own board; cards are created automatically and assigned round-robin to the pitch roster. Every message is written and sent by a person.</p>
+
+<div class="grid gap-5 lg:grid-cols-3">
+  <div class="space-y-5 lg:col-span-2">
+    {% for p in pitches %}
+    <section class="card card-pad" x-data="{edit:false}">
+      <div class="flex flex-wrap items-start gap-2">
+        <div class="min-w-0 flex-1">
+          <h2>{{ p.name }} {% if not p.active %}<span class="badge badge-stone">paused</span>{% endif %}</h2>
+          <div class="muted text-xs">{{ p.lob_from|lob }} → {{ p.lob_to|lob }} · looks {{ (p.trigger or {}).get('lookahead_days', 7) }} days ahead{% if p.offer %} · offer: {{ p.offer.name }}{% endif %}</div>
+          {% if p.description %}<p class="mt-2 text-sm">{{ p.description }}</p>{% endif %}
+        </div>
+        <div class="flex gap-2">
+          <a href="{{ url_for('board', key=p.pipeline.key) }}" class="btn btn-sm">Board</a>
+          {% if user.has_role('sales','marketing') %}<form method="post" action="{{ url_for('pitch_run', pitch_id=p.id) }}"><button class="btn btn-primary btn-sm">Run now</button></form>{% endif %}
+          {% if user.has_role('admin','marketing') %}<button class="btn btn-sm" @click="edit=!edit">Edit template</button>{% endif %}
+        </div>
+      </div>
+      <form x-show="edit" x-cloak method="post" action="{{ url_for('pitch_update', pitch_id=p.id) }}" class="mt-4 grid gap-3">
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="sm:col-span-2"><label class="label">Subject</label><input name="message_subject" value="{{ p.message_subject or '' }}" class="input"></div>
+          <div><label class="label">Look ahead (days)</label><input name="lookahead_days" type="number" min="1" max="60" value="{{ (p.trigger or {}).get('lookahead_days', 7) }}" class="input"></div>
+        </div>
+        <div><label class="label">Message template</label><textarea name="message_template" rows="12" class="input font-sans">{{ p.message_template or '' }}</textarea>
+          <div class="muted mt-1 text-xs">Placeholders: <code>{{ '{{ first_name }}' }}</code> <code>{{ '{{ party_size }}' }}</code> <code>{{ '{{ location }}' }}</code> <code>{{ '{{ reservation_date }}' }}</code> <code>{{ '{{ reservation_time }}' }}</code> <code>{{ '{{ sender_first_name }}' }}</code></div></div>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="active" value="true" {% if p.active %}checked{% endif %}> Active (cards are created automatically)</label>
+        <div class="flex gap-2"><button class="btn btn-primary">Save</button><button type="button" class="btn" @click="edit=false">Cancel</button></div>
+      </form>
+    </section>
+    {% endfor %}
+  </div>
+
+  <section class="card card-pad self-start">
+    <h2 class="mb-2">Upcoming reservations</h2>
+    <p class="muted mb-2 text-xs">Next {{ 7 }} days, from imports and the reservation feed.</p>
+    <ul class="divide-y divide-stone-100 text-sm dark:divide-stone-800">
+      {% for t in upcoming %}
+      <li class="flex items-center justify-between gap-2 py-2">
+        <a href="{{ url_for('contact', contact_id=t.contact.id) }}" class="truncate hover:underline">{{ t.contact.full_name }}</a>
+        <span class="muted shrink-0 text-xs">{{ t.occurred_at|dt('%a %-d · %-I:%M %p') }} · {{ t.party_size or '?' }}</span>
+      </li>
+      {% else %}<li class="muted py-4 text-center">None yet — <a href="{{ url_for('imports') }}" class="underline">import a reservation export</a>.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

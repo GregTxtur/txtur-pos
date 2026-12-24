@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your room and you — TXTUR</title>
+<link rel="stylesheet" href="/homeowner/landing.css?v=20261222b">
+<script defer src="/homeowner/landing.js?v=20261222b"></script>
+</head>
+<body>
+<div class="homeowner-shell">
+<header class="brand">
+  <a href="/" data-home aria-label="TXTUR home"><img src="/homeowner/wordmark.svg" alt="TXTUR"></a>
+  <a href="/" data-home class="explore">Explore TXTUR <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+  <div id="welcome">
+    <section class="intro">
+      <h1>Your room and <em>you.</em><br>In good hands.</h1>
+      <p class="lede">One piece or the whole place.<br>We’ll help you find what fits.</p>
+      <p class="note">Bring a floor plan, photos, or your ideas.</p>
+      <button class="primary" type="button" data-preference="Showroom">Plan your showroom visit</button>
+    </section>
+    <section class="visit">
+      <h2>Make yourself at home.</h2>
+      <ul>
+        <li>Dedicated time with a design professional</li>
+        <li>Digital room planning</li>
+        <li>Furniture to try in person</li>
+        <li>Over 1,000 materials and finishes</li>
+        <li>Samples to take home</li>
+        <li>Complimentary refreshments from <a href="https://www.txtur.com/stock/" rel="noreferrer">Stock Bistro &amp; Bar</a></li>
+      </ul>
+    </section>
+    <section class="other">
+      <h2>Let’s find what works for you.</h2>
+      <button type="button" class="secondary" data-preference="Remote">Request a remote consultation</button>
+      <button type="button" class="secondary" data-preference="In-home">Request an in-home consultation</button>
+    </section>
+  </div>
+  <section class="form-card" id="request" hidden>
+    <div id="form-content">
+      <button type="button" class="back" id="form-back">‹ Back</button>
+      <h2 id="form-title">Request a consultation</h2>
+      <p class="form-note" id="form-description">Let’s find a time for you to explore furniture and materials with our team.</p>
+      <p class="beta-note">Beta test · Use fictional details and an email ending in .invalid.</p>
+      <form id="consultation" method="post" action="/api/homeowner/request">
+        <input type="hidden" name="preference">
+        <label>Name *<input placeholder="Your name" name="name" autocomplete="name" maxlength="100" required></label>
+        <label>Email *<input placeholder="you@example.com" name="email" type="email" autocomplete="email" maxlength="255" required></label>
+        <label id="zip-field">ZIP code *<input placeholder="ZIP code" name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required></label>
+        <div class="optional-address"><details id="address-optional"><summary>+ Add address (optional)</summary></details><div id="address-fields" hidden><label id="street-field">Street address<input placeholder="Street address" name="address" autocomplete="street-address" maxlength="255"></label><div class="address-row" id="city-row"><label id="city-field">City<input placeholder="City" name="city" autocomplete="address-level2" maxlength="100"></label><label id="state-field">State<input placeholder="VA" name="state" autocomplete="address-level1" maxlength="40"></label></div></div></div>
+        <fieldset class="homeowner-choices"><legend>What are you looking to furnish? <span>Optional · choose one</span></legend>
+          <label><input type="radio" name="scope" value="single_piece">A single piece of furniture</label><label><input type="radio" name="scope" value="one_room">One room</label><label><input type="radio" name="scope" value="several_rooms">Several rooms</label><label><input type="radio" name="scope" value="entire_home">An entire home</label><label><input type="radio" name="scope" value="exploring">Still exploring</label></fieldset>
+        <details><summary>+ Add a note (optional)</summary><label>Note<textarea name="shopping" maxlength="1000" rows="3"></textarea></label></details>
+        <fieldset class="homeowner-choices"><legend>Do you have a preferred day and time? <span>Optional</span></legend><label><input type="radio" name="timing" value="flexible" checked>I’m flexible</label><label><input type="radio" name="timing" value="preferred">I have a preference</label><div id="preferred-time" class="address-row" hidden><label>Preferred date<input type="date" name="preferredDate"></label><label>Time window<select name="preferredWindow"><option value="">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label></div><p class="form-note">We’ll try to accommodate your preference and contact you to confirm the appointment.</p></fieldset>
+        <p id="form-status" role="status" aria-live="polite"></p>
+        <button type="submit" class="primary" disabled>Request showroom visit</button>
+        <p class="form-footer">Our team will be in touch to confirm the next step.</p>
+      </form>
+    </div>
+  </section>
+</main>
+<footer>Custom furniture made in Roanoke, Virginia.</footer>
+</div>
+<script type="application/json" id="homeowner-context"></script>
+</body>
+</html>

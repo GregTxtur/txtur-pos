@@ -1,0 +1,137 @@
+{% macro hidden() -%}
+<input type="hidden" name="conv_id" value="{{ conv_id }}"><input type="hidden" name="cw_contact_id" value="{{ cw_contact_id }}">
+<input type="hidden" name="email" value="{{ email }}"><input type="hidden" name="phone" value="{{ phone }}"><input type="hidden" name="referer" value="{{ referer }}">
+{%- endmacro %}
+<div id="panel-body" class="space-y-3" hx-target="#panel-body" hx-swap="outerHTML">
+{% if flash %}<div class="rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">{{ flash }}</div>{% endif %}
+
+{# ---- Who ---- #}
+<div class="card p-3">
+  {% if contact and not is_placeholder %}
+  <div class="flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="truncate text-base font-semibold">{{ contact.full_name }}</div>
+      <div class="muted truncate text-xs">{{ contact.email or '' }}{% if contact.email and contact.phone %} · {% endif %}{{ contact.phone|phone }}</div>
+    </div>
+    <a href="{{ url_for('contact', contact_id=contact.id) }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm shrink-0" hx-boost="false">Open in CRM ↗</a>
+  </div>
+  <div class="mt-2 flex flex-wrap gap-1">
+    {% if contact.is_furniture_customer or contact.order_count %}
+      <span class="badge badge-brand">Furniture customer · {{ contact.order_count or 0 }} order{{ '' if contact.order_count == 1 else 's' }}{% set sp = (contact.spend_retail_calc or contact.spend_retail) %}{% if sp %} · {{ sp|money }}{% endif %}</span>
+    {% else %}
+      <span class="badge badge-stone">No furniture orders yet</span>
+    {% endif %}
+    {% if contact.is_restaurant_guest %}<span class="badge badge-amber">Stock guest</span>{% endif %}
+    {% if contact.is_hotel_guest %}<span class="badge badge-amber">FS1 guest</span>{% endif %}
+    {% for t in contact.tags or [] if t in ('trade','commercial') %}<span class="badge badge-violet">{{ t }}</span>{% endfor %}
+    {% if contact.contact_type %}<span class="badge badge-stone">{{ contact.contact_type_label }}</span>{% endif %}
+    {% if contact.owner %}<span class="badge badge-sky">Txtur contact: {{ contact.owner.display_name }}</span>{% endif %}
+    {% if contact.last_order_at %}<span class="badge badge-stone">last order {{ contact.last_order_at|dt('%b %Y') }}</span>{% endif %}
+  </div>
+  {% if open_deals %}
+  <div class="mt-2 space-y-1">
+    {% for d in open_deals %}
+    <div class="flex items-center justify-between text-xs">
+      <span><span class="font-medium">{{ d.pipeline.name }}</span> · {{ d.stage.name }} <span class="muted">· {{ d.days_in_stage }}d</span></span>
+      <span class="muted">{{ d.owner.display_name if d.owner else 'unassigned' }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if recent %}
+  <details class="mt-2">
+    <summary class="muted cursor-pointer text-xs">Recent history ({{ contact.activities|length }})</summary>
+    <ul class="mt-1 space-y-1 text-xs">
+      {% for a in recent %}<li class="truncate"><span class="muted">{{ a.occurred_at|ago }}</span> · {{ {'note':'note','call':'call','email':'email','meeting':'meeting','chat':'chat','stage_change':'moved','system':''}.get(a.kind, a.kind) }} {{ a.subject or (a.body or '')|truncate(60) }}</li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  {% else %}
+  <div class="text-base font-semibold">{% if contact %}Web visitor{% else %}New visitor{% endif %}</div>
+  <div class="muted mb-2 text-xs">{% if contact %}Not identified yet — the chat is saved on a placeholder contact until they share an email or phone.{% else %}Not in the CRM yet. Loads once Chatwoot posts the first message.{% endif %}</div>
+  {% if contact %}
+  <details>
+    <summary class="cursor-pointer text-xs font-medium text-brand-700 dark:text-brand-200">They told me who they are…</summary>
+    <form hx-post="{{ url_for('chat_panel_identify') }}" class="mt-2 grid grid-cols-2 gap-1.5">
+      <input type="hidden" name="conv_id" value="{{ conv_id }}"><input type="hidden" name="cw_contact_id" value="{{ cw_contact_id }}"><input type="hidden" name="referer" value="{{ referer }}">
+      <input name="first_name" class="input" placeholder="First"><input name="last_name" class="input" placeholder="Last">
+      <input name="email" type="email" class="input" placeholder="Email"><input name="phone" class="input" placeholder="Phone">
+      <button class="btn btn-primary btn-sm col-span-2">Save to CRM</button>
+    </form>
+  </details>
+  {% endif %}
+  {% endif %}
+</div>
+
+{# ---- Where from ---- #}
+<div class="card p-3">
+  <div class="muted mb-0.5 text-[11px] uppercase tracking-wide">Chatting from</div>
+  <div class="text-sm font-medium">{{ page.label }}</div>
+  {% if page.url %}<a href="{{ page.url }}" target="_blank" rel="noopener" class="muted block truncate text-xs hover:underline" hx-boost="false">{{ page.path or page.url }}</a>{% endif %}
+  {% if act and act.meta and act.meta.get('labels') %}<div class="mt-1 flex flex-wrap gap-1">{% for l in act.meta.get('labels') %}<span class="badge badge-violet">{{ l }}</span>{% endfor %}</div>{% endif %}
+</div>
+
+{% if contact %}
+{# ---- Follow-up ---- #}
+<div class="card p-3">
+  <div class="muted mb-1.5 text-[11px] uppercase tracking-wide">Follow-up</div>
+  {% if task %}
+  <div class="text-sm">{{ task.title }}</div>
+  <div class="muted text-xs">{{ task.owner.display_name if task.owner else 'unassigned' }} · due {{ task.due_label }}{% if task.done_at %} · done{% endif %}</div>
+  {% else %}
+  <form hx-post="{{ url_for('chat_panel_task') }}" class="space-y-1.5">
+    {{ hidden() }}
+    <div class="grid grid-cols-2 gap-1.5">
+      <select name="label" class="input">
+        <option value="">What kind?</option>
+        <option value="lead">Furniture lead</option>
+        <option value="showroom">Showroom visit</option>
+        <option value="trade">Trade / designer</option>
+        <option value="commercial">Commercial / B2B</option>
+        <option value="service">Service question</option>
+      </select>
+      <select name="due" class="input">
+        <option value="today">Due today</option><option value="tomorrow">Tomorrow</option><option value="3d">In 3 days</option><option value="week">Next week</option>
+      </select>
+    </div>
+    <select name="owner_id" class="input w-full">
+      <option value="{{ user.id }}">Me ({{ user.display_name }})</option>
+      <option value="roster">Showroom round-robin</option>
+      {% if trade_owner %}<option value="trade">Trade owner ({{ trade_owner.display_name }})</option>{% endif %}
+      <optgroup label="Someone specific">{% for u in users if u.id != user.id %}<option value="{{ u.id }}">{{ u.display_name }}</option>{% endfor %}</optgroup>
+    </select>
+    <input name="title" class="input w-full" placeholder="Task title (optional — made from the chat)">
+    <button class="btn btn-primary btn-sm w-full">Create follow-up task</button>
+  </form>
+  {% endif %}
+</div>
+
+{# ---- Deal + flags ---- #}
+<div class="card p-3">
+  {% set open_retail = open_deals|selectattr('pipeline.key','equalto','retail_sale')|list|first %}
+  {% if open_retail %}
+  <div class="text-xs"><span class="font-medium">Retail Sale</span> already open · {{ open_retail.stage.name }}</div>
+  {% elif is_placeholder %}
+  <div class="muted text-xs">Open a deal once they've shared an email or phone.</div>
+  {% elif retail %}
+  <form hx-post="{{ url_for('chat_panel_deal') }}" class="flex gap-1.5" hx-confirm="Open a Retail Sale deal at {{ retail.stages[0].name }} for {{ contact.full_name }}?">
+    {{ hidden() }}
+    <select name="owner_id" class="input flex-1"><option value="{{ user.id }}">Me</option>{% for u in users if u.id != user.id %}<option value="{{ u.id }}">{{ u.display_name }}</option>{% endfor %}</select>
+    <button class="btn btn-accent btn-sm">Open Retail Sale deal</button>
+  </form>
+  {% endif %}
+  <div class="mt-2 flex flex-wrap gap-1">
+    {% for l in labels %}
+    <form hx-post="{{ url_for('chat_panel_flag') }}">{{ hidden() }}<input type="hidden" name="label" value="{{ l }}"><button class="badge badge-stone hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-900/40" title="Tag the contact and label the Chatwoot conversation">+ {{ l }}</button></form>
+    {% endfor %}
+  </div>
+</div>
+
+{# ---- Note ---- #}
+<form hx-post="{{ url_for('chat_panel_note') }}" class="card p-3">
+  {{ hidden() }}
+  <textarea name="body" rows="2" class="input w-full" placeholder="Note for the CRM timeline (not visible to the visitor)"></textarea>
+  <button class="btn btn-ghost btn-sm mt-1.5">Save note</button>
+</form>
+{% endif %}
+</div>

@@ -1,0 +1,52 @@
+<section class="space-y-3" aria-label="OpenTable reservations">
+  <h2 class="text-lg font-semibold">Reservations</h2>
+  {% if reservation_days %}
+  <p class="muted text-sm">Imported visit dates · {{ (reservation_days | min).strftime('%b %d, %Y') }} – {{ (reservation_days | max).strftime('%b %d, %Y') }}</p>
+  {% for day, visits in reservation_days | dictsort(reverse=true) %}
+  {% set covers = (visits | rejectattr('party_size', 'none') | sum(attribute='party_size')) %}
+  <section class="card p-4">
+    <header class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+      <h3 class="font-semibold">{{ day.strftime('%A, %B %-d') }}</h3>
+      <p class="muted text-sm">{{ visits | length }} OpenTable {{ 'party' if visits | length == 1 else 'parties' }} · {{ covers }} recorded {{ 'cover' if covers == 1 else 'covers' }}</p>
+    </header>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm" style="table-layout: fixed; min-width: 26rem;">
+        <colgroup>
+          <col style="width: 19%;">
+          <col style="width: 39%;">
+          <col style="width: 17%;">
+          <col style="width: 25%;">
+        </colgroup>
+        <thead class="muted">
+          <tr>
+            <th scope="col" class="pb-2 pr-3">Time</th>
+            <th scope="col" class="pb-2 pr-3">Guest</th>
+            <th scope="col" class="pb-2 pr-3">Party size</th>
+            <th scope="col" class="pb-2">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for visit in visits %}
+          {% set details = visit.raw or {} %}
+          <tr class="border-t border-stone-200 dark:border-stone-800">
+            <td class="py-2 pr-3 whitespace-nowrap">{{ visit.occurred_at | dt('%-I:%M %p') }}</td>
+            <td class="py-2 pr-3">
+              {% if details.guest_name %}{{ details.guest_name }}
+              {% elif details.get('source') == 'Walk-in' %}Walk-in{% if details.visit_reference %} {{ details.visit_reference }}{% endif %}
+              {% elif 'guest_name' in details %}Unnamed guest
+              {% else %}{{ visit.contact.full_name }}{% endif %}
+              {% if not location and visit.location %}<span class="muted block text-xs">{{ visit.location }}</span>{% endif %}
+            </td>
+            <td class="py-2 pr-3">{{ visit.party_size if visit.party_size is not none else '—' }}</td>
+            <td class="py-2">{{ visit.status | replace('_', ' ') | capitalize if visit.status else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+  {% else %}
+  <p class="muted text-sm">No reservations in the CRM yet.</p>
+  {% endif %}
+</section>

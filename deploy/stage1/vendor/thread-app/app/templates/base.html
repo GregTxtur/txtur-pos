@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{{ app_name }}{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=1">
+<script src="{{ url_for('static', path='htmx.min.js') }}" defer></script>
+<script src="{{ url_for('static', path='alpine.min.js') }}" defer></script>
+<script src="{{ url_for('static', path='sortable.min.js') }}" defer></script>
+<meta name="htmx-config" content='{"defaultSwapStyle":"outerHTML","scrollBehavior":"instant"}'>
+</head>
+<body class="h-full" hx-boost="true" hx-headers='{"X-Requested-With":"htmx"}'>
+{% set nav = [
+  ('home', 'Today', 'M3 12l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'),
+  ('boards', 'Boards', 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z'),
+  ('contacts', 'Contacts', 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 20a8 8 0 0 1 16 0'),
+  ('accounts', 'Firms', 'M3 21h18M5 21V7l7-4 7 4v14M9 9h1M9 13h1M14 9h1M14 13h1M9 17h6'),
+  ('tasks', 'Tasks', 'M9 12l2 2 4-4M5 5h14v14H5z'),
+  ('orders', 'Orders', 'M6 2h12l2 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zM4 7h16M9 11a3 3 0 0 0 6 0'),
+  ('pitches', 'Pitches', 'M8 21h8M12 17v4M5 3h14l-1 8a6 6 0 0 1-12 0z'),
+  ('imports', 'Imports', 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3'),
+] %}
+{% if user and user.has_role('admin') %}
+  {% set nav = nav[:1] + [('bistro', 'Bistro', 'M4 3v7a3 3 0 0 0 6 0V3M7 3v18M19 3c-2 2-3 5-3 9h3m0-9v18')] + nav[1:] %}
+{% endif %}
+{% if user and pos_quotes_enabled is defined and pos_quotes_enabled() %}
+  {% set nav = nav[:1] + [('pos_quotes', 'Draft quotes', 'M6 3h9l3 3v15H6zM9 11h6m-6 4h6')] + nav[1:] %}
+{% endif %}
+{% set bistro_only = user and user.has_role('bistro_richmond') and not user.has_role('admin') %}
+{% if bistro_only %}
+  {% set nav = [('bistro', 'Bistro', 'M4 3v7a3 3 0 0 0 6 0V3M7 3v18M19 3c-2 2-3 5-3 9h3m0-9v18')] %}
+{% endif %}
+{% set current = request.url.path %}
+<div class="flex min-h-full">
+  <!-- Sidebar (desktop) -->
+  <aside class="hidden w-56 shrink-0 flex-col border-r border-stone-200 bg-stone-100 px-3 py-4 md:flex dark:border-stone-800 dark:bg-stone-950">
+    <a href="{{ url_for('home') }}" class="mb-6 flex items-center gap-2 px-2">
+      {% if bistro_only %}
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 font-bold text-white">T</span>
+      <span class="text-base font-semibold tracking-tight">TXTUR</span>
+      {% else %}
+      <img src="{{ url_for('static', path='thread-wordmark.svg') }}" alt="Thread" width="130" height="26">
+      {% endif %}
+    </a>
+    <nav class="flex flex-1 flex-col gap-1">
+      {% for name, label, path in nav %}
+      {% set href = url_for(name) %}
+      <a href="{{ href }}" class="nav-link {% if (name == 'home' and current == '/') or (name != 'home' and current.startswith(href.path) and (name != 'orders' or not current.startswith('/orders/quotes'))) %}active{% endif %}">
+        <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ path }}"/></svg>{{ label }}
+      </a>
+      {% endfor %}
+      {% if user and user.has_role('admin') %}
+      <a href="{{ url_for('admin') }}" class="nav-link {% if current.startswith('/admin') %}active{% endif %}">
+        <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Admin
+      </a>
+      {% endif %}
+    </nav>
+    {% if user %}
+    <div class="mt-4 flex items-center gap-2 px-2">
+      <span class="avatar">{{ user.initials }}</span>
+      <div class="min-w-0 flex-1">
+        <div class="truncate text-sm font-medium">{{ user.display_name }}</div>
+        <div class="flex items-center gap-2 text-xs">
+          <a href="{{ url_for('logout') }}" class="muted hover:underline" hx-boost="false">Sign out</a>
+          {% if not bistro_only %}
+          <form method="post" action="{{ url_for('me_autolog') }}" class="inline" title="Log my Outlook email with CRM contacts to their timelines">
+            <input type="hidden" name="enabled" value="{{ 'false' if user.autolog_email else 'true' }}">
+            <button class="muted hover:underline">· email log {{ 'on' if user.autolog_email else 'off' }}</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Top bar -->
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-stone-200 bg-stone-100/90 px-4 py-2.5 backdrop-blur md:px-6 dark:border-stone-800 dark:bg-stone-950/90">
+      {% if bistro_only %}
+      <a href="{{ url_for('home') }}" class="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 font-bold text-white">T</a>
+      {% else %}
+      <a href="{{ url_for('home') }}" class="shrink-0 md:hidden"><img src="{{ url_for('static', path='thread-wordmark.svg') }}" alt="Thread" width="95" height="19"></a>
+      {% endif %}
+      {% if not bistro_only %}
+      <form action="{{ url_for('search') }}" method="get" class="relative flex-1 max-w-xl" role="search">
+        <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input name="q" value="{{ q or '' }}" placeholder="Search contacts, deals, phone, email…" class="input pl-9" autocomplete="off">
+      </form>
+      {% else %}<a href="{{ url_for('logout') }}" class="muted md:hidden" hx-boost="false">Sign out</a>
+      {% endif %}
+      <div class="flex items-center gap-2">
+        {% block topbar_actions %}{% endblock %}
+        {% if user and not bistro_only and user.has_role('sales','marketing','ops') %}
+        <a href="{{ url_for('contact_new') }}" class="btn btn-primary btn-sm"><span class="text-base leading-none">+</span><span class="hidden sm:inline">Contact</span></a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- Bottom nav (mobile) -->
+<nav class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-8 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-stone-800 dark:bg-stone-900/95">
+  {% for name, label, path in nav %}
+  {% set href = url_for(name) %}
+  <a href="{{ href }}" class="flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium {% if (name == 'home' and current == '/') or (name != 'home' and current.startswith(href.path) and (name != 'orders' or not current.startswith('/orders/quotes'))) %}text-brand-700 dark:text-brand-200{% else %}text-stone-500{% endif %}">
+    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ path }}"/></svg>{{ label }}
+  </a>
+  {% endfor %}
+</nav>
+
+<div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 md:bottom-6"></div>
+<script>
+document.addEventListener('htmx:responseError', e => {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<div class="pointer-events-auto rounded-lg bg-rose-600 px-4 py-2 text-sm text-white shadow-lg">${(e.detail.xhr.responseText||'Something went wrong').replace(/<[^>]+>/g,'').slice(0,200)}</div>`;
+  setTimeout(()=>t.innerHTML='', 5000);
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

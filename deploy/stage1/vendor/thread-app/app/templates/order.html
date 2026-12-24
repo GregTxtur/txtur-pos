@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Order {{ o.display_number }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-start gap-3">
+  <div class="min-w-0 flex-1">
+    <div class="muted text-xs"><a href="{{ url_for('orders') }}" class="hover:underline">Orders</a> · {{ 'Furniture' if o.is_furniture else 'Cash & carry' }}{% if o.location %} · {{ o.location }}{% endif %}</div>
+    <h1>Order {{ o.display_number }} <span class="muted text-base font-normal">{{ o.placed_at|date }}</span></h1>
+    <div class="mt-1 flex flex-wrap items-center gap-2 text-sm">
+      {% with x=o %}{% include "partials/order_status.html" %}{% endwith %}
+      {% if o.payment_status %}<span class="badge badge-stone">{{ o.payment_status }}</span>{% elif o.financial_status %}<span class="badge badge-stone">{{ o.financial_status|replace('_',' ') }}</span>{% endif %}
+      <span class="font-medium">{{ o.total|money }}</span>
+      {% if o.sales_contact %}<span class="muted">sold by {{ o.sales_contact }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="flex gap-2">
+    {% if o.shopify_url %}<a href="{{ o.shopify_url }}" target="_blank" rel="noopener" class="btn btn-sm" hx-boost="false">Open in Shopify ↗</a>{% endif %}
+    <a href="https://airtable.com/{{ 'app0XMkG4uX35gfSt' }}/{{ 'tbl0Jax06Mf1fsU5P' }}" target="_blank" rel="noopener" class="btn btn-sm" hx-boost="false">Airtable ↗</a>
+  </div>
+</div>
+
+<div class="grid gap-5 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="px-4 pt-4 sm:px-5"><h2>Items</h2></div>
+    <table class="table">
+      <thead><tr><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th class="hidden md:table-cell">Cover</th><th class="hidden md:table-cell">Dates</th></tr></thead>
+      <tbody>
+        {% for l in o.lines %}
+        <tr>
+          <td>
+            <div class="flex items-start gap-2">
+              {% if l.photo_url %}<img src="{{ l.photo_url }}" alt="" class="h-10 w-10 rounded object-cover">{% endif %}
+              <div><div class="font-medium">{{ l.product_name }}</div>
+              <div class="muted text-xs">{% if l.so_number %}S.O. {{ l.so_number }}{% endif %}{% if l.sku %} · {{ l.sku }}{% endif %}</div>
+              {% if l.customizations %}<div class="muted mt-0.5 whitespace-pre-wrap text-xs">{{ l.customizations }}</div>{% endif %}</div>
+            </div>
+          </td>
+          <td>{{ l.qty or '' }}</td>
+          <td>{{ l.total|money }}</td>
+          <td>{% with x=l %}{% include "partials/order_status.html" %}{% endwith %}{% if l.status_master %}<div class="muted mt-0.5 text-xs">{{ l.status_master }}</div>{% endif %}</td>
+          <td class="muted hidden md:table-cell text-xs">{{ l.fabric_status or '' }}{% if l.fabric_eta %}<div>ETA {{ l.fabric_eta|date }}</div>{% endif %}</td>
+          <td class="muted hidden md:table-cell text-xs">{% if l.need_date %}<div>Need {{ l.need_date|date }}</div>{% endif %}{% if l.delivery_date %}<div>Deliver {{ l.delivery_date|date }}</div>{% endif %}</td>
+        </tr>
+        {% else %}<tr><td colspan="6" class="muted py-6 text-center">No line items synced.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <div class="space-y-5">
+    <section class="card card-pad">
+      <h2 class="mb-2">Customer</h2>
+      {% if o.contact %}
+      <a href="{{ url_for('contact', contact_id=o.contact.id) }}" class="font-medium hover:underline">{{ o.contact.full_name }}</a>
+      <div class="muted text-sm">{{ o.contact.email or '' }} {{ o.contact.phone|phone }}</div>
+      {% else %}
+      <div class="text-sm">{{ o.customer_name or '—' }}</div><div class="muted text-sm">{{ o.customer_email or '' }} {{ o.customer_phone|phone }}</div>
+      <div class="mt-1 rounded bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">Not matched to a Contact yet.</div>
+      {% endif %}
+      {% if user.has_role('sales','ops') %}
+      <form method="post" action="{{ url_for('order_link', order_id=o.id) }}" class="mt-3 flex gap-2" x-data="{q:''}">
+        <input name="contact_id" type="number" placeholder="Contact ID" class="input w-28" title="Paste a contact's ID from its URL">
+        <button class="btn btn-sm">Link</button>
+      </form>
+      {% endif %}
+      {% if o.delivery_address %}<div class="muted mt-3 text-xs">Deliver to<br><span class="text-stone-700 dark:text-stone-200">{{ o.delivery_address }}</span>{% if o.delivery_type %} · {{ o.delivery_type }}{% endif %}</div>{% endif %}
+      {% if o.notes %}<div class="muted mt-3 whitespace-pre-wrap text-xs">{{ o.notes }}</div>{% endif %}
+    </section>
+    <section class="card card-pad">
+      <h2 class="mb-2">Deals for this customer</h2>
+      {% for d in deals %}
+      <a href="{{ url_for('deal', deal_id=d.id) }}" class="flex items-center justify-between py-1.5 text-sm hover:underline">
+        <span class="truncate">{{ d.pipeline.name }} · {{ d.title }}</span><span class="badge badge-{{ d.stage.color or 'stone' }}">{{ d.stage.name }}</span>
+      </a>
+      {% else %}<p class="muted text-sm">None.</p>{% endfor %}
+    </section>
+    <section class="card card-pad muted text-xs">
+      {% if o.airtable_synced_at %}<div>Airtable synced {{ o.airtable_synced_at|ago }}</div>{% endif %}
+      {% if o.shopify_synced_at %}<div>Shopify synced {{ o.shopify_synced_at|ago }}</div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

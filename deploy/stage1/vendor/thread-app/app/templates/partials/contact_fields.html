@@ -1,0 +1,117 @@
+{#
+  Shared contact fields. Expects: c (Contact or None), f (dict-like fallback values), users, sources,
+  contact_types, phone_labels. Wrap in a <form> with x-data="contactForm(...)" (see below).
+#}
+{% macro val(name) -%}{{ (c[name] if c and c[name] is not none else (f.get(name) or '')) }}{%- endmacro %}
+
+<div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-2">
+  <span class="label mb-0">Record</span>
+  <div class="inline-flex overflow-hidden rounded-lg border border-stone-300 dark:border-stone-700">
+    <label class="cursor-pointer px-3 py-1.5 text-sm" :class="kind==='personal' ? 'bg-brand-600 text-white' : ''"><input type="radio" name="record_kind" value="personal" class="sr-only" x-model="kind"> Personal</label>
+    <label class="cursor-pointer px-3 py-1.5 text-sm" :class="kind==='business' ? 'bg-brand-600 text-white' : ''"><input type="radio" name="record_kind" value="business" class="sr-only" x-model="kind"> Business</label>
+  </div>
+  <div class="ml-auto flex items-center gap-2">
+    <label class="label mb-0">Type</label>
+    <select name="contact_type" class="input w-auto py-1.5" x-model="ctype">
+      <option value="">—</option>
+      {% for k, lbl in contact_types.items() %}<option value="{{ k }}">{{ lbl }}</option>{% endfor %}
+    </select>
+    <input name="contact_type_other" x-show="ctype==='other'" x-cloak value="{{ val('contact_type_other') }}" placeholder="Describe…" class="input w-44 py-1.5">
+  </div>
+</div>
+
+<div><label class="label">First name</label><input name="first_name" value="{{ val('first_name') }}" class="input" autofocus></div>
+<div><label class="label">Last name</label><input name="last_name" value="{{ val('last_name') }}" class="input"></div>
+<div x-show="kind==='business'" x-cloak><label class="label">Title / role</label><input name="title" value="{{ val('title') }}" class="input" placeholder="Principal, Purchasing…"></div>
+<div><label class="label">How did they find us?</label>
+  <select name="source" class="input"><option value="">—</option>{% for s in sources %}<option {% if val('source') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}{% if val('source') and val('source') not in sources %}<option selected>{{ val('source') }}</option>{% endif %}</select></div>
+
+<div class="sm:col-span-2"><label class="label">Email</label><input name="email" type="email" value="{{ val('email') }}" class="input"></div>
+<div><label class="label">Alt email</label><input name="email_alt" type="email" value="{{ val('email_alt') }}" class="input"></div>
+<div><label class="label">Email opt-in</label>
+  {% set ec = c.email_consent if c else f.get('email_consent') %}
+  <select name="email_consent" class="input"><option value="" {% if ec is none or ec == '' %}selected{% endif %}>Unknown</option><option value="yes" {% if ec is true or ec == 'yes' %}selected{% endif %}>Yes</option><option value="no" {% if ec is false or ec == 'no' %}selected{% endif %}>No</option></select></div>
+
+<!-- Phones -->
+<div class="sm:col-span-2 lg:col-span-4">
+  <label class="label">Phone numbers <span class="normal-case tracking-normal">— pick the one to reach them on</span></label>
+  <div class="space-y-2">
+    <template x-for="(ph, i) in phones" :key="i">
+      <div class="flex items-center gap-2">
+        <input type="radio" name="phone_primary" :value="i" x-model.number="primary" class="h-4 w-4 accent-brand-600" title="Primary">
+        <input name="phone_number" type="tel" x-model="ph.number" placeholder="(540) 555-0100" class="input flex-1">
+        <select name="phone_label" x-model="ph.label" class="input w-28">
+          {% for l in phone_labels %}<option>{{ l }}</option>{% endfor %}
+        </select>
+        <button type="button" class="btn btn-ghost btn-sm" @click="removePhone(i)" aria-label="Remove">✕</button>
+      </div>
+    </template>
+  </div>
+  <button type="button" class="btn btn-sm mt-2" @click="phones.push({number:'', label:'Mobile'})">+ Add number</button>
+</div>
+
+<div class="sm:col-span-2"><label class="label">Street address</label><input name="address1" value="{{ val('address1') }}" class="input"></div>
+<div><label class="label">Address 2</label><input name="address2" value="{{ val('address2') }}" class="input"></div>
+<div class="grid grid-cols-3 gap-2">
+  <div class="col-span-1"><label class="label">City</label><input name="city" value="{{ val('city') }}" class="input"></div>
+  <div><label class="label">State</label><input name="state" value="{{ val('state') or 'VA' }}" class="input"></div>
+  <div><label class="label">ZIP</label><input name="postal_code" value="{{ val('postal_code') }}" class="input"></div>
+</div>
+
+<!-- Team Txtur -->
+<div><label class="label">Txtur contact (primary)</label>
+  <select name="owner_id" class="input"><option value="">—</option>{% for u in users %}<option value="{{ u.id }}" {% if (c.owner_id if c else (f.get('owner_id')|int if f.get('owner_id') else user.id)) == u.id %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}</select></div>
+<div><label class="label">Txtur contact (secondary)</label>
+  <select name="owner2_id" class="input"><option value="">—</option>{% for u in users %}<option value="{{ u.id }}" {% if c and c.owner2_id == u.id %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}</select></div>
+<div><label class="label">Est. spend — retail</label><input name="spend_retail" inputmode="decimal" value="{{ val('spend_retail') }}" class="input" placeholder="$"></div>
+<div><label class="label">Est. spend — hospitality</label><input name="spend_hospitality" inputmode="decimal" value="{{ val('spend_hospitality') }}" class="input" placeholder="$"></div>
+
+<!-- Belongs to: firm (business) or household (personal) -->
+{% set a = c.account if c and c.account else None %}
+<div class="sm:col-span-2 lg:col-span-4 rounded-xl border border-dashed border-stone-300 p-3 dark:border-stone-700" x-data="{acctId: '{{ (a.id if a else (f.get('account_id') or '')) }}', acctName: {{ (a.name if a else (f.get('account_name') or ''))|tojson }}, q: ''}"
+     @pickaccount.window="acctId=$event.detail.id; acctName=$event.detail.name; q=''; $refs.res.innerHTML=''">
+  <input type="hidden" name="account_id" :value="acctId">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="label mb-0" x-text="kind==='business' ? 'Firm' : 'Household'"></span>
+    <template x-if="acctId">
+      <span class="badge badge-brand text-sm"><span x-text="acctName"></span> <button type="button" class="ml-1 opacity-70 hover:opacity-100" @click="acctId=''; acctName=''" title="Unlink">✕</button></span>
+    </template>
+    <div class="relative min-w-64 flex-1" x-show="!acctId">
+      <input type="search" x-model="q" :placeholder="kind==='business' ? 'Search existing firms, or type a new name…' : 'Link to an existing household (optional)…'" class="input"
+             hx-get="{{ url_for('account_search') }}" hx-trigger="keyup changed delay:250ms" hx-target="#acct-results" name="q_account" :hx-vals='JSON.stringify({kind: kind==="business" ? "company" : "household"})' autocomplete="off">
+      <div id="acct-results" x-ref="res" class="absolute z-10 mt-1 w-full"></div>
+    </div>
+    <input type="hidden" name="account_new_name" :value="acctId ? '' : q">
+    <span class="muted text-xs" x-show="!acctId && q.length > 1" x-cloak>New <span x-text="kind==='business' ? 'firm' : 'household'"></span> “<span x-text="q"></span>” will be created.</span>
+  </div>
+</div>
+
+<!-- Business -->
+<fieldset x-show="kind==='business'" x-cloak class="sm:col-span-2 lg:col-span-4 rounded-xl border border-stone-200 p-4 dark:border-stone-700">
+  <legend class="px-1 text-sm font-semibold">Business details <span class="muted font-normal">(shared by everyone at the firm)</span></legend>
+  {% set a = c.account if c and c.account and c.account.kind == 'company' else None %}
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div><label class="label">Website</label><input name="biz_website" value="{{ a.website or '' if a else f.get('biz_website','') }}" class="input" placeholder="https://"></div>
+    <div><label class="label">Industry</label>
+      <input name="biz_industry" list="industries" value="{{ a.industry or '' if a else f.get('biz_industry','') }}" class="input">
+      <datalist id="industries"><option>Interior design</option><option>Architecture</option><option>Hospitality</option><option>Senior living</option><option>Healthcare</option><option>Real estate development</option><option>Property management</option><option>Corporate / office</option><option>Retail</option><option>Education</option><option>Government</option></datalist></div>
+    <div><label class="label">Business type</label><input name="biz_type" value="{{ a.business_type or '' if a else f.get('biz_type','') }}" class="input" placeholder="Design firm, GC, developer…"></div>
+    <div><label class="label">Employees</label><select name="biz_employees" class="input">{% set emp = a.employee_count if a else f.get('biz_employees','') %}{% for o in ['', '1-5', '6-20', '21-50', '51-200', '200+'] %}<option {% if emp == o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select></div>
+    <div><label class="label">Main phone</label><input name="biz_phone" type="tel" value="{{ a.phone|phone if a else f.get('biz_phone','') }}" class="input"></div>
+    <div><label class="label">Main email</label><input name="biz_email" type="email" value="{{ a.email or '' if a else f.get('biz_email','') }}" class="input"></div>
+    <div class="sm:col-span-2"><label class="label">Business address</label><input name="biz_address1" value="{{ a.address1 or '' if a else f.get('biz_address1','') }}" class="input"></div>
+    <div class="grid grid-cols-3 gap-2 sm:col-span-2">
+      <div><label class="label">City</label><input name="biz_city" value="{{ a.city or '' if a else f.get('biz_city','') }}" class="input"></div>
+      <div><label class="label">State</label><input name="biz_state" value="{{ a.state or '' if a else f.get('biz_state','') }}" class="input"></div>
+      <div><label class="label">ZIP</label><input name="biz_postal_code" value="{{ a.postal_code or '' if a else f.get('biz_postal_code','') }}" class="input"></div>
+    </div>
+    <div><label class="label">Payment terms</label><select name="biz_terms" class="input">{% set terms = a.payment_terms if a else f.get('biz_terms','') %}{% for o in ['', 'Prepaid', '50% deposit', 'Net 15', 'Net 30', 'Net 45', 'Net 60'] %}<option {% if terms == o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select></div>
+    <div><label class="label">Billing email</label><input name="biz_billing_email" type="email" value="{{ a.billing_email or '' if a else f.get('biz_billing_email','') }}" class="input"></div>
+    <div class="sm:col-span-2"><label class="label">Billing address (if different)</label><input name="biz_billing_address" value="{{ a.billing_address or '' if a else f.get('biz_billing_address','') }}" class="input"></div>
+    <label class="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="biz_resale" value="true" {% if (a and a.resale_certificate) or f.get('biz_resale') == 'true' %}checked{% endif %}> Resale / tax-exempt certificate on file</label>
+    <div class="sm:col-span-2 lg:col-span-4"><label class="label">About the business</label><textarea name="biz_description" rows="2" class="input" placeholder="What they do, who they serve, how we work with them.">{{ a.description or '' if a else f.get('biz_description','') }}</textarea></div>
+  </div>
+</fieldset>
+
+<div class="sm:col-span-2 lg:col-span-4"><label class="label">Tags (comma separated)</label><input name="tags" value="{{ c.tags|join(', ') if c else f.get('tags','') }}" class="input"></div>
+<div class="sm:col-span-2 lg:col-span-4"><label class="label">Notes</label><textarea name="notes" rows="3" class="input" placeholder="What are they furnishing? Who referred them? Anything that helps the next person.">{{ val('notes') }}</textarea></div>

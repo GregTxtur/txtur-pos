@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Tasks · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <h1>Tasks</h1>
+  <form method="get" class="ml-auto flex items-center gap-2" hx-boost="true">
+    <select name="who" class="input w-auto" onchange="this.form.submit()">
+      <option value="me" {% if who=='me' %}selected{% endif %}>Mine</option>
+      <option value="all" {% if who=='all' %}selected{% endif %}>Everyone</option>
+      {% for u in users %}<option value="{{ u.id }}" {% if who == u.id|string %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}
+    </select>
+    <select name="when" class="input w-auto" onchange="this.form.submit()">
+      <option value="open" {% if when=='open' %}selected{% endif %}>Open</option>
+      <option value="done" {% if when=='done' %}selected{% endif %}>Done</option>
+    </select>
+  </form>
+</div>
+<div class="card px-4 sm:px-5">
+  <ul class="divide-y divide-stone-100 dark:divide-stone-800">
+    {% for t in tasks %}{% include "partials/task_row.html" %}{% else %}<li class="muted py-10 text-center text-sm">Nothing here.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Bistro · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="space-y-5">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold">Stock Bistro</h1>
+    <div class="flex flex-wrap gap-3">
+      <a class="btn" href="https://guestcenter.opentable.com/" target="_blank" rel="noopener" hx-boost="false">OpenTable</a>
+      <a class="btn" href="https://www.toasttab.com/login" target="_blank" rel="noopener" hx-boost="false">Toast</a>
+    </div>
+  </header>
+  {% if user.has_role('admin') %}
+  <nav class="flex flex-wrap gap-2" aria-label="Location">
+    {% for key, label in [('', 'All locations'), ('richmond', 'Richmond'), ('roanoke', 'Roanoke')] %}
+    <a class="nav-link {% if key == location %}active{% endif %}" href="{{ url_for('bistro').include_query_params(tab=tab, location=key, status=status) }}"{% if key == location %} aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% else %}<p class="muted text-sm">Richmond</p>{% endif %}
+  <nav class="flex flex-wrap gap-2" aria-label="Bistro">
+    {% for key, label in tabs.items() %}
+    <a class="nav-link {% if key == tab %}active{% endif %}" href="{{ url_for('bistro').include_query_params(tab=key, location=location) }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if tab == 'overview' %}
+  <div class="card p-4">
+    <h2 class="mb-3 text-lg font-semibold">Event inbox</h2>
+    <div class="flex flex-wrap gap-3">
+      {% for key, label in statuses.items() %}
+      <a class="btn btn-sm" href="{{ url_for('bistro').include_query_params(tab='events', location=location, status=key) }}">{{ label }} · {{ status_counts.get(key, 0) }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2">
+    {% for key, count in counts.items() %}
+    <a class="card block p-4" href="{{ url_for('bistro').include_query_params(tab=key, location=location) }}">
+      <span class="muted block text-sm">{{ tabs[key] }}</span>
+      <strong class="text-2xl">{{ count }}</strong>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="muted text-sm">Reservation and Toast totals reflect imports already in the CRM.</p>
+  {% elif tab == 'guests' and guest_details is defined %}
+  <div class="card p-4">
+    <header class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-lg font-semibold">Guests</h2>
+      <a class="btn btn-sm" href="{{ url_for('bistro_guest_export').include_query_params(location=location) }}" hx-boost="false">Export guest CSV</a>
+    </header>
+    {% if rows %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="muted">
+          <tr><th scope="col" class="pb-2 pr-4">Guest</th><th scope="col" class="pb-2 pr-4">Email</th><th scope="col" class="pb-2">Phone</th></tr>
+        </thead>
+        <tbody>
+          {% for guest in rows %}
+          {% set details = guest_details[guest.id] %}
+          <tr class="border-t border-stone-200 dark:border-stone-800">
+            <td class="py-2 pr-4">{{ details.name }}</td>
+            <td class="py-2 pr-4">{% if details.email %}<a class="underline" href="mailto:{{ details.email | urlencode }}" hx-boost="false">{{ details.email }}</a>{% else %}—{% endif %}</td>
+            <td class="py-2 whitespace-nowrap">{% if details.phone %}<a class="underline" href="tel:{{ details.phone }}" hx-boost="false">{{ details.display_phone }}</a>{% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="muted text-sm">No guests in the CRM yet.</p>{% endif %}
+  </div>
+  {% elif tab == 'reservations' and reservation_days is defined %}
+  {% include "partials/bistro_reservations.html" %}
+  {% else %}
+  <div class="card overflow-x-auto p-4">
+    <h2 class="mb-3 text-lg font-semibold">{{ tabs[tab] }}</h2>
+    {% if tab == 'events' %}
+    <nav class="mb-3 flex flex-wrap gap-2" aria-label="Inquiry status">
+      {% for key, label in [('', 'All statuses')] + (statuses.items() | list) %}
+      <a class="nav-link {% if key == status %}active{% endif %}" href="{{ url_for('bistro').include_query_params(tab=tab, location=location, status=key) }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    {% if rows %}
+    <ul class="space-y-3">
+      {% for row in rows %}
+      {% if tab == 'guests' %}{% set guest = row %}{% else %}{% set guest = row.contact %}{% endif %}
+      <li class="border-b border-stone-200 pb-2 dark:border-stone-800">
+        <span class="font-medium">{% if tab == 'reservations' and row.raw and 'guest_name' in row.raw %}{% if row.raw.guest_name %}{{ row.raw.guest_name }}
+          {% elif row.raw.get('source') == 'Walk-in' %}Walk-in{% if row.raw.get('visit_reference') %} {{ row.raw.visit_reference }}{% endif %}
+          {% else %}Unnamed guest{% endif %}{% else %}{{ (guest_names | default({})).get(guest.id) or guest.full_name }}{% endif %}</span>
+        {% if tab != 'guests' %}
+        <span class="muted text-sm"> · {{ row.occurred_at | dt }}
+          {% if tab == 'events' %} · {{ row.raw.get('location') or 'Location unspecified' }}
+          {% elif row.location %} · {{ row.location }}{% endif %}
+          {% if row.party_size %} · {{ row.party_size }} guests{% endif %}
+          {% if row.status %} · {{ row.status }}{% endif %}
+          {% if row.amount is not none %} · ${{ '%.2f' | format(row.amount) }}{% endif %}
+        </span>
+        {% if tab == 'events' %}
+        <div class="mt-2 flex flex-wrap gap-3 text-sm">
+          {% if row.raw.get('email') %}<a class="underline" href="mailto:{{ row.raw.email }}">{{ row.raw.email }}</a>{% endif %}
+          {% if row.raw.get('phone') %}<a class="underline" href="tel:{{ row.raw.phone }}">{{ row.raw.phone }}</a>{% endif %}
+        </div>
+        <form method="post" action="{{ url_for('bistro_event_status', event_id=row.id) }}" hx-boost="false" class="mt-2 flex flex-wrap items-center gap-2">
+          <input type="hidden" name="location" value="{{ location }}">
+          <input type="hidden" name="filter_status" value="{{ status }}">
+          <label for="event-status-{{ row.id }}" class="text-sm">Status</label>
+          <select class="input" id="event-status-{{ row.id }}" name="status">
+            {% for key, label in statuses.items() %}
+            <option value="{{ key }}"{% if (row.status or 'new') == key %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-sm" type="submit">Save status</button>
+        </form>
+        {% endif %}
+        {% if tab == 'events' and row.raw.get('message') %}
+        <p class="mt-1 whitespace-pre-line text-sm">{{ row.raw.message }}</p>
+        {% endif %}
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted text-sm">No {{ tabs[tab] | lower }} in the CRM yet.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

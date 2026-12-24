@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Contacts · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mb-3 flex items-end justify-between">
+  <div><h1>Contacts</h1><p class="muted text-sm">Everyone across furniture, Stock, and Fire Station One.</p></div>
+  {% if user.has_role('sales','marketing','ops') %}<a href="{{ url_for('contact_new') }}" class="btn btn-primary">+ New contact</a>{% endif %}
+</div>
+<div id="contact-table">{% include "partials/contact_table.html" %}</div>
+{% endblock %}

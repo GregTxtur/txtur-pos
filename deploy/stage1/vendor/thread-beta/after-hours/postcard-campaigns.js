@@ -65,7 +65,6 @@
     const month=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
     const mail=()=>window.TXTUROutlookMail;
     function canOpen(){
-      if(window.threadHosted)return false;  // Campaigns do not run on the server yet.
       if(window.txturCentralStaffEnabled)return Boolean(mail()?.centralAdmin);
       const address=mail()?.accountAddress?.trim().toLowerCase();
       return Boolean(address&&window.threadCampaignAdmins?.includes(address));
@@ -74,7 +73,7 @@
       return stamp.format(new Date(/[zZ]|[+-]\d\d:\d\d$/.test(value)?value:value+'Z'));
     }
     function showQR(target,url){
-      const base='http://127.0.0.1:60482/static/qr-encoder/';
+      const base=(window.threadHosted?location.origin:'http://127.0.0.1:60482')+'/static/qr-encoder/';
       encoder ||= Promise.all([import(base+'index.mjs'),import(base+'QRErrorCorrectLevel.mjs')]);
       encoder.then(([{default:QRCode},{default:level}])=>{
         if(!target.isConnected)return;

@@ -84,12 +84,12 @@
     return {...record,...restored[record.key||record.id],status:'Unreviewed',owner:'',store:''};
   };
   const records=(snapshot?.draftOrders||[]).map(draftRecord);
-  const tabs = ['Comms','Sales','Contacts','Orders','Campaigns','Admin'];
+  const tabs = ['Comms','Sales','Contacts','Orders','Calendar','Purchasing','Campaigns','Admin'];
   const nav = $('workspace-nav');
   const panel = $('workspace');
   const main = document.querySelector('main');
   const initialView=new URLSearchParams(location.search).get('view');
-  let tab = initialView==='admin'?'Admin':window.threadDraftingPreview||initialView==='performance'?'Sales':'Comms', query = '', scope = 'Mine', queue = 'All active', history = false, disposition = 'All', recentDraftsOnly=false, detail, profile;
+  let tab = initialView==='calendar'?'Calendar':initialView==='purchasing'?'Purchasing':initialView==='admin'?'Admin':window.threadDraftingPreview||initialView==='performance'?'Sales':'Comms', query = '', scope = 'Mine', queue = 'All active', history = false, disposition = 'All', recentDraftsOnly=false, detail, profile;
   let feedback = '';
   let directoryState='loading',directoryError='';
   let deliverySandboxOpen=false;
@@ -1657,12 +1657,24 @@
   });
   const postcardCampaigns=window.TXTURPostcardCampaigns?.create({element,button});
   const deliverySandbox=window.TXTURDeliverySandbox?.create({element,button});
+  const purchasing=window.TXTURPurchasing?.create({element,button});
+  const calendar=window.TXTURCalendar?.create({element,button,openProject:async id=>{await loadSalesDirectory();const row=records.find(r=>saleId(r)===id);if(row){tab='Sales';salesSection='Pipeline';detail=profile=undefined;open(row);}}});
+  function updateTabs(){
+    for(const control of nav.children){
+      control.setAttribute('aria-current',control.textContent===tab?'page':'false');
+      if(control.textContent==='Campaigns')control.hidden=!postcardCampaigns?.canOpen();
+      if(control.textContent==='Purchasing')control.hidden=!purchasing?.canOpen();
+      if(control.textContent==='Admin'&&window.txturCentralStaffEnabled)control.hidden=!window.TXTUROutlookMail?.centralAdmin;
+    }
+  }
   window.addEventListener('txtur-staff-account',()=>{if(['Ambassador','General Staff'].includes(window.TXTUROutlookMail?.staffProfile?.role)&&scope==='Mine')scope=window.TXTUROutlookMail.staffProfile.market;
-    if(tab==='Admin'||tab==='Campaigns')render();loadSalesDirectory();});
+    updateTabs();  // Administrator tabs appear as soon as the sign-in is confirmed.
+    if(tab==='Admin'||tab==='Campaigns'||tab==='Purchasing')render();loadSalesDirectory();});
   window.addEventListener('txtur-microsoft-account',()=>{
     directoryState='loading';directoryError='';
     syncHomeowners({requests:[],staff:[],market:''});homeownerLoadError='';
     if(tab==='Campaigns'&&!postcardCampaigns?.canOpen())tab='Comms';
+    if(tab==='Purchasing'&&!purchasing?.canOpen())tab='Comms';
     render();
     loadHomeowners();
     loadSalesDirectory();
@@ -1713,11 +1725,7 @@
     integrations.append(button('Open Comms',()=>{tab='Comms';render();document.dispatchEvent(new Event('txtur:comms-home'));}),button('Open Campaigns',openCampaigns));
   }
   function render() {
-    for(const control of nav.children){
-      control.setAttribute('aria-current',control.textContent===tab?'page':'false');
-      if(control.textContent==='Campaigns')control.hidden=!postcardCampaigns?.canOpen();
-      if(control.textContent==='Admin'&&window.txturCentralStaffEnabled)control.hidden=!window.TXTUROutlookMail?.centralAdmin;
-    }
+    updateTabs();
     main.hidden=tab!=='Comms';panel.hidden=tab==='Comms';
     if(tab==='Comms'){updateCategoryIndex();activeClients();return;}
     panel.classList.toggle('contacts-workspace',tab==='Contacts');
@@ -1754,7 +1762,12 @@
       else pipeline(result);
     }
     if(tab==='Orders')ordersView(result);
+    if(tab==='Calendar')calendar?.mount(result);
     if(tab==='Campaigns')postcardCampaigns?.mount(result);
+    if(tab==='Purchasing'){
+      if(purchasing?.canOpen())purchasing.mount(result);
+      else result.append(element('p','Verified administrator access required.'));
+    }
     if(tab==='Admin'){
       if(window.txturCentralStaffEnabled&&!window.TXTUROutlookMail?.centralAdmin){result.append(element('p','Verified Microsoft administrator access required.'));layout.append(result);panel.append(layout);return;}
       adminWorkspace(result);

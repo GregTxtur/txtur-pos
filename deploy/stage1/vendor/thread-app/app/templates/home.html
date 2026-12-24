@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Today · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mb-5 flex items-end justify-between">
+  <div>
+    <h1>Today</h1>
+    <p class="muted text-sm">{{ now|dt('%A, %B %-d') }} · {{ user.display_name.split()[0] }}</p>
+  </div>
+  {% if pos_quotes_enabled is defined and pos_quotes_enabled() %}<a class="btn btn-primary btn-sm" href="{{ url_for('pos_quotes') }}">Draft quotes</a>{% endif %}
+</div>
+
+<div class="grid gap-5 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="flex items-center justify-between px-4 pt-4 sm:px-5">
+      <h2>My tasks</h2>
+      <a href="{{ url_for('tasks') }}" class="muted text-sm hover:underline">All tasks →</a>
+    </div>
+    <ul class="divide-y divide-stone-100 px-4 sm:px-5 dark:divide-stone-800">
+      {% for t in my_tasks %}{% include "partials/task_row.html" %}{% else %}
+      <li class="muted py-8 text-center text-sm">Nothing due. Nice.</li>
+      {% endfor %}
+    </ul>
+    {% if upcoming %}
+    <details class="px-4 pb-4 sm:px-5">
+      <summary class="muted cursor-pointer text-sm">Coming up ({{ upcoming|length }})</summary>
+      <ul class="divide-y divide-stone-100 dark:divide-stone-800">{% for t in upcoming %}{% include "partials/task_row.html" %}{% endfor %}</ul>
+    </details>
+    {% endif %}
+    <form hx-post="{{ url_for('task_new') }}" hx-target="this" hx-swap="beforebegin" class="divider flex gap-2 p-3 sm:px-5" x-data="{}" @htmx:after-request="$el.reset()">
+      <input name="title" placeholder="Add a task…" class="input" required>
+      <input name="due" type="datetime-local" class="input w-auto">
+      <button class="btn btn-primary">Add</button>
+    </form>
+  </section>
+
+  <div class="space-y-5">
+    <section class="card card-pad">
+      <div class="mb-3 flex items-center justify-between">
+        <h2>Pitches to make</h2>
+        <a href="{{ url_for('pitches') }}" class="muted text-sm hover:underline">All →</a>
+      </div>
+      {% for d in pitch_cards %}
+      <a href="{{ url_for('deal', deal_id=d.id) }}" class="mb-2 block rounded-lg border border-stone-200 p-3 hover:border-brand-300 dark:border-stone-700">
+        <div class="flex items-center justify-between gap-2">
+          <div class="truncate font-medium">{{ d.contact.full_name if d.contact else d.title }}</div>
+          <span class="badge badge-{{ d.stage.color or 'stone' }}">{{ d.stage.name }}</span>
+        </div>
+        {% if d.touchpoint %}<div class="muted mt-0.5 text-xs">{{ d.touchpoint.occurred_at|dt('%a %b %-d · %-I:%M %p') }} · party of {{ d.touchpoint.party_size or '?' }}{% if d.touchpoint.location %} · {{ d.touchpoint.location }}{% endif %}</div>{% endif %}
+      </a>
+      {% else %}
+      <p class="muted text-sm">No pitch cards waiting on you.</p>
+      {% endfor %}
+    </section>
+
+    {% if stale %}
+    <section class="card card-pad">
+      <h2 class="mb-3">Going quiet</h2>
+      <p class="muted mb-2 text-xs">Your deals that haven't moved in over a week.</p>
+      {% for d in stale %}
+      <a href="{{ url_for('deal', deal_id=d.id) }}" class="flex items-center justify-between py-1.5 text-sm hover:underline">
+        <span class="truncate">{{ d.title }}</span><span class="muted shrink-0 text-xs">{{ d.stage.name }} · {{ d.days_in_stage }}d</span>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="card card-pad">
+      <h2 class="mb-3">Recent activity</h2>
+      {% for a in recent %}
+      <div class="py-1.5 text-sm">
+        <span class="muted text-xs">{{ a.occurred_at|ago }}</span>
+        {% if a.user %}<span class="font-medium">{{ a.user.display_name.split()[0] }}</span>{% endif %}
+        <span class="muted">{{ a.kind }}</span>
+        {% if a.contact %}· <a href="{{ url_for('contact', contact_id=a.contact.id) }}" class="hover:underline">{{ a.contact.full_name }}</a>{% endif %}
+        {% if a.subject %}<div class="muted truncate text-xs">{{ a.subject }}</div>{% endif %}
+      </div>
+      {% else %}<p class="muted text-sm">Quiet so far.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

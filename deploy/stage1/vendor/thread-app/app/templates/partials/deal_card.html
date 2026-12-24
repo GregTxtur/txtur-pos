@@ -1,0 +1,28 @@
+<a id="deal-{{ d.id }}" href="{{ url_for('deal', deal_id=d.id) }}" class="deal-card block" data-id="{{ d.id }}" draggable="false">
+  <div class="flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      {% if d.account and pipe.kind != 'pitch' %}
+      <div class="truncate font-medium">{{ d.account.name }}</div>
+      <div class="muted truncate text-xs">{% if d.contact %}with {{ d.contact.first_name or d.contact.full_name }}{% if d.contact.title %} · {{ d.contact.title }}{% endif %}{% endif %}{% if d.title != d.account.name %} · {{ d.title }}{% endif %}</div>
+      {% else %}
+      <div class="truncate font-medium">{{ d.contact.full_name if d.contact else d.title }}</div>
+      {% if d.contact and d.contact.full_name != d.title and pipe.kind != 'pitch' %}<div class="muted truncate text-xs">{{ d.title }}</div>{% endif %}
+      {% endif %}
+    </div>
+    {% if d.owner %}<span class="avatar h-6 w-6 text-[10px]" title="{{ d.owner.display_name }}">{{ d.owner.initials }}</span>{% endif %}
+  </div>
+  {% if pipe.kind == 'pitch' and d.touchpoint %}
+  <div class="mt-1.5 text-xs">
+    <span class="font-medium">{{ d.touchpoint.occurred_at|dt('%a %b %-d · %-I:%M %p') }}</span>
+    <span class="muted">· party of {{ d.touchpoint.party_size or '?' }}{% if d.touchpoint.location %} · {{ d.touchpoint.location }}{% endif %}</span>
+  </div>
+  {% endif %}
+  <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+    {% if d.value %}<span class="badge badge-stone">{{ d.value|money }}</span>{% endif %}
+    {% if d.contact and d.contact.is_furniture_customer %}<span class="badge badge-brand" title="Furniture customer">furniture</span>{% endif %}
+    {% if d.contact and d.contact.is_restaurant_guest and pipe.kind != 'pitch' %}<span class="badge badge-amber" title="Restaurant guest">Stock</span>{% endif %}
+    {% set n = open_task_counts.get(d.id, 0) %}
+    {% if n %}<span class="badge badge-sky">{{ n }} task{{ 's' if n != 1 }}</span>{% endif %}
+    <span class="muted ml-auto">{{ d.days_in_stage }}d</span>
+  </div>
+</a>

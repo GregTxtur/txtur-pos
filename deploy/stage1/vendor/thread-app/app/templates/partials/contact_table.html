@@ -1,0 +1,67 @@
+{% macro sort_link(key, label, cls='') -%}
+  {% set active = sort == key %}
+  <a href="?q={{ q|urlencode }}&flag={{ flag }}&ctype={{ ctype }}&owner={{ owner }}&sort={{ key }}"
+     hx-get="{{ url_for('contacts') }}?q={{ q|urlencode }}&flag={{ flag }}&ctype={{ ctype }}&owner={{ owner }}&sort={{ key }}" hx-target="#contact-table" hx-push-url="true"
+     class="inline-flex items-center gap-1 hover:text-stone-900 dark:hover:text-white {{ 'text-stone-900 dark:text-white' if active else '' }} {{ cls }}">{{ label }}{% if active %}<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>{% endif %}</a>
+{%- endmacro %}
+
+<div class="card overflow-hidden">
+  <!-- Toolbar: search + filters live in the table header -->
+  <form class="flex flex-wrap items-center gap-2 border-b border-stone-200 bg-stone-50 px-3 py-2.5 dark:border-stone-700 dark:bg-stone-900"
+        hx-get="{{ url_for('contacts') }}" hx-target="#contact-table" hx-trigger="submit, change, keyup changed delay:300ms from:[name=q]" hx-push-url="true">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <div class="relative min-w-64 flex-1">
+      <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input name="q" value="{{ q }}" placeholder="Search name, email, phone, city, business…" class="input pl-9" autocomplete="off" autofocus>
+    </div>
+    <select name="flag" class="input w-auto">
+      <option value="">Everyone</option>
+      <option value="mine" {% if flag=='mine' %}selected{% endif %}>My contacts</option>
+      <option value="furniture" {% if flag=='furniture' %}selected{% endif %}>Furniture customers</option>
+      <option value="restaurant" {% if flag=='restaurant' %}selected{% endif %}>Stock guests</option>
+      <option value="hotel" {% if flag=='hotel' %}selected{% endif %}>FS1 guests</option>
+      <option value="business" {% if flag=='business' %}selected{% endif %}>Business records</option>
+    </select>
+    <select name="ctype" class="input w-auto">
+      <option value="">Any type</option>
+      {% for k, lbl in contact_types.items() %}<option value="{{ k }}" {% if ctype==k %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+    </select>
+    <select name="owner" class="input w-auto">
+      <option value="">Any Txtur contact</option>
+      {% for u in users %}<option value="{{ u.id }}" {% if owner==u.id|string %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}
+    </select>
+    <span class="muted ml-auto whitespace-nowrap text-xs">{{ total }} contact{{ 's' if total != 1 }}</span>
+  </form>
+
+  <div class="overflow-x-auto">
+  <table class="w-full border-collapse text-sm">
+    <thead class="bg-stone-50 text-xs uppercase tracking-wide text-stone-500 dark:bg-stone-900 dark:text-stone-400">
+      <tr class="[&>th]:border-b [&>th]:border-r [&>th]:border-stone-200 [&>th]:px-3 [&>th]:py-2 [&>th]:text-left [&>th]:font-medium [&>th:last-child]:border-r-0 dark:[&>th]:border-stone-700">
+        <th class="min-w-56">{{ sort_link('name', 'Name') }}</th>
+        <th class="hidden md:table-cell">Contact</th>
+        <th class="hidden lg:table-cell">Type</th>
+        <th>Relationship</th>
+        <th class="hidden sm:table-cell text-right">{{ sort_link('spend', 'Spend', 'justify-end w-full') }}</th>
+        <th class="hidden lg:table-cell">{{ sort_link('orders', 'Orders') }}</th>
+        <th class="hidden md:table-cell">Txtur contact</th>
+        <th class="whitespace-nowrap">{{ sort_link('recent', 'Last touch') }}</th>
+      </tr>
+    </thead>
+    <tbody id="rows" class="divide-y divide-stone-200 dark:divide-stone-700">
+      {% include "partials/contact_rows.html" %}
+    </tbody>
+  </table>
+  </div>
+  {% set pages = ((total - 1) // per) + 1 if total else 1 %}
+  {% if pages > 1 %}
+  {% set base = url_for('contacts') ~ '?q=' ~ (q|urlencode) ~ '&flag=' ~ flag ~ '&ctype=' ~ ctype ~ '&owner=' ~ owner ~ '&sort=' ~ sort ~ '&page=' %}
+  <div class="flex items-center justify-between border-t border-stone-200 px-3 py-2 text-sm dark:border-stone-700">
+    <span class="muted text-xs">{{ (page - 1) * per + 1 }}–{{ [page * per, total]|min }} of {{ total }}</span>
+    <div class="flex items-center gap-1">
+      <a class="btn btn-sm {% if page <= 1 %}pointer-events-none opacity-40{% endif %}" href="{{ base }}{{ page - 1 }}" hx-get="{{ base }}{{ page - 1 }}" hx-target="#contact-table" hx-push-url="true">‹ Prev</a>
+      <span class="muted px-2 text-xs">Page {{ page }} of {{ pages }}</span>
+      <a class="btn btn-sm {% if page >= pages %}pointer-events-none opacity-40{% endif %}" href="{{ base }}{{ page + 1 }}" hx-get="{{ base }}{{ page + 1 }}" hx-target="#contact-table" hx-push-url="true">Next ›</a>
+    </div>
+  </div>
+  {% endif %}
+</div>

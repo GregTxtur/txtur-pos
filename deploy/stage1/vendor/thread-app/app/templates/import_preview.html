@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Preview import · {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="mb-1">Check the columns</h1>
+<p class="muted mb-4 text-sm">{{ spec.label }} · <b>{{ filename }}</b> · {{ count }} rows. We guessed which column is which — fix anything that's wrong, then run it.</p>
+
+<form method="post" action="{{ url_for('import_run', token=token) }}" hx-boost="false" class="grid gap-5 lg:grid-cols-3">
+  <div class="card card-pad grid gap-2 self-start">
+    {% for f, spec_f in fields.items() %}
+    <div class="grid grid-cols-2 items-center gap-2">
+      <label class="text-sm {% if f in ('email','phone','date') %}font-medium{% endif %}">{{ spec_f.label }}</label>
+      <select name="map_{{ f }}" class="input py-1.5 text-xs">
+        <option value="">— not in file —</option>
+        {% for h in headers %}<option value="{{ h }}" {% if mapping.get(f) == h %}selected{% endif %}>{{ h }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+    <p class="muted mt-1 text-xs">Need at least an email or phone (to match people) and a date (to record the visit or reservation). Name-only rows still create Contacts.</p>
+    <button class="btn btn-primary mt-2">Run import</button>
+    <a href="{{ url_for('imports') }}" class="btn">Cancel</a>
+  </div>
+
+  <div class="card overflow-x-auto lg:col-span-2">
+    <table class="table whitespace-nowrap">
+      <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in rows %}<tr>{% for h in headers %}<td class="max-w-48 truncate">{{ r.get(h, '') }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+    <div class="muted px-3 py-2 text-xs">First {{ rows|length }} of {{ count }} rows.</div>
+  </div>
+</form>
+{% endblock %}

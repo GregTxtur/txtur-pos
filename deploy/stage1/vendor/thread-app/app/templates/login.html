@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Sign in · {{ app_name }}</title>
+<link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=1">
+</head>
+<body class="flex min-h-full items-center justify-center p-6">
+<div class="w-full max-w-sm">
+  <div class="mb-8 text-center">
+    <img class="mx-auto" src="{{ url_for('static', path='thread-wordmark.svg') }}" alt="Thread" width="177" height="35">
+    <p class="muted mt-2 text-xs font-semibold">Client CRM</p>
+  </div>
+  <div class="card card-pad">
+    {% if error %}<div class="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-900/30 dark:text-rose-200">{{ error }}</div>{% endif %}
+    <a href="{{ url_for('auth_start') }}?next={{ next|urlencode }}" class="btn btn-primary w-full py-2.5">
+      <svg class="h-4 w-4" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+      Sign in with Microsoft
+    </a>
+    <p class="muted mt-3 text-center text-xs">Use your Txtur Microsoft 365 account.{% if dev %} <span class="badge badge-amber">dev mode</span>{% endif %}</p>
+  </div>
+</div>
+</body>
+</html>

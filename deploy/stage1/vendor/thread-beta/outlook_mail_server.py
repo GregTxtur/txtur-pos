@@ -1,4 +1,5 @@
 """Delegated Outlook access for the local Thread beta."""
+import calendar_workspace
 import project_registry
 import staff_registry
 import drafting_work
@@ -693,9 +694,16 @@ class MailHandler(Handler):
                     drafting_checks[address]=time.monotonic()
                     try:sync_drafting_mail(entry,live_mail(entry,'outlookInbox',{}))
                     except (HTTPError,URLError,ValueError,KeyError):pass
+                # Airtable is read before the shared registry is locked, so a slow reply cannot hold up the other apps.
+                deliveries=None
+                if fields.get('action')=='calendarRead' and fields.get('deliveries') is True:
+                    deliveries=calendar_workspace.read_deliveries(*calendar_workspace.days_in_range(fields['start'],fields['end']))
+                    fields={**fields,'deliveries':False}
                 with connect() as db:
                     db.execute("BEGIN IMMEDIATE")
                     result=project_registry.dispatch(db,fields,actor,"Thread")
+                if deliveries:
+                    result['events']+=deliveries[0];result['deliveryError']=deliveries[1]
                 self.send_json(200,result)
                 return
             if not entry or entry.get("error"):

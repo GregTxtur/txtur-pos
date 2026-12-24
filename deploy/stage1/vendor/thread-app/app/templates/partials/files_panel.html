@@ -1,0 +1,37 @@
+{# Files panel: list + upload. Context: files, target ({contact_id}|{deal_id}|{account_id}), can_edit #}
+{% set ctx = 'deal:' ~ target.deal_id if target.deal_id else ('account:' ~ target.account_id if target.account_id else 'contact:' ~ target.contact_id) %}
+<section id="files-panel" class="card card-pad" x-data="{drag:false}"
+  @dragover.prevent="drag=true" @dragleave.prevent="drag=false"
+  @drop.prevent="drag=false; const f=$event.dataTransfer.files[0]; if(f){ const inp=$refs.file; const dt=new DataTransfer(); dt.items.add(f); inp.files=dt.files; inp.form.requestSubmit(); }"
+  :class="drag && 'ring-2 ring-brand-400'">
+  <div class="flex items-center justify-between">
+    <h2>Files <span class="muted text-sm font-normal">{{ files|length or '' }}</span></h2>
+    {% if can_edit %}
+    <form hx-post="{{ url_for('file_upload') }}" hx-target="#files-panel" hx-encoding="multipart/form-data" hx-indicator="#files-busy" class="flex items-center gap-2">
+      {% for k, v in target.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+      <input type="file" name="file" x-ref="file" class="hidden" @change="$el.form.requestSubmit()">
+      <span id="files-busy" class="htmx-indicator muted text-xs">Uploading…</span>
+      <button type="button" class="btn btn-ghost btn-sm" @click="$refs.file.click()">+ Upload</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if files %}
+  <ul class="mt-2 divide-y divide-stone-100 dark:divide-stone-800">
+    {% for f in files %}
+    <li class="flex items-center gap-2.5 py-2">
+      {% set colors = {'pdf':'bg-rose-100 text-rose-700 dark:bg-rose-900/40','image':'bg-sky-100 text-sky-700 dark:bg-sky-900/40','cad':'bg-violet-100 text-violet-700 dark:bg-violet-900/40','sheet':'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40','doc':'bg-blue-100 text-blue-700 dark:bg-blue-900/40','file':'bg-stone-100 text-stone-600 dark:bg-stone-800'} %}
+      <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[10px] font-semibold uppercase {{ colors[f.icon] }}">{{ {'pdf':'PDF','image':'IMG','cad':'CAD','sheet':'XLS','doc':'DOC','file':'FILE'}[f.icon] }}</span>
+      <div class="min-w-0 flex-1">
+        <a href="{{ url_for('file_download', file_id=f.id) }}" target="_blank" rel="noopener" hx-boost="false" class="block truncate text-sm font-medium hover:underline" title="{{ f.name }}">{{ f.name }}</a>
+        <div class="muted truncate text-xs">{{ f.size_label }} · {{ f.created_at|date }}{% if f.uploaded_by %} · {{ f.uploaded_by.display_name.split()[0] }}{% endif %}{% if f.source == 'email' %} · from email{% endif %}{% if f.deal and not target.deal_id %} · <a href="{{ url_for('deal', deal_id=f.deal.id) }}" class="hover:underline">{{ f.deal.title }}</a>{% endif %}{% if f.note and f.source != 'email' %} · {{ f.note }}{% endif %}</div>
+      </div>
+      {% if can_edit and (user.has_role('admin') or f.uploaded_by_id == user.id) %}
+      <button class="btn btn-ghost btn-sm text-stone-400" title="Remove" hx-post="{{ url_for('file_delete', file_id=f.id) }}?ctx={{ ctx }}" hx-target="#files-panel" hx-confirm="Remove {{ f.name }} from the CRM?">✕</button>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted mt-2 text-sm">No files yet.{% if can_edit %} Drop one here, upload, or save an attachment from an email in the timeline.{% endif %}</p>
+  {% endif %}
+</section>

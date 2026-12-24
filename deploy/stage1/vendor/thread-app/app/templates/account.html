@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ a.name }} · {{ app_name }}{% endblock %}
+{% block content %}
+{% set can_edit = user.has_role('sales','marketing','ops') %}
+<div class="mb-5 flex flex-wrap items-start gap-4" x-data="{edit:false, add:false}">
+  <span class="avatar h-14 w-14 text-lg {% if a.is_company %}bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-100{% endif %}">{{ a.initials }}</span>
+  <div class="min-w-0 flex-1">
+    <div class="muted text-xs"><a href="{{ url_for('accounts') }}" class="hover:underline">{{ 'Firms & households' }}</a> · {{ a.label }}</div>
+    <h1 class="truncate">{{ a.name }}</h1>
+    <div class="muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      {% if a.is_company %}
+        {% if a.industry %}<span>{{ a.industry }}</span>{% endif %}{% if a.business_type %}<span>· {{ a.business_type }}</span>{% endif %}
+        {% if a.website %}<a href="{{ a.website if a.website.startswith('http') else 'https://' ~ a.website }}" target="_blank" rel="noopener" class="hover:underline" hx-boost="false">{{ a.website|replace('https://','')|replace('http://','') }}</a>{% endif %}
+        {% if a.phone %}<a href="tel:{{ a.phone }}" class="hover:underline" hx-boost="false">{{ a.phone|phone }}</a>{% endif %}
+        {% if a.email %}<a href="mailto:{{ a.email }}" class="hover:underline" hx-boost="false">{{ a.email }}</a>{% endif %}
+      {% endif %}
+      {% if a.city %}<span>{{ a.address1 or '' }}{% if a.address1 %}, {% endif %}{{ a.city }}{% if a.state %}, {{ a.state }}{% endif %}</span>{% endif %}
+    </div>
+    <div class="muted mt-2 flex flex-wrap gap-x-4 text-xs">
+      <span><b class="text-stone-700 dark:text-stone-200">{{ a.contacts|length }}</b> {{ 'people' if a.contacts|length != 1 else 'person' }}</span>
+      {% if a.order_count %}<span>Spend <b class="text-stone-700 dark:text-stone-200">{{ (a.retail_spend + a.hospitality_spend)|money }}</b> across {{ a.order_count }} order{{ 's' if a.order_count != 1 }}</span>{% endif %}
+      {% if a.owner %}<span>Txtur contact <b class="text-stone-700 dark:text-stone-200">{{ a.owner.display_name }}</b></span>{% endif %}
+      {% if a.is_company and a.payment_terms %}<span>Terms {{ a.payment_terms }}</span>{% endif %}
+      {% if a.is_company and a.resale_certificate %}<span class="badge badge-green">Resale cert on file</span>{% endif %}
+    </div>
+  </div>
+  {% if can_edit %}
+  <div class="flex flex-wrap gap-2">
+    <button class="btn btn-sm" @click="edit=!edit; add=false">Edit</button>
+    <button class="btn btn-sm" @click="add=!add; edit=false">+ Add person</button>
+    <a href="{{ url_for('contact_new') }}?account={{ a.id }}" class="btn btn-primary btn-sm">+ New person here</a>
+  </div>
+  {% endif %}
+
+  <form x-show="edit" x-cloak method="post" action="{{ url_for('account_update', account_id=a.id) }}" class="card card-pad grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="sm:col-span-2"><label class="label">Name</label><input name="name" value="{{ a.name }}" class="input"></div>
+    <div><label class="label">Kind</label><select name="kind" class="input"><option value="company" {% if a.is_company %}selected{% endif %}>Firm / company</option><option value="household" {% if not a.is_company %}selected{% endif %}>Household</option></select></div>
+    <div><label class="label">Txtur contact</label><select name="owner_id" class="input"><option value="">—</option>{% for u in users %}<option value="{{ u.id }}" {% if a.owner_id == u.id %}selected{% endif %}>{{ u.display_name }}</option>{% endfor %}</select></div>
+    <div><label class="label">Primary person</label><select name="primary_contact_id" class="input">{% for c in a.contacts %}<option value="{{ c.id }}" {% if a.primary_contact_id == c.id %}selected{% endif %}>{{ c.full_name }}</option>{% endfor %}</select></div>
+    <div class="sm:col-span-2"><label class="label">Address</label><input name="address1" value="{{ a.address1 or '' }}" class="input"></div>
+    <div><label class="label">City / State / ZIP</label><div class="flex gap-1"><input name="city" value="{{ a.city or '' }}" class="input" placeholder="City"><input name="state" value="{{ a.state or '' }}" class="input w-16" placeholder="VA"><input name="postal_code" value="{{ a.postal_code or '' }}" class="input w-24" placeholder="ZIP"></div></div>
+    <div><label class="label">Website</label><input name="website" value="{{ a.website or '' }}" class="input"></div>
+    <div><label class="label">Main phone</label><input name="phone" value="{{ a.phone|phone }}" class="input"></div>
+    <div><label class="label">Main email</label><input name="email" value="{{ a.email or '' }}" class="input"></div>
+    <div><label class="label">Industry</label><input name="industry" value="{{ a.industry or '' }}" class="input"></div>
+    <div><label class="label">Business type</label><input name="business_type" value="{{ a.business_type or '' }}" class="input"></div>
+    <div><label class="label">Employees</label><input name="employee_count" value="{{ a.employee_count or '' }}" class="input"></div>
+    <div><label class="label">Payment terms</label><input name="payment_terms" value="{{ a.payment_terms or '' }}" class="input"></div>
+    <div><label class="label">Billing email</label><input name="billing_email" value="{{ a.billing_email or '' }}" class="input"></div>
+    <div class="sm:col-span-2"><label class="label">Billing address</label><input name="billing_address" value="{{ a.billing_address or '' }}" class="input"></div>
+    <label class="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="resale_certificate" value="true" {% if a.resale_certificate %}checked{% endif %}> Resale / tax-exempt certificate on file</label>
+    <div class="sm:col-span-2 lg:col-span-4"><label class="label">About</label><textarea name="description" rows="2" class="input">{{ a.description or '' }}</textarea></div>
+    <div class="sm:col-span-2 lg:col-span-4"><label class="label">Notes</label><textarea name="notes" rows="2" class="input">{{ a.notes or '' }}</textarea></div>
+    <div class="flex gap-2 sm:col-span-2 lg:col-span-4"><button class="btn btn-primary">Save</button><button type="button" class="btn" @click="edit=false">Cancel</button></div>
+  </form>
+
+  <form x-show="add" x-cloak method="post" action="{{ url_for('account_add_member', account_id=a.id) }}" class="card card-pad w-full" x-data="{cid:'', cname:''}">
+    <label class="label">Add an existing contact to {{ a.name }}</label>
+    <div class="flex flex-wrap items-start gap-2">
+      <div class="relative min-w-72 flex-1">
+        <input type="search" placeholder="Type a name…" class="input" hx-get="{{ url_for('contact_search_json') }}" hx-trigger="keyup changed delay:250ms" hx-target="#member-results" name="q" autocomplete="off" x-model="cname">
+        <div id="member-results" class="absolute z-10 mt-1 w-full" @pick.window="cid=$event.detail.id; cname=$event.detail.name; $el.innerHTML=''"></div>
+      </div>
+      <input type="hidden" name="contact_id" :value="cid">
+      <label class="flex items-center gap-1 text-sm"><input type="checkbox" name="make_primary" value="true"> primary</label>
+      <button class="btn btn-primary" :disabled="!cid">Add</button>
+      <button type="button" class="btn" @click="add=false">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="grid gap-5 lg:grid-cols-3">
+  <div class="space-y-5 lg:col-span-2">
+    <section class="card">
+      <div class="flex items-center justify-between px-4 pt-4 sm:px-5"><h2>People</h2></div>
+      <table class="table">
+        <thead><tr><th>Name</th><th class="hidden sm:table-cell">Contact</th><th>Relationships</th><th class="hidden md:table-cell text-right">Spend</th><th></th></tr></thead>
+        <tbody>
+          {% for c in a.contacts %}
+          <tr>
+            <td><a href="{{ url_for('contact', contact_id=c.id) }}" class="flex items-center gap-2 font-medium hover:underline"><span class="avatar h-7 w-7 text-[10px]">{{ c.initials }}</span>{{ c.full_name }}{% if a.primary_contact_id == c.id %} <span class="badge badge-brand">primary</span>{% endif %}</a>
+              {% if c.title %}<div class="muted ml-9 text-xs">{{ c.title }}</div>{% endif %}</td>
+            <td class="muted hidden sm:table-cell text-xs">{{ c.email or '' }}<br>{{ c.phone|phone }}</td>
+            <td class="text-xs">{% for label, other in c.relationships %}<div>{{ RELATIONSHIP_DISPLAY.get(label, label) }} <a href="{{ url_for('contact', contact_id=other.id) }}" class="hover:underline">{{ other.full_name }}</a></div>{% endfor %}</td>
+            <td class="muted hidden md:table-cell text-right tabular-nums">{{ c.spend_total|money if c.spend_total else '—' }}</td>
+            <td class="text-right">{% if can_edit %}<form method="post" action="{{ url_for('account_remove_member', account_id=a.id, contact_id=c.id) }}" onsubmit="return confirm('Remove {{ c.full_name }} from {{ a.name }}?')"><button class="btn btn-ghost btn-sm" title="Remove from {{ a.label|lower }}">✕</button></form>{% endif %}</td>
+          </tr>
+          {% else %}<tr><td colspan="5" class="muted py-6 text-center">No one linked yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    {% if can_edit %}
+    <form hx-post="{{ url_for('account_note', account_id=a.id) }}" hx-target="#timeline" hx-swap="afterbegin" class="card card-pad" x-data="{kind:'note'}" @htmx:after-request="$el.querySelector('textarea').value=''">
+      <div class="mb-2 flex gap-1">
+        {% for k, lbl in [('note','Note'),('call','Call'),('meeting','Meeting'),('email','Email')] %}
+        <button type="button" class="btn btn-sm" :class="kind==='{{ k }}' ? 'btn-primary' : 'btn-ghost'" @click="kind='{{ k }}'">{{ lbl }}</button>
+        {% endfor %}
+        <input type="hidden" name="kind" :value="kind">
+      </div>
+      <textarea name="body" rows="2" class="input" placeholder="Note about {{ a.name }} (filed on the primary person)" required @keydown.meta.enter="$el.form.requestSubmit()" @keydown.ctrl.enter="$el.form.requestSubmit()"></textarea>
+      <div class="mt-2 flex justify-end"><button class="btn btn-primary btn-sm">Save</button></div>
+    </form>
+    {% endif %}
+
+    <section class="card">
+      <div class="px-4 pt-4 sm:px-5"><h2>Timeline <span class="muted text-sm font-normal">— everyone at {{ a.name }}</span></h2></div>
+      <ul id="timeline" class="divide-y divide-stone-100 px-4 sm:px-5 dark:divide-stone-800">
+        {% for act in activities %}
+        {% with kind='activity', item=act %}{% include "partials/timeline_item.html" %}{% endwith %}
+        {% else %}<li class="muted py-6 text-center text-sm">Nothing yet.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="space-y-5">
+    {% with files=account_files, target={'account_id': a.id} %}{% include "partials/files_panel.html" %}{% endwith %}
+    <section class="card card-pad">
+      <h2 class="mb-2">Deals</h2>
+      {% for d in deals %}
+      <a href="{{ url_for('deal', deal_id=d.id) }}" class="block rounded-lg border border-stone-200 p-2.5 hover:border-brand-300 dark:border-stone-700 {% if not loop.last %}mb-2{% endif %}">
+        <div class="flex items-center justify-between gap-2 text-sm"><span class="truncate font-medium">{{ d.pipeline.name }}</span><span class="badge badge-{{ d.stage.color or 'stone' }}">{{ d.stage.name }}</span></div>
+        <div class="muted mt-0.5 text-xs">{{ d.title }}{% if d.contact %} · with {{ d.contact.first_name }}{% endif %}{% if d.value %} · {{ d.value|money }}{% endif %}</div>
+      </a>
+      {% else %}<p class="muted text-sm">No deals yet.</p>{% endfor %}
+    </section>
+    <section class="card card-pad">
+      <h2 class="mb-2">Orders</h2>
+      {% for o in orders[:10] %}
+      <a href="{{ url_for('order', order_id=o.id) }}" class="flex items-center justify-between gap-2 py-1.5 text-sm hover:underline">
+        <span class="truncate">{{ o.display_number }} <span class="muted text-xs">{{ o.placed_at|date }}{% if o.contact %} · {{ o.contact.first_name }}{% endif %}</span></span><span class="tabular-nums">{{ o.total|money }}</span>
+      </a>
+      {% else %}<p class="muted text-sm">No orders on file.</p>{% endfor %}
+    </section>
+    {% if a.description or a.notes %}<section class="card card-pad text-sm">{% if a.description %}<div class="whitespace-pre-wrap">{{ a.description }}</div>{% endif %}{% if a.notes %}<div class="muted mt-2 whitespace-pre-wrap text-xs">{{ a.notes }}</div>{% endif %}</section>{% endif %}
+  </div>
+</div>
+{% endblock %}

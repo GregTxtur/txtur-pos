@@ -1,0 +1,66 @@
+{% if kind == 'activity' %}
+{% set a = item %}
+{% set icons = {'note':'M4 5h16v11H8l-4 4z','call':'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2','email':'M3 6h18v12H3zM3 6l9 7 9-7','meeting':'M8 3v3M16 3v3M4 8h16M5 5h14v15H5z','stage_change':'M4 12h16m0 0-5-5m5 5-5 5','system':'M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0','chat':'M4 5h16v11H9l-5 4zM8 9h8M8 12h5','offer':'M20 12v8H4v-8M2 7h20v5H2zM12 7v13M12 7c-2-3-6-3-6 0h6zm0 0c2-3 6-3 6 0h-6z'} %}
+<li class="flex gap-3 py-3">
+  <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full {% if a.kind == 'system' or a.kind == 'stage_change' %}bg-stone-100 text-stone-500 dark:bg-stone-800{% elif a.kind == 'chat' %}bg-amber-100 text-amber-700 dark:bg-amber-900/40{% else %}bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-200{% endif %}">
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ icons.get(a.kind, icons['note']) }}"/></svg>
+  </span>
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-baseline gap-x-2 text-sm">
+      {% if a.user %}<span class="font-medium">{{ a.user.display_name }}</span>{% endif %}
+      <span class="muted">{% if a.kind == 'email' and a.direction %}{{ 'email from' if a.direction == 'inbound' else 'emailed' }}{% if a.meta and a.meta.get('with') %} <span class="text-stone-600 dark:text-stone-400">{{ a.meta.get('with') }}</span>{% endif %}{% else %}{{ {'note':'note','call':'call','email':'email','meeting':'meeting','stage_change':'moved','system':'','chat':'web chat','offer':'offer'}.get(a.kind, a.kind) }}{% endif %}</span>
+      {% if a.subject %}<span class="{% if a.kind in ('system','stage_change') %}muted{% else %}font-medium{% endif %}">{{ a.subject }}</span>{% endif %}
+      <span class="muted ml-auto text-xs" title="{{ a.occurred_at|dt('%b %-d, %Y %-I:%M %p') }}">{{ a.occurred_at|ago }}</span>
+    </div>
+    {% if a.body %}<div class="prose-sm mt-1 whitespace-pre-wrap text-stone-700 dark:text-stone-300 {% if a.kind == 'email' and a.meta and a.meta.get('auto') %}line-clamp-3 text-xs{% endif %}">{{ a.body }}</div>{% endif %}
+    {% if a.kind == 'email' and a.attachments %}
+    {% set saved = a.saved_attachment_ids %}
+    <div class="mt-1.5 flex flex-wrap gap-1.5">
+      {% for att in a.attachments %}
+      {% set f = (a.files|selectattr('source_ref','equalto',att.id)|list)|first %}
+      {% if f %}
+      <a href="{{ url_for('file_download', file_id=f.id) }}" target="_blank" rel="noopener" hx-boost="false" class="badge badge-green gap-1 hover:underline" title="Saved to CRM · {{ f.size_label }}">
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"/></svg>{{ att.name|truncate(40) }}</a>
+      {% elif user and user.has_role('sales','marketing','ops') %}
+      <button class="badge badge-stone gap-1 hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-brand-900/40" title="Save {{ att.name }} ({{ (att.size / 1024)|round|int }} KB) to the CRM"
+        hx-post="{{ url_for('attachment_save', activity_id=a.id, attachment_id=att.id) }}{% if hide_deal %}?hide_deal=1{% endif %}" hx-target="closest li" hx-swap="outerHTML" hx-indicator="this">
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>{{ att.name|truncate(40) }} <span class="muted">· save</span></button>
+      {% else %}
+      <span class="badge badge-stone">{{ att.name|truncate(40) }}</span>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if a.external_url %}<a href="{{ a.external_url }}" target="_blank" rel="noopener" class="mt-1 inline-block text-xs text-brand-700 hover:underline dark:text-brand-200" hx-boost="false">Open in {{ 'Outlook' if a.kind in ('email','meeting') else 'chat' }} ↗</a>{% endif %}
+    {% if a.deal and not hide_deal %}<a href="{{ url_for('deal', deal_id=a.deal.id) }}" class="muted mt-1 block text-xs hover:underline">{{ a.deal.pipeline.name }} · {{ a.deal.title }}</a>{% endif %}
+  </div>
+</li>
+{% elif kind == 'touchpoint' %}
+{% set t = item %}
+<li class="flex gap-3 py-3">
+  <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40">
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 11h18M5 11l1 9h12l1-9M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  </span>
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-baseline gap-x-2 text-sm">
+      <span class="font-medium">{{ {'reservation':'Reservation','visit':'Visit','check':'Check','stay':'Hotel stay','order':'Order','chat':'Web chat'}.get(t.kind, t.kind) }}</span>
+      <span class="muted">{{ {'opentable':'OpenTable','toast':'Toast','cloudbeds':'Cloudbeds','shopify':'Shopify','chatwoot':'chat'}.get(t.system, t.system) }}{% if t.location %} · {{ t.location }}{% endif %}</span>
+      <span class="muted ml-auto text-xs">{{ t.occurred_at|dt('%a %b %-d, %Y · %-I:%M %p') }}</span>
+    </div>
+    <div class="muted mt-0.5 text-xs">
+      {% if t.party_size %}party of {{ t.party_size }}{% endif %}
+      {% if t.amount %} · {{ t.amount|money }}{% endif %}
+      {% if t.status %} · {{ t.status }}{% endif %}
+    </div>
+  </div>
+</li>
+{% elif kind == 'task' %}
+{% set tk = item %}
+<li class="flex gap-3 py-3">
+  <span class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"/></svg></span>
+  <div class="min-w-0 flex-1 text-sm">
+    <span class="muted">done</span> {{ tk.title }}
+    <span class="muted ml-2 text-xs">{{ tk.done_at|ago }}</span>
+  </div>
+</li>
+{% endif %}

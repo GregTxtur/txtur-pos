@@ -1,0 +1,13 @@
+{# Expects: o (Order) or l (OrderLine) as `x` #}
+{% set ds = (x.delivery_status or '')|lower %}
+{% set sm = (x.status_master or '')|lower %}
+{% if 'delivered' in ds or 'picked up' in ds %}<span class="badge badge-green">Delivered</span>
+{% elif 'archive' in sm or 'fulfilled' in sm or (x.fulfillment_status is defined and x.fulfillment_status == 'fulfilled') %}<span class="badge badge-green">Fulfilled</span>
+{% elif 'cancel' in sm or (x.financial_status is defined and x.financial_status == 'cancelled') %}<span class="badge badge-rose">Cancelled</span>
+{% elif 'rtd' in sm or 'warehouse' in sm or 'ready' in ds %}<span class="badge badge-sky">Ready to deliver</span>
+{% elif 'production complete' in sm %}<span class="badge badge-sky">Production complete</span>
+{% elif 'production' in sm or 'plant' in sm %}<span class="badge badge-violet">In production</span>
+{% elif 'fabric' in sm or 'cover' in sm %}<span class="badge badge-amber">Waiting on cover</span>
+{% elif x.status_master %}<span class="badge badge-stone">{{ x.status_master }}</span>
+{% elif x.fulfillment_status is defined and x.fulfillment_status %}<span class="badge badge-stone">{{ x.fulfillment_status|replace('_',' ') }}</span>
+{% else %}<span class="badge badge-stone">Open</span>{% endif %}

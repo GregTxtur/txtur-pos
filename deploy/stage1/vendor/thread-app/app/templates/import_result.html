@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Import result · {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="mb-4">Import done</h1>
+<div class="grid max-w-3xl gap-3 sm:grid-cols-5">
+  {% set labels = [('Rows read', run.rows_read), ('New orders', run.contacts_created), ('Updated', run.contacts_matched), ('Line items added', run.touchpoints_created), ('Skipped', run.skipped)] if is_orders else [('Rows read', run.rows_read), ('New contacts', run.contacts_created), ('Matched', run.contacts_matched), ('Visits added', run.touchpoints_created), ('Skipped', run.skipped)] %}
+  {% for label, n in labels %}
+  <div class="card card-pad"><div class="text-2xl font-semibold">{{ n }}</div><div class="muted text-xs">{{ label }}</div></div>
+  {% endfor %}
+</div>
+{% if pitch_created %}
+<div class="mt-4 max-w-3xl rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">
+  {{ pitch_created }} new pitch card{{ '' if pitch_created == 1 else 's' }} created for upcoming reservations. <a href="{{ url_for('board', key='pitch_reservation') }}" class="font-medium underline">Open the board →</a>
+</div>
+{% endif %}
+{% if run.errors %}
+<details class="mt-4 max-w-3xl card card-pad"><summary class="cursor-pointer text-sm font-medium text-rose-700">{{ run.errors|length }} row{{ 's' if run.errors|length != 1 }} had problems</summary>
+  <ul class="muted mt-2 space-y-1 text-xs">{% for e in run.errors %}<li>{{ e }}</li>{% endfor %}</ul></details>
+{% endif %}
+<div class="mt-5 flex gap-2"><a href="{{ url_for('imports') }}" class="btn">Another import</a>{% if is_orders %}<a href="{{ url_for('orders') }}" class="btn btn-primary">See orders</a>{% else %}<a href="{{ url_for('contacts') }}" class="btn btn-primary">See contacts</a>{% endif %}</div>
+{% endblock %}

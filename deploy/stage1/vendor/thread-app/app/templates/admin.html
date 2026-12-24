@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Admin · {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="mb-5">Admin</h1>
+{% if postcards_preview_enabled() %}
+<p class="mb-4"><a class="btn" href="{{ url_for('postcard_campaigns') }}" hx-boost="false">Postcard campaigns</a></p>
+{% endif %}
+{% if request.query_params.get('msg') %}<div class="mb-4 rounded-lg bg-stone-100 px-3 py-2 text-sm dark:bg-stone-800">{{ request.query_params.get('msg') }}</div>{% endif %}
+<div class="grid gap-5 lg:grid-cols-2">
+  <section class="card card-pad lg:col-span-2">
+    <h2 class="mb-2">Integrations</h2>
+    <div class="grid gap-3 sm:grid-cols-2">
+      {% for i in integrations %}
+      <div class="rounded-lg border border-stone-200 p-3 dark:border-stone-700">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm font-medium">{{ i.name }}</div>
+          {% if not i.configured %}<span class="badge badge-amber">not configured</span>
+          {% elif i.state and i.state.last_error %}<span class="badge badge-rose">error</span>
+          {% elif i.state and i.state.last_success_at %}<span class="badge badge-green">ok</span>
+          {% else %}<span class="badge badge-stone">never run</span>{% endif %}
+        </div>
+        <div class="muted mt-1 text-xs">
+          {% if not i.configured %}Set {{ i.hint }} and restart.
+          {% elif i.state %}Last success {{ i.state.last_success_at|ago if i.state.last_success_at else 'never' }}{% if i.state.stats %} · {% for k, v in i.state.stats.items() %}{{ k }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}
+            {% if i.state.last_error %}<div class="mt-1 text-rose-600">{{ i.state.last_error[:300] }}</div>{% endif %}
+          {% else %}Runs every 15 minutes once configured.{% endif %}
+        </div>
+        {% if i.configured %}
+        <div class="mt-2 flex gap-2">
+          <form method="post" action="{{ url_for('admin_sync', key=i.key) }}"><button class="btn btn-sm">{{ i.label or 'Sync now' }}</button></form>
+          {% if not i.no_full %}<form method="post" action="{{ url_for('admin_sync', key=i.key) }}"><input type="hidden" name="full" value="true"><button class="btn btn-ghost btn-sm" onclick="return confirm('Full re-sync of everything? This can take a few minutes.')">Full re-sync</button></form>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <details class="mt-3">
+      <summary class="muted cursor-pointer text-xs hover:text-stone-700">Email auto-logging: what's skipped &amp; blocklist</summary>
+      <div class="mt-2 grid gap-3 sm:grid-cols-2">
+        <div class="muted text-xs leading-relaxed">
+          Every 15 minutes each user's Inbox and Sent Items are checked for mail with people already in the CRM. Logged: subject, a short preview, a link to the message in Outlook, and the names of attachments (files aren't copied until someone clicks <em>save</em>).
+          Never logged: mail only among <b>{{ settings_internal }}</b>, drafts, newsletters/receipts/no-reply senders, and anything a user files in a folder named <b>{{ settings_skip }}</b>. Users can switch auto-logging off for themselves.
+        </div>
+        <form method="post" action="{{ url_for('admin_autolog_blocklist') }}">
+          <label class="label">Never log mail to/from these addresses (one per line)</label>
+          <textarea name="blocklist" rows="4" class="input font-mono text-xs" placeholder="accountant@example.com">{{ blocklist }}</textarea>
+          <div class="mt-1.5 flex justify-end"><button class="btn btn-sm">Save blocklist</button></div>
+        </form>
+      </div>
+    </details>
+  </section>
+  <section class="card">
+    <div class="px-4 pt-4 sm:px-5"><h2>Users</h2><p class="muted text-xs">Roles come from Entra groups at sign-in. Set who's on the pitch roster and which lines of business they work.</p></div>
+    <table class="table">
+      <thead><tr><th>Name</th><th>Roles</th><th>Pitch roster</th><th>Auto-log email</th><th>Active</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <form method="post" action="{{ url_for('admin_user', user_id=u.id) }}">
+          <td><div class="font-medium">{{ u.display_name }}</div><div class="muted text-xs">{{ u.email }}{% if u.last_login_at %} · seen {{ u.last_login_at|ago }}{% endif %}</div></td>
+          <td>{% for r in u.roles %}<span class="badge badge-stone">{{ r }}</span> {% endfor %}</td>
+          <td><input type="checkbox" name="on_pitch_roster" value="true" {% if u.on_pitch_roster %}checked{% endif %}></td>
+          <td>
+            <input type="checkbox" name="autolog_email" value="true" {% if u.autolog_email %}checked{% endif %}>
+            {% set st = autolog_states.get(u.id) %}
+            {% if not u.graph_refresh_token %}<span class="muted ml-1 text-xs">not signed in yet</span>
+            {% elif st and st.last_error %}<span class="badge badge-rose ml-1" title="{{ st.last_error }}">needs re-sign-in</span>
+            {% elif st and st.last_success_at %}<span class="muted ml-1 text-xs" title="{{ st.stats }}">{{ st.last_success_at|ago }}{% if st.stats and st.stats.get('logged') is not none %} · {{ st.stats.get('logged') }} new{% endif %}</span>
+            {% endif %}
+          </td>
+          <td><input type="checkbox" name="active" value="true" {% if u.active %}checked{% endif %}></td>
+          <td><button class="btn btn-sm">Save</button></td>
+          </form>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card card-pad">
+    <h2 class="mb-2">Pipelines & cadences</h2>
+    {% for p in pipelines %}
+    <div class="mb-3">
+      <div class="text-sm font-medium">{{ p.name }} <span class="muted text-xs">· {{ p.kind }} · {{ p.lob|lob }}</span></div>
+      <div class="mt-1 flex flex-wrap gap-1">
+        {% for s in p.stages %}<a href="{{ url_for('admin_stage', stage_id=s.id) }}" class="badge badge-{{ s.color or 'stone' }} hover:ring-2 hover:ring-brand-300">{{ s.name }}{% if s.cadence or s.entry_tasks %} · {{ (s.cadence|length) + (s.entry_tasks|length) }}{% endif %}</a>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <p class="muted text-xs">Click a stage to edit the tasks it creates and its follow-up cadence.</p>
+  </section>
+
+  <section class="card card-pad lg:col-span-2">
+    <h2 class="mb-2">Offers</h2>
+    <div class="grid gap-2 sm:grid-cols-2">
+      {% for o in offers %}
+      <div class="flex items-start gap-2 rounded-lg border border-stone-200 p-3 dark:border-stone-700 {% if not o.active %}opacity-50{% endif %}">
+        <div class="min-w-0 flex-1"><div class="text-sm font-medium">{{ o.name }}</div>{% if o.description %}<div class="muted text-xs">{{ o.description }}</div>{% endif %}{% if o.terms %}<div class="muted text-xs italic">{{ o.terms }}</div>{% endif %}{% if o.lob %}<span class="badge badge-stone mt-1">{{ o.lob|lob }}</span>{% endif %}</div>
+        <form method="post" action="{{ url_for('admin_offer_toggle', offer_id=o.id) }}"><button class="btn btn-ghost btn-sm">{{ 'Disable' if o.active else 'Enable' }}</button></form>
+      </div>
+      {% endfor %}
+    </div>
+    <form method="post" action="{{ url_for('admin_offer_new') }}" class="mt-4 grid gap-2 sm:grid-cols-4">
+      <input name="name" placeholder="New offer name" class="input" required>
+      <input name="description" placeholder="What the guest gets" class="input sm:col-span-2">
+      <select name="lob" class="input"><option value="">Any LOB</option>{% for l in LOB %}<option value="{{ l.value }}">{{ LOB_LABELS[l] }}</option>{% endfor %}</select>
+      <button class="btn btn-sm sm:col-start-4">Add offer</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

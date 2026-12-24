@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Draft quotes · {{ app_name }}{% endblock %}
+{% macro usd(value) -%}${{ "{:,.2f}".format(value) }}{%- endmacro %}
+{% block content %}
+<style>
+.draft-record { margin-bottom: .7rem; }
+.draft-record > summary { padding: .85rem 1rem; cursor: pointer; }
+.draft-record[open] > summary { border-bottom: 1px solid color-mix(in srgb,currentColor 16%,transparent); }
+.draft-record-body { padding: 1rem; }
+.draft-meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1rem; }
+.draft-meta h2 { font-size: .85rem; margin: 0 0 .25rem; }
+.draft-meta p { margin: .1rem 0; overflow-wrap: anywhere; }
+.draft-item { margin-top: 1rem; }
+.draft-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; padding: .5rem .65rem; background: color-mix(in srgb,#7d9c90 17%,transparent); }
+.draft-item-head h2 { margin: 0; font-size: .95rem; }
+.draft-item-head p { margin: 0; font-size: .82rem; }
+.draft-spec { margin: 0; font-size: .875rem; }
+.draft-spec > div { display: grid; grid-template-columns: minmax(6rem,1fr) minmax(0,2fr); gap: .65rem; padding: .3rem .65rem; border-bottom: 1px solid color-mix(in srgb,currentColor 13%,transparent); }
+.draft-spec dt { font-weight: 600; }
+.draft-spec dd { margin: 0; overflow-wrap: anywhere; }
+.draft-totals { margin: 1rem 0 0 auto; max-width: 23rem; font-size: .875rem; }
+.draft-totals > div { display: flex; justify-content: space-between; gap: 1rem; padding: .28rem .4rem; }
+.draft-totals > div:last-child { border-top: 1px solid color-mix(in srgb,currentColor 24%,transparent); font-weight: 700; }
+.draft-reference { overflow-wrap: anywhere; }
+</style>
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <h1>Draft quotes</h1>
+  <a class="btn btn-sm" href="{{ url_for('orders') }}?paid_only=true">Paid orders</a>
+  <form method="get" class="ml-auto flex gap-2">
+    <input type="search" name="q" value="{{ q }}" placeholder="Quote, customer or sales rep" class="input" aria-label="Quote, customer or sales rep">
+    <button class="btn btn-sm">Search</button>
+  </form>
+</div>
+{% for quote in quotes %}
+{% set cart = quote.cart %}
+{% set customer = cart.customer %}
+{% set staff = quote.staff or {} %}
+{% set delivery = quote.delivery_net if quote.delivery_net is defined else (cart.deliveryFee if cart.fulfillment == 'delivery' else 0) %}
+<details class="card draft-record">
+  <summary class="font-semibold">
+    {{ customer.name or customer.email }} · {{ quote.number[:11] }} · {{ staff.name or 'Unassigned' }}
+    · {{ usd(quote.total if quote.total is defined else quote.subtotal) }}
+  </summary>
+  <div class="draft-record-body">
+    <div class="draft-meta">
+      <div>
+        <h2>Customer</h2>
+        {% if customer.name %}<p>{{ customer.name }}</p>{% endif %}
+        <p>{{ customer.email }}</p>
+        {% if customer.phone %}<p>{{ customer.phone }}</p>{% endif %}
+        {% if customer.street %}<p>{{ [customer.street, customer.unit, customer.city, customer.state, customer.zip]|select|join(', ') }}</p>{% endif %}
+      </div>
+      <div>
+        <h2>Sales representative</h2>
+        <p>{{ staff.name or 'Unassigned' }}</p>
+        {% if staff.email %}<p>{{ staff.email }}</p>{% endif %}
+        <p>{{ cart.sellingLocation|capitalize }} Showroom</p>
+      </div>
+      <div>
+        <h2>Fulfillment</h2>
+        <p>{{ 'Delivery & installation' if cart.fulfillment == 'delivery' else 'Roanoke warehouse pickup' }}</p>
+        {% if cart.address %}<p>{{ [cart.address.street, customer.unit, cart.address.city, cart.address.state, cart.address.zip]|select|join(', ') }}</p>{% endif %}
+      </div>
+    </div>
+    {% for line in cart.lines %}
+    <section class="draft-item">
+      <header class="draft-item-head">
+        <h2>{{ line.title }}</h2>
+        <p>Qty {{ line.quantity|default(1) }} · {{ usd(line.amount) }} each{% if line.net is defined and line.net is not none %} · {{ usd(line.net) }} line total{% endif %}</p>
+      </header>
+      {% if line.details or line.discount %}
+      <dl class="draft-spec">
+        {% for key,value in line.details %}<div><dt>{{ key }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+        {% if line.discount %}<div><dt>Item adjustment</dt><dd>{{ (line.discount.value|string ~ '%') if line.discount.kind == 'percent' else usd(line.discount.value) }}</dd></div>{% endif %}
+      </dl>
+      {% endif %}
+    </section>
+    {% endfor %}
+    {% set adjustments = cart.discounts or {} %}
+    <dl class="draft-totals">
+      {% if adjustments.cart %}<div><dt>Cart adjustment{% if adjustments.includeDelivery %} incl. delivery{% endif %}</dt><dd>{{ (adjustments.cart.value|string ~ '%') if adjustments.cart.kind == 'percent' else usd(adjustments.cart.value) }}</dd></div>{% endif %}
+      {% if adjustments.delivery %}<div><dt>Delivery adjustment</dt><dd>{{ (adjustments.delivery.value|string ~ '%') if adjustments.delivery.kind == 'percent' else usd(adjustments.delivery.value) }}</dd></div>{% endif %}
+      <div><dt>Merchandise after adjustments</dt><dd>{{ usd(quote.subtotal) }}</dd></div>
+      <div><dt>Delivery & installation</dt><dd>{{ usd(delivery) if delivery is defined and delivery is not none else 'Pending' }}</dd></div>
+      <div><dt>Tax</dt><dd>{{ usd(quote.tax) if quote.tax is not none else 'Pending' }}</dd></div>
+      <div><dt>Quote total</dt><dd>{{ usd(quote.total) if quote.total is defined else 'Pending' }}</dd></div>
+    </dl>
+    <p class="draft-reference muted text-xs mt-3">{{ quote.number }} · Revision {{ quote.revision }}</p>
+  </div>
+</details>
+{% else %}
+<p>No saved TXTUR quotes found.</p>
+{% endfor %}
+{% set page = page|default(1) %}
+{% if page > 1 or has_more %}
+<nav class="mt-4 flex gap-2" aria-label="Quote pages">
+  {% if page > 1 %}<a class="btn btn-sm" href="?q={{ q|urlencode }}&amp;page={{ page-1 }}">Previous</a>{% endif %}
+  {% if has_more %}<a class="btn btn-sm" href="?q={{ q|urlencode }}&amp;page={{ page+1 }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

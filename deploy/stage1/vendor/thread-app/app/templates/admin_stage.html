@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ s.name }} · Admin · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="muted text-xs"><a href="{{ url_for('admin') }}" class="hover:underline">Admin</a> · {{ s.pipeline.name }}</div>
+  <h1 class="mb-4">{{ s.name }}</h1>
+  <form method="post" action="{{ url_for('admin_stage_save', stage_id=s.id) }}" class="card card-pad grid gap-4">
+    <div><label class="label">Stage name</label><input name="name" value="{{ s.name }}" class="input"></div>
+    <div>
+      <label class="label">Tasks created when a deal enters this stage</label>
+      <textarea name="entry_tasks" rows="6" class="input font-mono text-xs">{{ entry_json }}</textarea>
+      <div class="muted mt-1 text-xs">A list of <code>{"title": "...", "body": "optional detail"}</code>.</div>
+    </div>
+    <div>
+      <label class="label">Cadence — timed follow-ups</label>
+      <textarea name="cadence" rows="10" class="input font-mono text-xs">{{ cadence_json }}</textarea>
+      <div class="muted mt-1 text-xs">A list of <code>{"offset_hours": 48, "title": "...", "body": "optional"}</code>. Hours from when the deal enters the stage: 24 = next day, 168 = one week, 720 = 30 days. Leaving the stage cancels its unfinished cadence tasks.</div>
+    </div>
+    <div class="flex gap-2"><button class="btn btn-primary">Save</button><a href="{{ url_for('admin') }}" class="btn">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

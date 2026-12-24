@@ -1,0 +1,25 @@
+<li id="task-{{ t.id }}" class="flex items-start gap-3 py-2.5 {% if t.done_at %}opacity-60{% endif %}">
+  <form hx-post="{{ url_for('task_done', task_id=t.id) }}" hx-target="#task-{{ t.id }}" class="pt-0.5">
+    {% if t.done_at %}<input type="hidden" name="undo" value="true">{% endif %}
+    <button type="submit" aria-label="{{ 'Undo' if t.done_at else 'Mark done' }}" class="flex h-5 w-5 items-center justify-center rounded-full border-2 {% if t.done_at %}border-emerald-500 bg-emerald-500 text-white{% else %}border-stone-300 hover:border-brand-500 dark:border-stone-600{% endif %}">
+      {% if t.done_at %}<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg>{% endif %}
+    </button>
+  </form>
+  <div class="min-w-0 flex-1">
+    <div class="text-sm {% if t.done_at %}line-through{% endif %}">{{ t.title }}</div>
+    {% if t.body %}<div class="muted mt-0.5 line-clamp-2 text-xs">{{ t.body }}</div>{% endif %}
+    <div class="muted mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
+      {% if t.contact %}<a href="{{ url_for('contact', contact_id=t.contact.id) }}" class="hover:underline">{{ t.contact.full_name }}</a>{% endif %}
+      {% if t.deal %}<a href="{{ url_for('deal', deal_id=t.deal.id) }}" class="hover:underline">· {{ t.deal.pipeline.name }}</a>{% endif %}
+      {% if t.source == 'cadence' %}<span class="badge badge-stone">cadence</span>{% endif %}
+      {% if t.owner and t.owner.id != user.id %}<span class="badge badge-stone">{{ t.owner.display_name }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="flex shrink-0 items-center gap-1 text-xs">
+    {% if t.done_at %}<span class="muted">done {{ t.done_at|ago }}</span>
+    {% else %}
+      <span class="{% if t.is_overdue and t.due_label != 'today' %}font-medium text-rose-600{% else %}muted{% endif %}">{{ t.due_label }}</span>
+      <form hx-post="{{ url_for('task_snooze', task_id=t.id) }}" hx-target="#task-{{ t.id }}"><input type="hidden" name="days" value="1"><button class="btn btn-ghost btn-sm" title="Snooze a day">+1d</button></form>
+    {% endif %}
+  </div>
+</li>

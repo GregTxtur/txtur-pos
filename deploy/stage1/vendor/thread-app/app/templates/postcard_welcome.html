@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Welcome home · TXTUR</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+</head>
+<body>
+  <main class="mx-auto max-w-2xl px-5 py-8">
+    <img src="{{ url_for('static', path='thread-wordmark.svg') }}" alt="Thread" width="130" height="26">
+    <p class="muted my-3 text-sm">Fictional postcard proof{% if market %} · {{ market }}{% endif %}</p>
+    <h1 class="mb-2">Congratulations on your new home</h1>
+    <p class="mb-4">Explore furniture for your new space or ask a showroom team for help.</p>
+    <a class="btn btn-primary" href="https://txtur.com/" rel="noreferrer">Browse TXTUR</a>
+    {% if error %}<p role="alert" class="my-3">{{ error }}</p>{% endif %}
+    {% if submitted %}<p class="card card-pad mt-5">Your test response was recorded.</p>{% endif %}
+    {% if ticket and not submitted %}
+      <section class="card card-pad mt-5">
+        <h2 class="mb-2">Tell us how we can help</h2>
+        <form method="post" action="{{ url_for('postcard_respond', token=token) }}" class="grid gap-3">
+          <input type="hidden" name="ticket" value="{{ ticket }}">
+          <p class="muted text-sm">This optional form records a test response in Thread. Use an example.invalid email.</p>
+          <label>Name (optional)<input class="input" name="name" maxlength="100" autocomplete="off"></label>
+          <label>Email<input class="input" type="email" name="email" maxlength="255" required autocomplete="off"></label>
+          <label>Showroom
+            <select class="input" name="market">
+              {% for option in markets %}<option{% if option==market %} selected{% endif %}>{{ option }}</option>{% endfor %}
+            </select>
+          </label>
+          <label><input type="checkbox" name="wants_help" value="true"> I’d like a showroom to follow up about furniture.</label>
+          <div><button class="btn" type="submit">Submit test response</button></div>
+        </form>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

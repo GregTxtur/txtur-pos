@@ -62,6 +62,33 @@ case "${1:-}" in
     install -d -m 2750 -o crm -g "$RUN_AS" "$IMPORTS"
     [ -e "$DATA/thread/imports" ] || ln -s "$IMPORTS" "$DATA/thread/imports"
 
+    # Campaigns: postcard planning and proofs. Mailing is off: no Lob key is installed and the live pilot stays disabled.
+    install -d -m 700 -o "$RUN_AS" -g "$RUN_AS" "$DATA/campaigns" "$DATA/campaigns/lob-test-artwork"
+    for art in "$new"/deploy/stage1/vendor/thread-app/lob-test-artwork/*.png; do
+      [ -f "$DATA/campaigns/lob-test-artwork/$(basename "$art")" ] || install -m 600 -o "$RUN_AS" -g "$RUN_AS" "$art" "$DATA/campaigns/lob-test-artwork/"
+    done
+    [ -x "$APP/app-venv/bin/python" ] || python3 -m venv "$APP/app-venv"
+    "$APP/app-venv/bin/pip" -q install -r "$new/deploy/stage1/vendor/thread-app/requirements.txt"
+    install -d -m 700 /etc/txtur-thread
+    if [ ! -f /etc/txtur-thread/campaigns.env ]; then
+      ( umask 077; { echo "SECRET_KEY=$(openssl rand -hex 32)"; echo "POSTCARD_THREAD_TOKEN=$(cat "$DATA/registry/token")"; } > /etc/txtur-thread/campaigns.env )
+    fi
+    unit txtur-thread-campaigns "TXTUR Thread campaigns (mailing off)" "$APP/app-venv/bin/uvicorn app.postcard_app:app --host 127.0.0.1 --port 8022 --no-access-log" "EnvironmentFile=/etc/txtur-thread/campaigns.env
+WorkingDirectory=$DATA/campaigns
+ExecStartPre=$APP/app-venv/bin/python -m app.postcard_schema
+Environment=PYTHONPATH=$APP/current/deploy/stage1/vendor/thread-app
+Environment=DATABASE_URL=sqlite:///$DATA/campaigns/campaigns.sqlite3
+Environment=BASE_URL=https://thread.txturtools.com
+Environment=POSTCARDS_PREVIEW_ENABLED=true
+Environment=POSTCARD_DRY_RUN_ENABLED=true
+Environment=POSTCARD_LIVE_PILOT_ENABLED=false
+Environment=POSTCARD_THREAD_URL=http://127.0.0.1:8018
+Environment=POSTCARD_THREAD_ORIGIN=https://thread.txturtools.com" "ReadWritePaths=$DATA/campaigns"
+
+    # Calendar reads the delivery view with the Airtable key the server already has. The key is copied, never printed.
+    ( umask 077; sed -n 's/^AIRTABLE_TOKEN=//p' /opt/txtur-crm/.env | tr -d "\"' \r\n" > /etc/txtur-thread/airtable-token )
+    [ -s /etc/txtur-thread/airtable-token ] || echo "No Airtable key found. Calendar will say deliveries are not configured."
+
     unit txtur-thread "TXTUR Thread staff workspace" "/usr/bin/python3 $CODE/hosted_server.py" "Environment=TXTUR_THREAD_PORT=8018
 Environment=TXTUR_THREAD_ORIGIN=https://thread.txturtools.com
 Environment=TXTUR_MICROSOFT_REDIRECT_URI=https://thread.txturtools.com/auth/callback
@@ -72,6 +99,9 @@ Environment=TXTUR_THREAD_AREA_URL=https://area.txturtools.com/
 Environment=TXTUR_SALES_PRIVATE_DIR=$DATA/registry
 Environment=TXTUR_SALES_CONFIG=$DATA/thread/unused-local-config.js
 Environment=TXTUR_SALES_SHOPIFY_SNAPSHOT=$IMPORTS/shopify-snapshot.private.js
+Environment=TXTUR_CAMPAIGNS_PORT=8022
+LoadCredential=airtable-token:/etc/txtur-thread/airtable-token
+Environment=TXTUR_CALENDAR_AIRTABLE_TOKEN_FILE=/run/credentials/txtur-thread.service/airtable-token
 Environment=TXTUR_POLISH_PORT=8019" "ReadWritePaths=$DATA/thread $DATA/registry"
     unit txtur-thread-polish "TXTUR Thread proofreader" "/usr/bin/node $CODE/draft_polish_server.mjs" \
       "Environment=TXTUR_POLISH_PORT=8019
@@ -138,9 +168,9 @@ DROP
     ln -sfn "$new" "$APP/next"
     mv -T "$APP/next" "$APP/current"
     systemctl daemon-reload
-    systemctl enable -q txtur-thread txtur-thread-polish txtur-thread-live txtur-thread-import.timer
+    systemctl enable -q txtur-thread-campaigns txtur-thread txtur-thread-polish txtur-thread-live txtur-thread-import.timer
     systemctl start txtur-thread-import.timer
-    systemctl restart txtur-thread txtur-thread-polish txtur-thread-live txtur-pos
+    systemctl restart txtur-thread-campaigns txtur-thread txtur-thread-polish txtur-thread-live txtur-pos
     systemctl try-restart txtur-thread-mail 2>/dev/null || true  # only once emails are on
     sleep 4
     bash "$0" check
@@ -218,7 +248,7 @@ Environment=TXTUR_SALES_CONFIG=/tmp/unused-local-config.js" "ReadWritePaths=$DAT
     ;;
   check)
     echo "release: $(readlink -f "$APP/current")"
-    for s in txtur-thread txtur-thread-polish txtur-thread-live txtur-thread-mail txtur-registry txtur-pos txtur-thread-import.timer; do echo "$s: $(systemctl is-active "$s" || true)"; done
+    for s in txtur-thread txtur-thread-campaigns txtur-thread-polish txtur-thread-live txtur-thread-mail txtur-registry txtur-pos txtur-thread-import.timer; do echo "$s: $(systemctl is-active "$s" || true)"; done
     echo "thread: $(status http://127.0.0.1:8018/health)   unsigned visitor: $(status http://127.0.0.1:8018/)   register: $(status http://127.0.0.1:8008/configurator/staff-study.html)"
     ls -l "$IMPORTS"
     ;;

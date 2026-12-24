@@ -1,0 +1,32 @@
+{% if kind == 'ledger_email' %}
+{% set a = item %}
+{% set stored = a.files|selectattr('source_ref')|list %}
+<li class="contact-ledger-row py-3">
+  <div class="contact-ledger-date muted text-xs"><time>{{ a.occurred_at|dt('%b %-d, %Y') }}</time></div>
+  <div class="rounded-lg border border-stone-200 p-3 dark:border-stone-700">
+    <div class="mb-1 flex flex-wrap items-center gap-2">
+      {% if event.direction == 'outbound' %}<span class="badge badge-green">To client</span>
+      {% elif event.direction == 'inbound' %}<span class="badge badge-green">From client</span>{% endif %}
+      <time class="muted text-xs">{{ a.occurred_at|dt('%-I:%M %p') }}</time>
+    </div>
+    <p class="text-sm">{{ event.summary }}</p>
+    {% if a.attachments %}
+    <ul class="mt-2 space-y-1">
+      {% for att in a.attachments %}
+      {% set f = (stored|selectattr('source_ref','equalto',att.id)|list)|first %}
+      <li class="rounded border border-stone-200 px-2 py-1 text-sm dark:border-stone-700" style="overflow-wrap:anywhere">
+        {% if f %}
+        <a href="{{ url_for('file_download', file_id=f.id) }}" hx-boost="false" target="_blank" rel="noopener" class="font-medium underline">{{ f.name }}</a>
+        <span class="muted text-xs"> · Open document</span>
+        {% else %}
+        <span>{{ att.name }}</span><span class="muted text-xs"> · File not stored in CRM</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</li>
+{% else %}
+{% include "partials/timeline_item.html" %}
+{% endif %}

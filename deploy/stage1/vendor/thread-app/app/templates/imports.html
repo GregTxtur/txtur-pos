@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Imports · {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="mb-1">Imports</h1>
+<p class="muted mb-5 max-w-2xl text-sm">Upload a guest or reservation export. We match people to existing Contacts by email or phone, add the visits as Touchpoints, and create Pitch cards for upcoming reservations. Re-uploading the same file is safe — nothing duplicates.</p>
+
+<div class="grid gap-5 lg:grid-cols-3">
+  <form method="post" action="{{ url_for('import_upload') }}" enctype="multipart/form-data" hx-boost="false" class="card card-pad grid gap-3 self-start" x-data="{sys:'opentable'}">
+    <div><label class="label">System</label>
+      <select name="system" class="input" x-model="sys">{% for k, s in systems.items() %}<option value="{{ k }}">{{ s.label }}</option>{% endfor %}<option value="shopify">Shopify — orders export</option></select></div>
+    <div x-show="sys !== 'shopify'"><label class="label">Location (if the file doesn't say)</label>
+      <select name="location" class="input"><option value="">—</option><option>Stock Roanoke</option><option>Stock RVA</option><option>Fire Station One</option></select></div>
+    <div><label class="label">CSV file</label><input type="file" name="file" accept=".csv,text/csv" class="input file:mr-3 file:rounded-md file:border-0 file:bg-stone-100 file:px-3 file:py-1 file:text-sm dark:file:bg-stone-700" required></div>
+    <button class="btn btn-primary" x-text="sys === 'shopify' ? 'Import orders' : 'Preview'">Preview</button>
+    <div class="muted text-xs" x-show="sys !== 'shopify'">
+      <b>OpenTable:</b> Guest Center → Reports or Guests → Export. <br>
+      <b>Toast:</b> Reports → Guests (or Customers) → Export CSV.
+    </div>
+    <div class="muted text-xs" x-show="sys === 'shopify'" x-cloak>
+      <b>Shopify:</b> Orders → <b>Export</b> → choose <i>All orders</i> (first time) or <i>Orders by date</i> → <b>Plain CSV file</b> → Export. Shopify emails the file for large exports; drop it here. Re-importing the same orders just updates them.
+    </div>
+  </form>
+
+  <section class="card lg:col-span-2">
+    <div class="px-4 pt-4 sm:px-5"><h2>Recent imports</h2></div>
+    <table class="table">
+      <thead><tr><th>When</th><th>System</th><th>File</th><th>Rows</th><th>New</th><th>Matched</th><th>Visits</th><th>By</th></tr></thead>
+      <tbody>
+        {% for r in runs %}
+        <tr><td><a href="{{ url_for('import_result', run_id=r.id) }}" class="hover:underline">{{ r.created_at|dt }}</a></td><td>{{ systems[r.system].label if r.system in systems else ('Shopify orders' if r.system == 'shopify' else r.system) }}</td>
+          <td class="muted max-w-48 truncate">{{ r.filename }}</td><td>{{ r.rows_read }}</td><td>{{ r.contacts_created }}</td><td>{{ r.contacts_matched }}</td><td>{{ r.touchpoints_created }}</td><td class="muted">{{ r.run_by.display_name if r.run_by else '' }}</td></tr>
+        {% else %}<tr><td colspan="8" class="muted py-8 text-center">No imports yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

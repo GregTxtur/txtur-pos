@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Firms & households · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mb-3 flex items-end justify-between">
+  <div><h1>Firms & households</h1><p class="muted text-sm">Design firms, developers, and couples — the groups behind your contacts.</p></div>
+</div>
+<div class="card overflow-hidden">
+  <form method="get" class="flex flex-wrap items-center gap-2 border-b border-stone-200 bg-stone-50 px-3 py-2.5 dark:border-stone-700 dark:bg-stone-900" hx-boost="true">
+    <input name="q" value="{{ q }}" placeholder="Search firm, household, or a person in one…" class="input min-w-64 flex-1">
+    <select name="kind" class="input w-auto" onchange="this.form.submit()"><option value="">Firms & households</option><option value="company" {% if kind=='company' %}selected{% endif %}>Firms only</option><option value="household" {% if kind=='household' %}selected{% endif %}>Households only</option></select>
+    <button class="btn btn-sm">Search</button><span class="muted ml-auto text-xs">{{ total }}</span>
+  </form>
+  <table class="w-full border-collapse text-sm">
+    <thead class="bg-stone-50 text-xs uppercase tracking-wide text-stone-500 dark:bg-stone-900 dark:text-stone-400">
+      <tr class="[&>th]:border-b [&>th]:border-r [&>th]:border-stone-200 [&>th]:px-3 [&>th]:py-2 [&>th]:text-left [&>th]:font-medium [&>th:last-child]:border-r-0 dark:[&>th]:border-stone-700"><th>Name</th><th>People</th><th class="hidden md:table-cell">Where</th><th class="hidden sm:table-cell text-right">Spend</th><th class="hidden md:table-cell">Txtur contact</th></tr>
+    </thead>
+    <tbody class="divide-y divide-stone-200 dark:divide-stone-700">
+      {% for a in accounts %}
+      <tr class="odd:bg-white even:bg-stone-50/60 hover:bg-brand-50 dark:odd:bg-stone-900 dark:even:bg-stone-800/40 [&>td]:border-r [&>td]:border-stone-200 [&>td]:px-3 [&>td]:py-2.5 [&>td:last-child]:border-r-0 dark:[&>td]:border-stone-700">
+        <td><a href="{{ url_for('account', account_id=a.id) }}" class="flex items-center gap-2 font-medium hover:underline"><span class="avatar h-8 w-8 text-[11px] {% if a.is_company %}bg-violet-100 text-violet-800{% endif %}">{{ a.initials }}</span><span>{{ a.name }}<span class="muted block text-xs font-normal">{{ a.label }}{% if a.industry %} · {{ a.industry }}{% endif %}</span></span></a></td>
+        <td class="text-xs">{% for c in a.contacts[:4] %}<a href="{{ url_for('contact', contact_id=c.id) }}" class="hover:underline">{{ c.full_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if a.contacts|length > 4 %} <span class="muted">+{{ a.contacts|length - 4 }}</span>{% endif %}</td>
+        <td class="muted hidden md:table-cell">{{ a.city or '' }}{% if a.state %}, {{ a.state }}{% endif %}</td>
+        <td class="hidden sm:table-cell text-right tabular-nums">{% set sp = a.retail_spend + a.hospitality_spend %}{{ sp|money if sp else '—' }}</td>
+        <td class="muted hidden md:table-cell">{{ a.owner.display_name if a.owner else '' }}</td>
+      </tr>
+      {% else %}<tr><td colspan="5" class="muted py-12 text-center">No firms or households yet. Mark a contact as Business, or link two people as partners, and they appear here.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if pages > 1 %}<div class="muted flex items-center justify-between border-t border-stone-200 px-3 py-2 text-xs dark:border-stone-700"><span>Page {{ page }} of {{ pages }}</span><div class="flex gap-1"><a class="btn btn-sm {% if page<=1 %}pointer-events-none opacity-40{% endif %}" href="?q={{ q|urlencode }}&kind={{ kind }}&page={{ page-1 }}">‹ Prev</a><a class="btn btn-sm {% if page>=pages %}pointer-events-none opacity-40{% endif %}" href="?q={{ q|urlencode }}&kind={{ kind }}&page={{ page+1 }}">Next ›</a></div></div>{% endif %}
+</div>
+{% endblock %}

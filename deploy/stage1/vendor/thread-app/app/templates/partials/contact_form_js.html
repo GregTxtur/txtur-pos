@@ -1,0 +1,15 @@
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('contactForm', (phones, primary, kind, ctype) => ({
+    phones: (phones && phones.length) ? phones : [{number: '', label: 'Mobile'}],
+    primary: primary || 0,
+    kind: kind || 'personal',
+    ctype: ctype || '',
+    removePhone(i) {
+      this.phones.splice(i, 1);
+      if (!this.phones.length) this.phones.push({number: '', label: 'Mobile'});
+      if (this.primary >= this.phones.length) this.primary = 0;
+    },
+  }));
+});
+</script>

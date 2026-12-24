@@ -1,0 +1,37 @@
+{% for c in contacts %}
+<tr class="odd:bg-white even:bg-stone-50/60 hover:bg-brand-50 dark:odd:bg-stone-900 dark:even:bg-stone-800/40 dark:hover:bg-stone-800 [&>td]:border-r [&>td]:border-stone-200 [&>td]:px-3 [&>td]:py-2.5 [&>td]:align-middle [&>td:last-child]:border-r-0 dark:[&>td]:border-stone-700">
+  <td>
+    <a href="{{ url_for('contact', contact_id=c.id) }}" class="flex items-center gap-2.5 hover:underline">
+      <span class="avatar h-8 w-8 text-[11px]">{{ c.initials }}</span>
+      <span class="min-w-0">
+        <span class="block truncate font-medium text-stone-900 dark:text-white">{{ c.full_name }}</span>
+        <span class="muted block truncate text-xs">{% if c.record_kind == 'business' and c.account %}{{ c.account.name }}{% if c.title %} · {{ c.title }}{% endif %}{% elif c.city %}{{ c.city }}{% if c.state %}, {{ c.state }}{% endif %}{% endif %}</span>
+      </span>
+    </a>
+  </td>
+  <td class="hidden md:table-cell">
+    {% if c.email %}<div class="truncate max-w-56">{{ c.email }}</div>{% endif %}
+    {% if c.phone %}<div class="muted text-xs">{{ c.phone|phone }}{% if c.primary_phone and c.primary_phone.label != 'Mobile' %} <span class="lowercase">{{ c.primary_phone.label }}</span>{% endif %}</div>{% endif %}
+    {% if not c.email and not c.phone %}<span class="muted">—</span>{% endif %}
+  </td>
+  <td class="hidden lg:table-cell">
+    {% if c.contact_type %}<span class="badge badge-stone whitespace-nowrap">{{ c.contact_type_label }}</span>{% endif %}
+    {% if c.record_kind == 'business' %}<span class="badge badge-violet">biz</span>{% endif %}
+  </td>
+  <td>
+    <div class="flex flex-wrap gap-1">
+      {% if c.is_furniture_customer %}<span class="badge badge-brand">Furniture</span>{% endif %}
+      {% if c.is_restaurant_guest %}<span class="badge badge-amber">Stock</span>{% endif %}
+      {% if c.is_hotel_guest %}<span class="badge badge-violet">FS1</span>{% endif %}
+      {% if not (c.is_furniture_customer or c.is_restaurant_guest or c.is_hotel_guest) %}<span class="badge badge-sky">Prospect</span>{% endif %}
+    </div>
+  </td>
+  <td class="hidden sm:table-cell text-right tabular-nums">{% if c.spend_total %}<span class="font-medium">{{ c.spend_total|money }}</span>{% if c.spend_retail_calc is none and c.spend_retail %}<span class="muted text-xs" title="Hand-entered estimate"> est.</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+  <td class="hidden lg:table-cell tabular-nums">{% if c.order_count %}{{ c.order_count }} <span class="muted text-xs">· last {{ c.last_order_at|dt('%b %Y') }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+  <td class="hidden md:table-cell">{% if c.owner %}<div class="flex items-center gap-1.5"><span class="avatar h-6 w-6 text-[10px]">{{ c.owner.initials }}</span><span class="truncate">{{ c.owner.display_name }}</span></div>{% else %}<span class="muted">—</span>{% endif %}</td>
+  <td class="muted whitespace-nowrap">{{ c.last_touch_at|ago }}</td>
+</tr>
+{% else %}
+<tr><td colspan="8" class="muted py-12 text-center">No contacts match{% if q %} “{{ q }}”{% endif %}.
+  {% if user.has_role('sales','marketing','ops') and q %}<a href="{{ url_for('contact_new') }}" class="ml-2 underline">Create one</a>{% endif %}</td></tr>
+{% endfor %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Orders · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <h1>Orders</h1><span class="muted text-sm">{{ total }}</span>
+  {% if quotes_enabled %}<a class="btn btn-sm" href="{{ url_for('pos_quotes') }}">Draft quotes</a>{% endif %}
+  <form method="get" class="ml-auto flex flex-wrap items-center gap-2" hx-boost="true">
+    <input name="q" value="{{ q }}" placeholder="Order #, customer, salesperson" class="input w-56">
+    <select name="cat" class="input w-auto" onchange="this.form.submit()">
+      <option value="">All</option>
+      <option value="furniture" {% if cat=='furniture' %}selected{% endif %}>Furniture</option>
+      <option value="retail" {% if cat=='retail' %}selected{% endif %}>Cash & carry</option>
+    </select>
+    <label class="muted flex items-center gap-1 text-xs"><input type="checkbox" name="open_only" value="true" {% if open_only %}checked{% endif %} onchange="this.form.submit()"> open furniture only</label>
+    <label><input type="checkbox" name="paid_only" value="true" {% if paid_only %}checked{% endif %}> Paid only</label>
+    <button class="btn btn-sm">Search</button>
+  </form>
+</div>
+<div class="card overflow-x-auto">
+  <table class="table whitespace-nowrap">
+    <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th class="hidden md:table-cell">Delivery</th><th class="hidden lg:table-cell">Sold by</th></tr></thead>
+    <tbody>
+      {% for o in orders %}
+      <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/60">
+        <td><a href="{{ url_for('order', order_id=o.id) }}" class="font-medium hover:underline">{{ o.display_number }}</a> <span class="muted text-xs">{{ 'furniture' if o.is_furniture else 'carry' }}</span></td>
+        <td class="muted">{{ o.placed_at|date }}</td>
+        <td>{% if o.contact %}<a href="{{ url_for('contact', contact_id=o.contact.id) }}" class="hover:underline">{{ o.contact.full_name }}</a>{% else %}<span class="muted">{{ o.customer_name or o.customer_email or '—' }}</span>{% endif %}</td>
+        <td class="muted">{{ o.lines|length }}{% if o.lines and o.lines[0].product_name %} · <span class="max-w-56 truncate inline-block align-bottom">{{ o.lines[0].product_name }}</span>{% endif %}</td>
+        <td>{{ o.total|money }}</td>
+        <td>{% with x=o %}{% include "partials/order_status.html" %}{% endwith %}</td>
+        <td class="muted hidden md:table-cell">{% if o.delivery_date %}{{ o.delivery_date|date }}{% elif o.need_date %}need {{ o.need_date|date }}{% endif %}</td>
+        <td class="muted hidden lg:table-cell">{{ o.sales_contact or '' }}{% if o.location %} · {{ o.location }}{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="muted py-10 text-center">No orders yet. {% if user.has_role('admin') %}Configure the Airtable and Shopify integrations in <a href="{{ url_for('admin') }}" class="underline">Admin</a>.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if has_more %}<div class="p-3 text-center"><a class="btn btn-sm" href="?q={{ q|urlencode }}&cat={{ cat }}&open_only={{ 'true' if open_only else '' }}&paid_only={{ 'true' if paid_only else 'false' }}&page={{ page + 1 }}">Next page</a></div>{% endif %}
+</div>
+{% endblock %}

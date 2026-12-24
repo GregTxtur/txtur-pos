@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}New contact · {{ app_name }}{% endblock %}
+{% block content %}
+{% set f = form or {} %}
+{% set c = None %}
+<div class="mx-auto max-w-4xl">
+  <h1 class="mb-4">New contact</h1>
+  {% if dup %}
+  <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-900/30">
+    <div class="font-medium">Looks like this person is already here.</div>
+    <div class="mt-1">
+      <a href="{{ url_for('contact', contact_id=dup.id) }}" class="font-medium underline">{{ dup.full_name }}</a>
+      <span class="muted">{{ dup.email or '' }} {{ dup.phone|phone }}</span>
+    </div>
+    <div class="muted mt-1 text-xs">Open that record, or save anyway to create a second one.</div>
+  </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('contact_create') }}" class="card card-pad grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        x-data="contactForm({{ phones_json|safe }}, {{ primary_idx }}, '{{ f.get('record_kind') or 'personal' }}', '{{ f.get('contact_type') or '' }}')">
+    {% if dup %}<input type="hidden" name="force" value="true">{% endif %}
+    {% include "partials/contact_fields.html" %}
+    <div><label class="label">Open a deal in</label>
+      <select name="open_deal_in" class="input"><option value="">Just the contact</option>
+        {% for p in pipelines %}<option value="{{ p.id }}" {% if (f.get('open_deal_in') or request.query_params.get('pipeline'))|string == p.id|string %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
+    <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-3">
+      <button class="btn btn-primary">{{ 'Save anyway' if dup else 'Save' }}</button>
+      <a href="{{ url_for('contacts') }}" class="btn">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}{% include "partials/contact_form_js.html" %}{% endblock %}

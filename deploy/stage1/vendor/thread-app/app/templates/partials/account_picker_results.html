@@ -1,0 +1,11 @@
+{% if rows %}
+<ul class="card divide-y divide-stone-100 text-sm shadow-lg dark:divide-stone-800">
+  {% for a in rows %}
+  <li><button type="button" class="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-stone-50 dark:hover:bg-stone-800"
+      @click="$dispatch('pickaccount', {id: {{ a.id }}, name: {{ a.name|tojson }}, kind: '{{ a.kind }}'})">
+    <span class="avatar h-6 w-6 text-[10px] {% if a.is_company %}bg-violet-100 text-violet-800{% endif %}">{{ a.initials }}</span>
+    <span class="font-medium">{{ a.name }}</span>
+    <span class="muted truncate text-xs">{{ a.label }} · {{ a.contacts|length }} {{ 'person' if a.contacts|length == 1 else 'people' }}{% if a.city %} · {{ a.city }}{% endif %}</span></button></li>
+  {% endfor %}
+</ul>
+{% elif q|length >= 2 %}<div class="card muted px-3 py-2 text-xs shadow-lg">Nothing named “{{ q }}” — it will be created.</div>{% endif %}

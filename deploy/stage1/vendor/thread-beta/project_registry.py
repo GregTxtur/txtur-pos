@@ -10,13 +10,15 @@ import lead_work
 import sales_analytics
 import staff_registry
 import workflow_settings
+import purchasing_settings
+import calendar_workspace
 from datetime import datetime, timezone
 from uuid import uuid4
 
 
 PROJECT_ACTIONS = {
     "directory", "search", "list", "get", "create", "ensure", "promote", "rename",
-    *lead_work.ACTIONS, *sales_analytics.ACTIONS, *staff_registry.ACTIONS, *workflow_settings.ACTIONS,
+    *lead_work.ACTIONS, *sales_analytics.ACTIONS, *staff_registry.ACTIONS, *workflow_settings.ACTIONS, *purchasing_settings.ACTIONS, *calendar_workspace.ACTIONS,
     "updateCustomer", "customerHistory", "assign", "stage", "link", "linkCompare", "activity", "attachOrder", "attachDraft", "archive", "reopen", "draftingAction", "draftingConfirm",
 }
 
@@ -104,6 +106,8 @@ def initialize(db):
         );
     """)
     workflow_settings.initialize(db)
+    purchasing_settings.initialize(db)
+    calendar_workspace.initialize(db)
     drafting_work.initialize(db)
     lead_work.initialize(db)
     staff_registry.initialize(db)
@@ -282,6 +286,15 @@ def promote(db, opportunity, actor, app, title=None):
 
 def dispatch(db, data, actor, app):
     action = data.get("action")
+    if action in calendar_workspace.ACTIONS:
+        return calendar_workspace.dispatch(db,data,actor,app)
+    if action in purchasing_settings.ACTIONS:
+        lead_work.require_admin(actor, app, db)
+        if action=='purchasingSettingsSave':purchasing_settings.save(db,data.get('settings'),actor)
+        settings=purchasing_settings.get(db)
+        if action in ('purchasingMailCheck','purchasingMailTest'):
+            return {'mailboxTest':purchasing_settings.mailbox_test(settings,actor,send=action=='purchasingMailTest')}
+        return {'settings':settings,'liveEnabled':False,'requests':purchasing_settings.pending_requests()}
     if action in workflow_settings.ACTIONS:
         lead_work.require_admin(actor, app, db)
         if action=='workflowSettingsSave':workflow_settings.save(db,data.get('settings'),actor)

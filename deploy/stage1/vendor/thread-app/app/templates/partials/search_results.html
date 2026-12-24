@@ -1,0 +1,24 @@
+{% if not q %}
+<p class="muted text-sm">Type a name, email, phone, or deal title.</p>
+{% elif not contacts and not deals %}
+<div class="card card-pad text-center">
+  <p class="muted text-sm">Nobody by that name yet.</p>
+  {% if user.has_role('sales','marketing','ops') %}<a href="{{ url_for('contact_new') }}" class="btn btn-primary mt-3">Create “{{ q }}”</a>{% endif %}
+</div>
+{% else %}
+<div class="grid gap-5 lg:grid-cols-2">
+  <section class="card">
+    <div class="px-4 pt-4"><h2>Contacts <span class="muted text-sm">{{ contacts|length }}</span></h2></div>
+    <div class="overflow-x-auto"><table class="w-full border-collapse text-sm"><tbody class="divide-y divide-stone-200 dark:divide-stone-700">{% include "partials/contact_rows.html" %}</tbody></table></div>
+  </section>
+  <section class="card card-pad">
+    <h2 class="mb-2">Deals <span class="muted text-sm">{{ deals|length }}</span></h2>
+    {% for d in deals %}
+    <a href="{{ url_for('deal', deal_id=d.id) }}" class="flex items-center justify-between gap-2 py-2 text-sm hover:underline">
+      <span class="truncate">{{ d.title }} <span class="muted">· {{ d.pipeline.name }}</span></span>
+      <span class="badge badge-{{ d.stage.color or 'stone' }}">{{ d.stage.name }}</span>
+    </a>
+    {% else %}<p class="muted text-sm">No deals match.</p>{% endfor %}
+  </section>
+</div>
+{% endif %}

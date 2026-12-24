@@ -89,3 +89,9 @@ Greg confirmed that the Mac registry holds only test records and copies of Shopi
 - Introduction emails: Greg turned them on (2026-12-24). `thread.sh mail` proves the company mail certificate, starts `txtur-thread-mail` (`hosted_mail.py`) and removes `TXTUR_INTRO_MAIL_HOLD`; `thread.sh mail-off` holds them again. While held, Spec offers Save only and nothing is queued. Nick's `lead_mail_worker.py` is used only for its queue function.
 - Not running on the server: postcard campaigns, Outlook tracking (`TXTUR_DRAFTING_MAIL_SYNC`), the homeowner calendar.
 - `deploy/live/live.sh preview` shows the staff move and every price change without changing anything.
+
+## December 24 update: calendar, Campaigns, purchasing test
+
+- Calendar reads the live Airtable delivery view (read only) from the Thread service. The delivery read happens before the registry is locked; keep that when merging.
+- Campaigns runs as `txtur-thread-campaigns` (port 8022, data in `/var/lib/txtur-pos/campaigns`) and is reached only through Thread. No Lob key is installed. Homeowner requests are not hosted.
+- Purchasing in Thread is settings and an empty queue. The two test endpoints live in `app/purchasing_app.py` and are not running or public until Greg approves them.

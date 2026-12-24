@@ -1,0 +1,5 @@
+<div class="mb-4 flex items-center gap-3 rounded-lg px-3 py-2 text-sm {% if error %}bg-rose-50 text-rose-800 dark:bg-rose-900/30 dark:text-rose-200{% else %}bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200{% endif %}">
+  <span class="flex-1">{{ msg }}</span>
+  {% if link %}<a href="{{ link }}" target="_blank" rel="noopener" class="btn btn-sm" hx-boost="false">Open in Outlook ↗</a>{% endif %}
+  {% if refresh %}<script>setTimeout(()=>{ if (window.htmx) htmx.ajax('GET', location.href, {target:'body', swap:'innerHTML'}); }, 1200);</script>{% endif %}
+</div>

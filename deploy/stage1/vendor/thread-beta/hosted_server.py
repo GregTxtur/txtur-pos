@@ -28,6 +28,9 @@ DATA = Path(os.environ["TXTUR_THREAD_DATA"])
 SPEC = os.environ.get("TXTUR_THREAD_SPEC_URL", "")
 AREA = os.environ.get("TXTUR_THREAD_AREA_URL", "")
 POLISH = os.environ.get("TXTUR_POLISH_PORT", "60469")
+CAMPAIGNS = "http://127.0.0.1:" + os.environ.get("TXTUR_CAMPAIGNS_PORT", "60482")
+CAMPAIGN_PAGE = re.compile(r"/w/[A-Za-z0-9_.-]{1,300}|/static/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:mjs|js|css|png|jpg|webp|svg|woff2)")
+HOMEOWNER_ACTIONS = {"homeownerList", "homeownerReview", "homeownerAppointment"}
 PORT = int(os.environ.get("TXTUR_THREAD_PORT", 8018))
 SITE = Path(__file__).resolve().parent / "after-hours"
 CALLBACK = "/auth/callback"
@@ -156,6 +159,8 @@ class ThreadHandler(mail.MailHandler):
             return self.finish_sign_in(url)
         if url.path == "/shopify-live":
             return self.shopify_live(parse_qs(url.query).get("since", [""])[0])
+        if CAMPAIGN_PAGE.fullmatch(url.path):
+            return self.campaign_page(url.path)
         path = "/index.html" if url.path == "/" else url.path
         if path.endswith(".private.js"):
             return self.private_script(path)
@@ -191,7 +196,9 @@ class ThreadHandler(mail.MailHandler):
         if self.path not in actions:
             return self.send_json(404, {"error": "Not found."})
         try:
-            self.send_json(*actions[self.path]())
+            answer = actions[self.path]()
+            if answer:
+                self.send_json(*answer)
         except (ValueError, TypeError) as error:
             self.send_json(400, {"error": str(error)})
         except sqlite3.Error:
@@ -244,13 +251,37 @@ class ThreadHandler(mail.MailHandler):
             return 503, {"error": "Draft Polish is unavailable."}
 
     def campaigns(self):
-        """Postcards and homeowner requests are not hosted. Answer the background checks quietly."""
-        quiet = {"homeownerList": {"requests": [], "staff": [], "market": ""},
-                 "reconnectSettings": {"months": 6, "canEdit": False}, "checkOwnReports": {}}
-        action = self.body(100000).get("action")
-        if action in quiet:
-            return 200, quiet[action]
-        return 403, {"detail": "Postcard campaigns are not on the server yet."}
+        """Pass Campaigns requests to the postcard service with the visitor's confirmed address."""
+        data = self.body(10_000_000)
+        if data.get("action") in HOMEOWNER_ACTIONS:  # Homeowner requests are not hosted; answer quietly.
+            return 200, {"requests": [], "staff": [], "market": ""}
+        data["account"] = self.owner()
+        request = Request(CAMPAIGNS + "/thread-campaigns", data=json.dumps(data).encode(), headers={
+            "Content-Type": "application/json", "Origin": "null", "X-TXTUR-Sales": TOKEN})
+        try:
+            with urlopen(request, timeout=150) as response:
+                kind = response.headers.get_content_type()
+                body = response.read()
+                if kind == "application/json":
+                    return 200, json.loads(body)
+                name = response.headers.get("Content-Disposition")
+                self.reply(200, body, kind, (("Content-Disposition", name),) if name else ())
+                return None
+        except HTTPError as error:
+            detail = json.loads(error.read()).get("detail")
+            return error.code, {"detail": detail if isinstance(detail, str) else "Check the Campaigns fields and try again."}
+        except (URLError, TimeoutError):
+            return 503, {"detail": "Campaigns is unavailable. Try again shortly."}
+
+    def campaign_page(self, path):
+        """Postcard QR code and welcome-page proofs. Only signed-in staff can reach these."""
+        try:
+            with urlopen(Request(CAMPAIGNS + path), timeout=20) as response:
+                return self.reply(200, response.read(), response.headers["Content-Type"])
+        except HTTPError as error:
+            return self.reply(error.code, b"Not found", "text/plain")
+        except (URLError, TimeoutError):
+            return self.reply(503, b"Campaigns is unavailable.", "text/plain")
 
 
 def prepare():
