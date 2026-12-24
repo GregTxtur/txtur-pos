@@ -1,4 +1,5 @@
-const link = new URLSearchParams(location.hash.slice(1)).get('quote');
+const parameters = new URLSearchParams(location.hash.slice(1));
+const link = parameters.get('quote');
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const find = selector => document.querySelector(selector);
 function element(tag,text) {
@@ -54,7 +55,7 @@ async function loadQuote() {
   const pay = find('[data-pay]');
   pay.disabled = !quote.canPay;
   if (!quote.canPay) find('[data-pay-help]').textContent = 'TXTUR is confirming delivery and tax. Payment is available once the quote is finalized.';
-  pay.addEventListener('click',async()=>{
+  async function proceedToPayment() {
     pay.disabled = true;
     find('[data-pay-status]').textContent = 'Opening Shopify payment…';
     try {
@@ -64,6 +65,8 @@ async function loadQuote() {
       find('[data-pay-status]').textContent = error.message;
       pay.disabled = false;
     }
-  });
+  }
+  pay.addEventListener('click',proceedToPayment);
+  if (parameters.get('pay') === '1' && quote.canPay) await proceedToPayment();
 }
 loadQuote().catch(error=>{find('[data-status]').textContent = error.message;});

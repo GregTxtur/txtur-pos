@@ -193,6 +193,29 @@ async function servePosQuotes(configPath, request, draftInput, createOrder, send
     }
   }
 
+  if (request.posLookup === 'quoteSendEmail') {
+    if (!user) throw Error('Sign in to send a quote.');
+    const origin = process.env.TXTUR_POS_ORIGIN;
+    if (!origin || !/^https:\/\/[a-zA-Z0-9.-]+$/.test(origin)) throw Error('Branded quote delivery is available on the configured hosted register.');
+    const [number,revision,proof] = String(request.link || '').split('.');
+    const file = quoteFile(number);
+    if (!file || !equal(proof,signature('review:' + number + '.' + revision)) || !fs.existsSync(join(root,file))) throw Error('This quote link is invalid.');
+    const record = read(file);
+    if (String(record.revision) !== revision) throw Error('Save the latest quote before sending.');
+    if (!record.cart.salesOpportunityId || !projectBridge) throw Error('Save this sale to its Thread project before sending.');
+    const email = record.cart.customer?.email;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '')) throw Error('Enter a valid customer email.');
+    const cc = String(request.cc || '').trim().toLowerCase();
+    if (cc) {
+      const recipients = central ? (await requestStaff('recipients',{session:request.session})).recipients : staff.users.filter(person=>!person.disabled && person.email);
+      if (!recipients.some(person=>person.email.toLowerCase()===cc) || cc===email.toLowerCase()) throw Error('Select an eligible staff copy recipient.');
+    }
+    const {quoteEmail} = require('./quote-email.cjs');
+    const message = quoteEmail(record,request.link,origin);
+    return projectBridge(profile(user),{action:'quoteMailQueue',id:record.cart.salesOpportunityId,number,revision:record.revision,
+      recipient:email,cc,subject:message.subject,body:message.body});
+  }
+
   if (request.posLookup === 'quoteShare') {
     if (!user) throw Error('Sign in to share a quote.');
     const file = quoteFile(request.id);

@@ -94,7 +94,9 @@ if (typeof document !== 'undefined') (() => {
     }
   }
   let localStaff;
+  let persistQuote;
   let saveDraftButton;
+  let savePdfButton;
   let payNowButton;
   let quoteRequirement;
   let showCustomerForm;
@@ -1043,7 +1045,7 @@ if (typeof document !== 'undefined') (() => {
           return row;
         }));
       }
-      checkout.textContent = connectedStudy ? 'Send / Print' : 'Preview sample invoice';
+      checkout.textContent = connectedStudy ? 'Send Quote' : 'Preview sample invoice';
       quoteRequirement = !lines.length ? 'Add an item to the cart.' :
         !customer?.email ? 'Add a customer with an email address.' :
         !sellingLocation.value ? 'Choose a selling showroom.' :
@@ -1056,8 +1058,9 @@ if (typeof document !== 'undefined') (() => {
       }
       if (saveDraftButton) {
         saveDraftButton.disabled = busy || !lines.length;
-        saveDraftButton.textContent = localQuote ? 'Update draft' : 'Save draft';
+        saveDraftButton.textContent = 'Save Sale';
       }
+      if (savePdfButton) savePdfButton.disabled = busy || !lines.length;
       if (payNowButton) payNowButton.disabled = lanDemo || busy || !lines.length;
       if (discountsButton) discountsButton.disabled = busy || !lines.length;
       if (clearCartButton) clearCartButton.disabled = busy || (!lines.length && !customer);
@@ -1158,23 +1161,28 @@ if (typeof document !== 'undefined') (() => {
     else document.querySelector('.staff-tools').before(dashboard);
     saveDraftButton = document.createElement('button');
     saveDraftButton.type = 'button';
-    saveDraftButton.className = 'txtur-add-cart';
+    saveDraftButton.className = 'staff-save-sale';
+    savePdfButton = document.createElement('button');
+    savePdfButton.type = 'button';
+    savePdfButton.className = 'staff-save-pdf';
+    savePdfButton.textContent = 'Save PDF';
+    savePdfButton.addEventListener('click', () => openQuoteOrCheckout('pdf'));
     const saleActions = document.createElement('div');
     saleActions.className = 'staff-sale-actions staff-review-actions';
     checkout.parentElement.replaceWith(saleActions);
-    saleActions.append(checkout);
+    checkout.classList.add('staff-send-quote');
     payNowButton = document.createElement('button');
     payNowButton.type = 'button';
     payNowButton.className = 'txtur-add-cart staff-pay-now';
-    payNowButton.textContent = 'Collect payment';
-    saleActions.append(saveDraftButton,payNowButton);
+    payNowButton.textContent = 'Collect Payment';
+    saleActions.append(saveDraftButton,savePdfButton,checkout,payNowButton);
     discountsButton = document.createElement('button');
     discountsButton.type = 'button';
     discountsButton.className = 'staff-discounts-trigger';
     discountsButton.textContent = 'Adjustments';
     const saleTools = dialog.querySelector('.staff-sale-tools');
     saleTools.append(discountsButton);
-    saleActions.prepend(saleTools);
+    saleActions.before(saleTools);
     const discountPanel = document.createElement('dialog');
     discountPanel.className = 'txtur-cart staff-discounts';
     discountPanel.setAttribute('aria-labelledby','staff-discounts-title');
@@ -1401,7 +1409,10 @@ if (typeof document !== 'undefined') (() => {
     projectLabel.className='shared-project-label';
     const editShared=document.createElement('button');
     editShared.type='button';editShared.textContent='Edit shared customer';editShared.hidden=true;
-    saveDraftButton.after(projectLabel,editShared);
+    const projectControls = document.createElement('div');
+    projectControls.className = 'staff-project-controls';
+    projectControls.append(projectLabel,editShared);
+    saleActions.after(projectControls);
     editShared.onclick=async()=>{
       try{await refreshProject();attachProject(await salesBridge.editCustomer(linkedProject));save();}
       catch(error){status.textContent=error.message;}
@@ -1413,7 +1424,7 @@ if (typeof document !== 'undefined') (() => {
         ...(mode() === 'delivery' && {address:quote?.address,deliveryFee:quote?.fee,
           ...(quote?.manual && {manualDelivery:true,automaticDeliveryFee:quote.automaticFee})})};
     }
-    async function persistQuote(requireProject=false) {
+    persistQuote = async function(requireProject=false) {
       if (!localStaff) throw new Error('Sign in on the register dashboard before saving.');
       if (quoteRequirement) throw new Error(quoteRequirement);
       if (busy) throw new Error('The current draft is still saving.');
@@ -1438,7 +1449,7 @@ if (typeof document !== 'undefined') (() => {
         busy = false;
         render();
       }
-    }
+    };
     saveDraftButton.addEventListener('click', async () => {
       if (!customer?.email) { showCustomerForm?.(); return; }
       try { status.textContent = 'Saved in TXTUR · ' + (await persistQuote(true)).number; }
@@ -1754,10 +1765,11 @@ if (typeof document !== 'undefined') (() => {
     }
   }
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
-  checkout.addEventListener('click', async () => {
+  checkout.addEventListener('click', () => openQuoteOrCheckout());
+  async function openQuoteOrCheckout(action = 'quote') {
     if (study) {
       if (checkout.disabled) return;
-      if (connectedStudy && !customer?.email) { showCustomerForm?.(); return; }
+      if (connectedStudy && action !== 'pdf' && !customer?.email) { showCustomerForm?.(); return; }
       const invoice = document.createElement('dialog');
       invoice.className = 'txtur-cart';
       const title = document.createElement('h2');
@@ -1820,15 +1832,13 @@ if (typeof document !== 'undefined') (() => {
         cc.append(new Option('No one',''));
         ccField.append(cc);
         ccField.hidden = true;
-        salesEmailRecipients().then(recipients => {
+        salesEmailRecipients(customer?.email).then(recipients => {
           for (const {name,email} of recipients) cc.add(new Option(name || email,email));
           ccField.hidden = recipients.length === 0;
         }).catch(() => {});
-        const emailDraft = document.createElement('a');
-        emailDraft.textContent = 'Open email draft';
         const attachHelp = document.createElement('p');
         attachHelp.className = 'staff-quote-print-help';
-        attachHelp.textContent = 'Enter an email to prepare a message. To attach a PDF, save it using Print / Save PDF.';
+        attachHelp.textContent = 'The customer receives the TXTUR quote and a secure payment link.';
         const heading = document.createElement('header');
         heading.className = 'staff-quote-heading';
         const brand = document.createElement('p');
@@ -1888,41 +1898,31 @@ if (typeof document !== 'undefined') (() => {
         const prepare = document.createElement('button');
         prepare.type = 'button';
         prepare.className = 'txtur-add-cart';
-        prepare.textContent = 'Save & prepare email';
+        prepare.textContent = 'Send Quote';
         const shareStatus = document.createElement('p');
         shareStatus.setAttribute('role','status');
         prepare.addEventListener('click',async()=>{
           prepare.disabled = true;
           try {
-            const {link} = await persistQuote();
+            if (!quoteEmail.value.trim() || !quoteEmail.validity.valid) throw Error('Enter a valid customer email before preparing the quote.');
+            const {link} = await persistQuote(true);
             const review = new URL('/configurator/quote-review.html',location.origin);
             review.hash = new URLSearchParams({quote:link}).toString();
             customerCopy.href = review.href;
             customerCopy.hidden = false;
-            updateEmailDraft();
-            emailDraft.hidden = false;
-            shareStatus.textContent = 'Save the customer copy as a PDF and attach it to the draft.'+
-              (lines.some(line=>line.customDrawing)?' Download and attach each configured drawing as well.':'')+
-              (location.hostname==='127.0.0.1'?' This preview link works on this Mac.':'');
+            const result = await post({posLookup:'quoteSendEmail',session:localStaffSession,link,cc:cc.value});
+            if (result.status === 'Sent') shareStatus.textContent = 'Quote sent to ' + result.recipient + '.';
+            else if (result.status === 'Queued' || result.status === 'Sending') shareStatus.textContent = 'Quote queued for delivery to ' + result.recipient + '.';
+            else shareStatus.textContent = 'Quote delivery requires review in Thread before retrying.';
           } catch (error) { shareStatus.textContent = error.message; }
           finally { prepare.disabled = false; }
         });
-        emailDraft.hidden = true;
-        function updateEmailDraft() {
-          emailDraft.href = 'mailto:' + encodeURIComponent(customer.email).replaceAll('%40','@') +
-            '?subject=' + encodeURIComponent('Your TXTUR furniture quote') +
-            (cc.value && cc.value.toLowerCase() !== customer.email.toLowerCase() ? '&cc=' + encodeURIComponent(cc.value) : '') +
-            '&body=' + encodeURIComponent(`Please find your itemized TXTUR quote attached. Review it here: ${customerCopy.href}\n\nOnly continue to Shopify payment when you’re ready to pay.`);
-        }
-        cc.addEventListener('change',()=>{if (!emailDraft.hidden) updateEmailDraft();});
         quoteEmail.addEventListener('input',()=>{
           contactLine.textContent = [customer?.name,customer?.email,customer?.phone].filter(Boolean).join(' · ');
-          emailDraft.hidden = true;
           customerCopy.hidden = true;
           shareStatus.textContent = '';
         });
-        attachHelp.textContent = 'Save & prepare email to create the customer review link.';
-        actions.append(print,prepare,customerCopy,emailDraft);
+        actions.append(print,prepare,customerCopy);
         for(const [index,line] of lines.entries()) {
           if(!line.customDrawing) continue;
           const download=document.createElement('button');
@@ -1942,6 +1942,7 @@ if (typeof document !== 'undefined') (() => {
       }
       document.body.append(invoice);
       invoice.showModal();
+      if (action === 'pdf') requestAnimationFrame(() => window.print());
       return;
     }
     if (previewOnly || busy) return;
@@ -1986,7 +1987,7 @@ if (typeof document !== 'undefined') (() => {
       busy = false;
       render();
     }
-  });
+  }
   const planParams = new URLSearchParams(location.search);
   const plannerId = connectedStudy && !lanDemo ? planParams.get('plan') : null;
   let plannerRecord, plannerLine;

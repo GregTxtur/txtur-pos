@@ -29,7 +29,7 @@
 .txtur-seat-feel legend { margin-bottom:.3rem; font-size:.9rem; }
 .txtur-segment { display:grid; grid-template-columns:1fr 1fr; gap:.2rem; background:var(--brand-cream,#f0e7da); padding:.25rem; border-radius:5px; }
 .txtur-segment label { position:relative; cursor:pointer; text-align:center; padding:.55rem .35rem; border-radius:3px; }
-.txtur-segment label:has(:checked) { background:white; box-shadow:0 1px 3px #0002; font-weight:600; }
+.txtur-segment label:has(:checked) { background:#365a48; color:#fff; font-weight:600; }
 .txtur-segment label:has(:focus-visible) { outline:2px solid var(--brand-charcoal,#3d4643); }
 .txtur-segment input { position:absolute; width:1px; height:1px; opacity:0; }
 .txtur-spec { background:var(--brand-cream,#f0e7da); margin-top:1rem; padding:.85rem; border-radius:4px; }
@@ -69,7 +69,7 @@
 .txtur-toggle legend { margin-bottom:.3rem; font-size:.9rem; }
 .txtur-segment { background:var(--brand-tint,#e7efe9); padding:.23rem; border-radius:99px; }
 .txtur-segment label { border-radius:99px; align-content:center; min-height:2.55rem; }
-.txtur-segment label:has(:checked) { color:var(--brand-charcoal,#3d4643); box-shadow:0 1px 4px #26372325; }
+.txtur-segment label:has(:checked) { box-shadow:none; }
 .txtur-insert.spring { position:relative; background:var(--brand-line,#d6ded7); border-color:var(--brand-sage,#7d9c90); margin-top:.35rem; }
 .txtur-insert.spring::before { content:''; position:absolute; inset:-.42rem -.05rem auto; height:.34rem; border:1px solid var(--brand-sage,#7d9c90); border-radius:.16rem; background:var(--brand-tint,#e7efe9); }
 .txtur-insert.spring i { background:repeating-linear-gradient(25deg,var(--brand-tint,#e7efe9) 0 2px,var(--brand-muted,#53615b) 2px 3px); border:1px solid var(--brand-muted,#53615b); }
@@ -412,8 +412,8 @@
   inset: .23rem auto .23rem .23rem;
   width: calc((100% - .46rem) / 3);
   border-radius: 999px;
-  background: white;
-  box-shadow: 0 1px 4px #26372325;
+  background: #365a48;
+  box-shadow: none;
   transition: transform .22s ease;
 }
 .txtur-wood-segment:has(label:nth-child(2) input:checked)::before { transform: translateX(100%); }
