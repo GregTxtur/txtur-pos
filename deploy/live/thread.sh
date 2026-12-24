@@ -192,7 +192,7 @@ ENV
 LoadCredential=mail-key:$key
 RestartSec=30
 Environment=TXTUR_SALES_PRIVATE_DIR=$DATA/registry
-Environment=TXTUR_SALES_CONFIG=$DATA/thread/unused-local-config.js" "ReadWritePaths=$DATA/registry"
+Environment=TXTUR_SALES_CONFIG=/tmp/unused-local-config.js" "ReadWritePaths=$DATA/registry"
     systemctl daemon-reload
     # The worker signs in to Microsoft before anything else and stops if that fails. Nothing is queued yet.
     systemctl restart txtur-thread-mail
@@ -200,7 +200,7 @@ Environment=TXTUR_SALES_CONFIG=$DATA/thread/unused-local-config.js" "ReadWritePa
     if ! journalctl -u txtur-thread-mail --since "-15s" -o cat | grep -q "accepted the mail certificate"; then
       journalctl -u txtur-thread-mail -n 4 --no-pager -o cat
       systemctl stop txtur-thread-mail
-      echo "Microsoft did not accept the mail sign-in. Introduction emails stay held."
+      echo "The email sender did not start. Introduction emails stay held."
       exit 1
     fi
     systemctl enable -q txtur-thread-mail
