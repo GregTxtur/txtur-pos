@@ -39,6 +39,12 @@ test('branded quote sends the saved pricing and signed payment link through Thre
     assert.equal(result.status,'Queued');
     await assert.rejects(servePosQuotes(config,{posLookup:'quoteSendEmail',session:'',link},null,noPayment,noPayment,bridge),/Sign in/);
     await assert.rejects(servePosQuotes(config,{posLookup:'quoteSendEmail',session:login.session,link:link+'x'},null,noPayment,noPayment,bridge),/invalid/);
+    // A superseded quote cannot open a checkout or send another email.
+    const filename = path.join(folder,'pos-quotes',number+'.json');
+    const saved = JSON.parse(fs.readFileSync(filename,'utf8'));
+    fs.writeFileSync(filename,JSON.stringify({...saved,revision:2}));
+    await assert.rejects(servePosQuotes(config,{posLookup:'quotePay',link},null,noPayment,noPayment,bridge),/quote was revised/);
+    await assert.rejects(servePosQuotes(config,{posLookup:'quoteSendEmail',session:login.session,link},null,noPayment,noPayment,bridge),/latest quote/);
   } finally {
     if(previousCentral===undefined)delete process.env.TXTUR_CENTRAL_STAFF_ENABLED; else process.env.TXTUR_CENTRAL_STAFF_ENABLED=previousCentral;
     if(previousOrigin===undefined)delete process.env.TXTUR_POS_ORIGIN; else process.env.TXTUR_POS_ORIGIN=previousOrigin;
