@@ -8,13 +8,17 @@ export function registerTag(raw, origin, trustedOrigins) {
   let tag;
   try { tag = new URL(raw); } catch { return null; }
   if (!['https:','http:'].includes(tag.protocol) || tag.username || tag.password ||
-      !trustedOrigins.has(tag.origin) || tag.hash.length > 4096) return null;
-  const options = new URLSearchParams(tag.hash.slice(1));
+      !trustedOrigins.has(tag.origin)) return null;
+  const register = registerPaths.has(tag.pathname);
+  const configuration = (register && tag.searchParams.get('showroomConfig')) || tag.hash.slice(1);
+  if (configuration.length > 4096) return null;
+  const options = new URLSearchParams(configuration);
   if (options.get('showroom') !== '1') return null;
-  const product = registerPaths.has(tag.pathname) ? tag.searchParams.get('product') : tag.pathname;
+  const product = register ? tag.searchParams.get('product') : tag.pathname;
   if (!productPath.test(product || '')) return null;
   const target = new URL('/configurator/staff-study.html',origin);
   target.searchParams.set('product',product);
+  target.searchParams.set('showroomConfig',options.toString());
   target.hash=options.toString();
   return target;
 }
