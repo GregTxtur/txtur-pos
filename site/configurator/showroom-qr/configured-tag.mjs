@@ -13,11 +13,14 @@ export function configurationHash(selections = {}) {
   return params.toString();
 }
 
-export function tagLinks(slug, productPath, selections, posOrigin, posPath = '/configurator/staff.html', websiteOrigin = 'https://www.txtur.com') {
+export function tagLinks(slug, productPath, selections, posOrigin, posPath = '/configurator/staff-study.html', websiteOrigin = 'https://www.txtur.com') {
   const website = new URL('/collections/' + slug + '/', websiteOrigin);
   const pos = new URL(posPath,posOrigin);
   pos.searchParams.set('product',productPath || website.pathname);
-  website.hash = pos.hash = configurationHash(selections);
+  const configuration = configurationHash(selections);
+  website.hash = configuration;
+  // The staff identity gateway can discard fragments during sign-in. The query survives the return URL.
+  pos.searchParams.set('showroomConfig', configuration);
   return [website,pos];
 }
 

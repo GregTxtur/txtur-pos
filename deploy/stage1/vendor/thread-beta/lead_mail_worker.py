@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 import drafting_work as work
 import project_registry as registry
+import senior_living_outreach as outreach
 
 
 def deliver_one(connect, send, now=None):
@@ -30,6 +31,18 @@ def deliver_one(connect, send, now=None):
         if job['kind']=='customer':
             db.execute('UPDATE lead_intake SET introduction=? WHERE opportunity=?',(status,job['opportunity']))
             registry.event(db,job['opportunity'],{'email':job['sender'],'name':job['sender']},'Thread','Introduction email sent' if status=='Sent' else 'Introduction delivery requires review',key='intro-delivery:'+job['id'])
+        elif job['kind']=='seniorLivingNotification':
+            registry.event(db,job['opportunity'],{'email':job['sender'],'name':job['sender']},'Thread',
+                           'Senior living notification sent' if status=='Sent' else 'Senior living notification requires delivery review',key='senior-living-mail:'+job['id']+':'+status)
+        elif job['kind']=='quote':
+            registry.event(db,job['opportunity'],{'email':job['sender'],'name':job['sender']},'Thread',
+                           'Quote email sent' if status=='Sent' else 'Quote email delivery requires review',
+                           key='quote-delivery:'+job['id'])
+            if status=='Sent':
+                number, _, revision = job['id'].partition(':quote:')
+                work.signal(db,registry.project_row(db,job['opportunity']),
+                            {'email':job['sender'],'name':job['sender']},'quoteShared',number,
+                            revision=revision,occurred=now.isoformat())
     return True
 
 
@@ -40,11 +53,18 @@ def graph_transport():
     if not allowed:raise RuntimeError('Configure the permitted introduction sender mailboxes.')
     client=CrmMailClient()
     def send(job):
+        if job['kind']=='seniorLivingNotification' and os.environ.get('TXTUR_SENIOR_LIVING_MAIL_ENABLED')!='1':
+            raise ValueError('Senior living notification sending is disabled.')
+        if job['kind']=='seniorLivingOutreach' and not outreach.enabled():
+            raise ValueError('Senior living outreach sending is disabled.')
         sender=job['sender'].casefold()
         if sender not in allowed:raise ValueError('This staff mailbox is not authorized for introduction delivery.')
         client.mailbox_url=f'https://graph.microsoft.com/v1.0/users/{quote(sender,safe="")}'
-        client.send({'subject':job['subject'],'body':{'contentType':'Text','content':job['body']},
-                     'toRecipients':[{'emailAddress':{'address':job['recipient']}}]})
+        message={'subject':job['subject'],'body':{'contentType':job.get('content_type','Text'),'content':job['body']},
+                 'toRecipients':[{'emailAddress':{'address':job['recipient']}}]}
+        if job.get('cc'):
+            message['ccRecipients']=[{'emailAddress':{'address':job['cc']}}]
+        client.send(message)
     return send
 
 
@@ -53,4 +73,7 @@ if __name__=='__main__':
     from sales_bridge import connect
     sender=graph_transport()
     while True:
-        if not deliver_one(connect,sender):time.sleep(5)
+        with connect() as db:outreach.hold_old(db,work.clock())
+        if not deliver_one(connect,sender):
+            outreach.deliver_one(connect,sender)
+            time.sleep(5)

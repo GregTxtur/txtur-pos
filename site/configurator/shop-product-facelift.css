@@ -72,9 +72,11 @@
     border-color: var(--shop-pine);
   }
   #main .product .txtur-options label:has(> input[type=radio]:checked) {
-    background: var(--shop-sage);
-    border-color: #769383;
+    background: #365a48;
+    color: #fff;
+    border-color: #365a48;
   }
+  #main .product .txtur-options .txtur-wood-segment label:has(> input[type=radio]:checked) { background:transparent; }
   #main .product .txtur-options label:has(> input[type=radio]:focus-visible),
   #main .product :focus-visible {
     outline: 2px solid var(--shop-focus);

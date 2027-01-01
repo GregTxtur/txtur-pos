@@ -67,12 +67,26 @@ function studyVirginiaTax(lines, sellingLocation, deliveryState, discounts, deli
   return {amount:Math.round(saleTotals(lines,discounts,deliveryFee).merchandise * rate) / 100, rate};
 }
 
-if (typeof module === 'object' && module.exports) module.exports = {studyVirginiaTax,saleTotals,configuredProductTitle,normalizeConfiguredLine};
+function restoreShowroomTag(href) {
+  const target = new URL(href);
+  if (!/^\/collections\/[a-z0-9-]+\/$/.test(target.searchParams.get('product') || '')) return null;
+  const configuration = target.searchParams.get('showroomConfig');
+  if (!configuration || configuration.length > 4096 ||
+      new URLSearchParams(configuration).get('showroom') !== '1') return null;
+  target.hash = configuration;
+  return target;
+}
+
+if (typeof module === 'object' && module.exports) module.exports = {studyVirginiaTax,saleTotals,configuredProductTitle,normalizeConfiguredLine,restoreShowroomTag};
 
 if (typeof document !== 'undefined') (() => {
   const header = document.querySelector('.header-row');
   if (!header) return;
   const staff = document.body.hasAttribute('data-staff-register');
+  if (staff) {
+    const restored = restoreShowroomTag(location.href);
+    if (restored && restored.href !== location.href) history.replaceState(history.state, '', restored.href);
+  }
   const previewOnly = document.body.hasAttribute('data-preview-only');
   const study = document.body.hasAttribute('data-staff-study');
   const oldLanPreview = study && location.port === '60446';
@@ -694,7 +708,7 @@ if (typeof document !== 'undefined') (() => {
     ]).then(([{paths,products},{tagLinks,qrImage}]) => {
       if (!preview.open) return;
       const posOrigin = document.querySelector('meta[name="txtur-pos-origin"]')?.content || location.origin;
-      const websiteOrigin = document.querySelector('meta[name="txtur-website-origin"]')?.content || location.origin;
+      const websiteOrigin = document.querySelector('meta[name="txtur-website-origin"]')?.content || undefined;
       const missing = new Set();
       for (const [tag,line] of tagProducts) {
         const pathSlug = /^\/collections\/([a-z0-9-]+)\/?$/.exec(line.productPath || '')?.[1];
@@ -704,7 +718,7 @@ if (typeof document !== 'undefined') (() => {
           continue;
         }
         const footer = tag.lastElementChild;
-        const links = tagLinks(slug,line.productPath,line.selections,posOrigin,location.pathname,websiteOrigin);
+        const links = tagLinks(slug,line.productPath,line.selections,posOrigin,undefined,websiteOrigin);
         footer.replaceChildren();
         links.forEach((url,index) => {
           const title = index === 0 ? 'Open on Website' : 'Open in POS';

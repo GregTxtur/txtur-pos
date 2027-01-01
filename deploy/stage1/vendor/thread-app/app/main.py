@@ -11,7 +11,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from .config import settings
 from .deps import BistroHome, LoginRequired, login_redirect
-from .routers import accounts, admin, auth, bistro, boards, chat, contacts, deals, files, home, homeowners, imports, orders, pitches, postcards, tasks, webhooks, purchase_confirmation, paid_orders
+from .routers import accounts, admin, auth, bistro, boards, chat, contacts, deals, files, home, homeowners, imports, orders, pitches, postcards, tasks, webhooks, purchase_confirmation, paid_orders, purchase_web_form
 from .scheduler import start_scheduler, stop_scheduler
 from .templating import templates
 
@@ -31,7 +31,7 @@ app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only
                    same_site="lax", max_age=60 * 60 * 24 * 14)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
-for r in (auth, home, bistro, contacts, accounts, boards, deals, tasks, imports, orders, pitches, files, admin, chat, webhooks, postcards, homeowners, purchase_confirmation, paid_orders):
+for r in (auth, home, bistro, contacts, accounts, boards, deals, tasks, imports, orders, pitches, files, admin, chat, webhooks, postcards, homeowners, purchase_confirmation, paid_orders, purchase_web_form):
     app.include_router(r.router)
 
 

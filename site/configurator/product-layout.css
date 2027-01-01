@@ -307,14 +307,14 @@
   object-fit:contain;
 }
 
-/* Product options use sage for selection and deeper green for the purchase action. */
+/* Product options use a high-contrast green selection indicator. */
 .txtur-product-review .txtur-segment label:has(:checked) {
-  background:var(--brand-mist, #b5cdc2);
-  color:var(--study-ink);
+  background:#365a48;
+  color:#fff;
   box-shadow:none;
 }
 .txtur-product-review .txtur-wood-segment::before {
-  background:var(--brand-mist, #b5cdc2);
+  background:#365a48;
   box-shadow:none;
 }
 .txtur-product-review .txtur-wood-segment label:has(:checked) { background:transparent; }

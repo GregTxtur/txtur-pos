@@ -119,6 +119,25 @@ class OrderSandbox:
             raise RuntimeError('Airtable did not confirm the uploaded thumbnail.')
         return 'uploaded'
 
+    def attach_purchase_invoice(self, tu_id, filename, data):
+        table=self.tables['Active Fabric Inventory']
+        path=f'/{self.base_id}/{table["id"]}/{tu_id}'
+        fields=self.request('GET',path)['fields']
+        if not fields.get('Thread Entry Key') or not fields.get('Linked Active Orders'):
+            raise ValueError('Invoice requires a verified fictional TU.')
+        for order_id in fields['Linked Active Orders']:
+            order=self.request('GET',f'/{self.base_id}/{self.tables["Active Orders"]["id"]}/{order_id}')['fields']
+            if not order.get('Customer Contact','').endswith('@example.invalid'):
+                raise ValueError('Invoice attachment is restricted to fictional orders.')
+        if any(a.get('filename')==filename for a in fields.get('Receipt',[])):
+            return
+        field_id=next(f['id'] for f in table['fields'] if f['name']=='Receipt' and f['type']=='multipleAttachments')
+        result=self.client.post(f'https://content.airtable.com/v0/{self.base_id}/{tu_id}/{field_id}/uploadAttachment',
+            headers=self.headers,json={'contentType':'application/pdf','filename':filename,'file':base64.b64encode(data).decode()})
+        result.raise_for_status()
+        if not any(a.get('filename')==filename for a in self.request('GET',path)['fields'].get('Receipt',[])):
+            raise RuntimeError('Airtable did not confirm invoice upload.')
+
     def apply(self, plan, tu_records, *, material_catalog=None):
         """Apply a frozen test plan. Retry by the same entry keys; never release."""
         if plan['status']!=HOLD:

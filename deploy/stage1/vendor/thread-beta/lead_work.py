@@ -13,7 +13,7 @@ SCOPES = {'', 'single_piece', 'one_room', 'several_rooms', 'entire_home', 'explo
 PREFERENCES = {'', 'Showroom', 'Remote', 'In-home'}
 MARKETS = {'Richmond', 'Roanoke'}
 SYSTEM = {'email': 'website@txtur.invalid', 'name': 'Website consultation'}
-ACTIONS = {'introductionSubmit', 'consultationSubmit', 'leadReview', 'leadStaffSave', 'leadQueue', 'leadFollowup', 'consultationStatus'}
+ACTIONS = {'introductionSubmit', 'consultationSubmit', 'leadReview', 'leadStaffSave', 'leadQueue', 'leadFollowup', 'consultationStatus', 'quoteMailQueue'}
 
 
 def initialize(db):
@@ -38,6 +38,11 @@ def initialize(db):
         kind TEXT NOT NULL, sender TEXT NOT NULL, recipient TEXT NOT NULL,
         subject TEXT NOT NULL, body TEXT NOT NULL, ready_at TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'Queued', detail TEXT NOT NULL DEFAULT '', sent_at TEXT NOT NULL DEFAULT '');''')
+    mail_columns = {column['name'] for column in db.execute('PRAGMA table_info(lead_mail)')}
+    if 'content_type' not in mail_columns:
+        db.execute("ALTER TABLE lead_mail ADD COLUMN content_type TEXT NOT NULL DEFAULT 'Text'")
+    if 'cc' not in mail_columns:
+        db.execute("ALTER TABLE lead_mail ADD COLUMN cc TEXT NOT NULL DEFAULT ''")
     raw = os.environ.get('TXTUR_SALES_STAFF', '{}')
     for email, item in json.loads(raw).items():
         if not isinstance(item, dict):
@@ -262,6 +267,33 @@ def info(db, identity, include_draft=False):
 def dispatch(db, data, actor, app):
     import project_registry as registry
     action = data['action']
+    if action == 'quoteMailQueue':
+        if app != 'Spec':
+            raise ValueError('Send quotes from the authenticated Spec register.')
+        identity = field(data,'id',100)
+        if not visible(db,identity,actor,app):
+            raise ValueError('This Sales opportunity is unavailable.')
+        opportunity = registry.project_row(db,identity)
+        number = field(data,'number',40)
+        revision = data.get('revision')
+        recipient = field(data,'recipient',254).casefold()
+        sender = registry.actor_key(actor)
+        cc = field(data,'cc',254).casefold()
+        body, subject = data.get('body'), data.get('subject')
+        if not opportunity.get('projectId') or opportunity.get('archivedStatus') or recipient != opportunity['email'].casefold():
+            raise ValueError('The quote must belong to the active customer project.')
+        if not re.fullmatch(r'QT-[a-f0-9-]{36}',number) or type(revision) is not int or revision < 1:
+            raise ValueError('Save the quote revision before sending.')
+        if not db.execute("SELECT 1 FROM artifact WHERE app='Spec' AND record=? AND opportunity=?",(number,identity)).fetchone():
+            raise ValueError('The saved Spec quote is not linked to this project.')
+        if not isinstance(body,str) or not 1 <= len(body) <= 220000 or not body.startswith('<html>') or subject != 'Your TXTUR furniture quote':
+            raise ValueError('Invalid branded quote message.')
+        job_id = f'{number}:quote:{revision}'
+        db.execute("""INSERT OR IGNORE INTO lead_mail(id,opportunity,kind,sender,recipient,subject,body,ready_at,content_type,cc)
+            VALUES(?,?,?,?,?,?,?,?,?,?)""",(job_id,identity,'quote',sender,recipient,subject,body,work.clock().isoformat(),'HTML',cc))
+        registry.event(db,identity,actor,'Spec','Quote email queued',record=number,key=job_id)
+        row = db.execute('SELECT status,recipient,detail FROM lead_mail WHERE id=?',(job_id,)).fetchone()
+        return {'status':row['status'],'recipient':row['recipient'],'detail':row['detail']}
     if action == 'consultationStatus':
         ids=data.get('ids')
         if app!='Website' or not isinstance(ids,list) or len(ids)>100 or any(not isinstance(i,str) or not re.fullmatch(r'SALE-HOME-[a-f0-9]{32}',i) for i in ids):raise ValueError('Invalid consultation lookup.')

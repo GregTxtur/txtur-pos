@@ -95,3 +95,31 @@ Greg confirmed that the Mac registry holds only test records and copies of Shopi
 - Calendar reads the live Airtable delivery view (read only) from the Thread service. The delivery read happens before the registry is locked; keep that when merging.
 - Campaigns runs as `txtur-thread-campaigns` (port 8022, data in `/var/lib/txtur-pos/campaigns`) and is reached only through Thread. No Lob key is installed. Homeowner requests are not hosted.
 - Purchasing in Thread is settings and an empty queue. The two test endpoints live in `app/purchasing_app.py` and are not running or public until Greg approves them.
+
+## January 1 update: senior living, invoices, quote emails, Airtable orders, purchasing
+
+Nick signed off on the whole set on 2027-01-01. Built and tested on branches with made-up data; not installed. Everything that reaches outside Thread starts off.
+
+Install, each step with Greg's yes:
+
+1. `live.sh go`, then `thread.sh go`. This alone brings invoice follow-ups that stay open until paid, HTML quote emails with CC, the campaign template and Do Not Contact.
+2. Senior living: `thread.sh feature senior-form on`, `senior-notices on` and, only when Nick is ready to send, `senior-campaign on`. The website side is `deploy/senior-living.sh` in txtur-website.
+3. Purchasing: `thread.sh purchasing` installs the service with nothing switched on. `thread.sh orders-key` takes a separate Airtable key.
+4. `thread.sh feature airtable-orders on` is only the permit. Nick then turns it on in Thread, Admin, Live automation, which refuses until Airtable has what it needs.
+5. `thread.sh vendor-links on` opens only the vendor form. `thread.sh feature vendor-emails on` is the permit for real vendor emails.
+
+Live Airtable ("Txtur Ops & Data") still needs, added by a person:
+
+- Active Orders: `Thread Entry Key`, `Full Product Configuration` (long text), `Suggested SKU`.
+- Active Fabric Inventory: `Thread Entry Key`, `Review Note` (long text), and the statuses `PO Sent (Auto)`, `PO Accepted (Auto)`, `Review`. The last four are only for vendor emails.
+
+How it behaves:
+
+- Live orders do not use a Shopify webhook. The worker starts from Thread's record of newly paid Spec orders, which fills when someone has Thread open, and checks each with Shopify.
+- Orders paid before the switch was last turned on are skipped, and so are orders someone already typed into Airtable.
+- `OF - Order Finalized` and `COMPLETE/ NEED DATE` are left empty for the reviewer, because they start reminder emails.
+- Linking stock already at the plant triggers the existing "Fabric Arrived Customer Update Email" automation, which emails the salesperson, not the customer.
+- Never write the material status `Ordering`: an existing Airtable automation emails the vendor.
+- Vendor requests wait until a person moves the order past Confirming Product Spec. An unclear send is never repeated.
+- Automatic plant submission is not built. Its switch is locked.
+- Order confirmations to customers stay off.

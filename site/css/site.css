@@ -571,9 +571,9 @@ body.home .nav-brand-pair :is(.nav-stock,.nav-fire-station):is(:hover,:focus-vis
   border-color:var(--brand-sage);
 }
 .filters button[aria-pressed="true"] {
-  background:var(--brand-sage);
-  color:#222e28;
-  border-color:var(--brand-sage);
+  background:#365a48;
+  color:#fff;
+  border-color:#365a48;
 }
 .filters button .small {font-size:.8em;line-height:1;color:var(--brand-muted);font-variant-numeric:tabular-nums}
 .filters button[aria-pressed="true"] .small {color:inherit}
