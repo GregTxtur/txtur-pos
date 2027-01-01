@@ -98,7 +98,7 @@
         target.append(svg);
       }).catch(()=>{target.textContent='QR preview unavailable. Use Open welcome proof.';});
     }
-    function mount(root){
+    function mount(root,{initialMarket="All"}={}){
       const region=element('div',null,'postcard-workspace');
       const notice=element('p','Loading campaigns…','growth-muted');
       notice.setAttribute('role','status');
@@ -112,7 +112,7 @@
       if(!canOpen()){notice.textContent='Campaigns is available to administrators.';return;}
       const expanded=new Set();
       let data,view='batches',requestsInFlight=0;
-      let mode='live',market='All',historyOpen=false,historyQuery='',intakeOpen=false;
+      let mode='live',market=initialMarket,historyOpen=false,historyQuery='',intakeOpen=false;
       function render(){
         batchButton.setAttribute('aria-pressed',String(view==='batches'));
         guideButton.setAttribute('aria-pressed',String(view==='instructions'));
@@ -347,7 +347,7 @@
         const bar=element('div',null,'postcard-filters');
         const markets=element('label','Showroom');
         const chooser=element('select');
-        for(const name of ['All','Richmond','Roanoke']){
+        for(const name of [...new Set(['All','Richmond','Roanoke',initialMarket,...(data.controls||[]).map(c=>c.marketTag),...data.batches.map(b=>b.market)])]){
           const option=element('option',name);option.value=name;chooser.append(option);
         }
         chooser.value=market;

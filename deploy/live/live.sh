@@ -34,6 +34,7 @@ Group=$RUN_AS
 WorkingDirectory=$DATA
 Environment=PYTHONDONTWRITEBYTECODE=1
 EnvironmentFile=-$STAFF_ENV
+EnvironmentFile=-/etc/txtur-pos/features.env
 $5
 ExecStart=$3
 Restart=on-failure
@@ -118,7 +119,8 @@ case "${1:-}" in
     vendor=$new/deploy/stage1/vendor
     unit txtur-registry "TXTUR Sales ID service" "/usr/bin/python3 $vendor/thread-beta/sales_bridge.py" "$DATA/registry" "Environment=TXTUR_SALES_PRIVATE_DIR=$DATA/registry
 Environment=TXTUR_SALES_CONFIG=$DATA/registry/sales-bridge.private.js
-Environment=TXTUR_SALES_BRIDGE_PORT=8014"
+Environment=TXTUR_SALES_BRIDGE_PORT=8014
+Environment=PYTHONPATH=$vendor/thread-app"
     unit txtur-matrix "TXTUR Matrix price administration" "/usr/bin/node $new/pricing-admin/server.mjs" "$DATA/matrix" "Environment=PRICING_PORT=8015
 Environment=PRICING_STATE=$DATA/matrix/ledger.json
 Environment=PRICING_RELEASE_PATH=$DATA/matrix/shared/approved-release.json

@@ -1,4 +1,4 @@
-"""Sends the introduction emails staff queue in Spec, from the staff member's own mailbox.
+"""Sends the introductions, quotes and approved outreach staff queue, from the staff member's own mailbox.
 
 Greg turned this on (2026-12-24). It uses the company's certificate-backed mail app, so it reads the
 private key from the file systemd hands it and never logs message contents or addresses.
@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import drafting_work as work
+import senior_living_outreach as outreach
 import staff_registry
 from lead_mail_worker import deliver_one
 from sales_bridge import connect
@@ -58,12 +59,17 @@ class Mailer:
         with connect() as db:
             if not may_send(db, sender):
                 raise ValueError("This person is not on the active staff list.")
+        if job["kind"] == "seniorLivingOutreach" and not outreach.enabled():
+            raise ValueError("Senior living outreach is turned off.")
+        message = {"subject": job["subject"],
+                   "body": {"contentType": "HTML" if job.get("content_type") == "HTML" else "Text", "content": job["body"]},
+                   "toRecipients": [{"emailAddress": {"address": job["recipient"]}}]}
+        if job.get("cc"):
+            message["ccRecipients"] = [{"emailAddress": {"address": job["cc"]}}]
         response = httpx.post(
             f"https://graph.microsoft.com/v1.0/users/{quote(sender, safe='')}/sendMail", timeout=15,
             headers={"Authorization": "Bearer " + self.token()},
-            json={"saveToSentItems": True, "message": {
-                "subject": job["subject"], "body": {"contentType": "Text", "content": job["body"]},
-                "toRecipients": [{"emailAddress": {"address": job["recipient"]}}]}})
+            json={"saveToSentItems": True, "message": message})
         if response.status_code != 202:
             print(f"Microsoft did not accept {job['kind']} mail (HTTP {response.status_code}).", flush=True)
             raise RuntimeError("Not accepted.")
@@ -79,9 +85,11 @@ def main(command):
     while True:
         with connect() as db:
             hold_old_mail(db, work.clock(), restarting)
+            outreach.hold_old(db, work.clock(), restarting)
         restarting = False
         while deliver_one(connect, mailer.send):
             pass
+        outreach.deliver_one(connect, mailer.send)  # One at a time, after the emails customers are waiting for.
         time.sleep(5)
 
 

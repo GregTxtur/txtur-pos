@@ -72,6 +72,19 @@ def start_scheduler() -> None:
     if settings.paid_order_sandbox_enabled:
         from .services.paid_order_worker import run_pending
         _sched.add_job(run_pending, "interval", seconds=15, id="paid_order_sandbox", replace_existing=True, max_instances=1)
+    if settings.paid_order_confirmation_enabled:
+        from .services.order_confirmation_worker import run_pending as run_confirmations
+        _sched.add_job(run_confirmations,"interval",seconds=15,id="paid_order_confirmation",replace_existing=True,max_instances=1)
+    if settings.purchase_review_emails_enabled:
+        from .services.purchase_review import run_pending as run_purchase_reviews
+        _sched.add_job(run_purchase_reviews,"interval",seconds=30,id="purchase_review_email",replace_existing=True,max_instances=1)
+        from .services.purchase_followup import run_pending as run_purchase_followup
+        _sched.add_job(run_purchase_followup,"interval",minutes=60,id="purchase_followup",replace_existing=True,max_instances=1)
+        from .services.purchase_pickups import run_pending as run_pickup_notices
+        _sched.add_job(run_pickup_notices,"interval",seconds=60,id="purchase_pickup_email",replace_existing=True,max_instances=1)
+    if settings.purchase_document_rehearsal_enabled:
+        from .services.purchase_documents import run_pending as run_purchase_documents
+        _sched.add_job(run_purchase_documents,"interval",minutes=5,id="purchase_documents",replace_existing=True,max_instances=1)
     _sched.start()
 
 

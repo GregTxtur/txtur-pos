@@ -79,7 +79,7 @@
           else if(a.id==='hold-review'||a.id==='hold-resume')controls.append(button(a.id==='hold-review'?'Record review':'Resume project',()=>promptReason('Record the reason or outcome',true,memo=>mutate({operation:a.id==='hold-review'?'holdReview':'resume',reason:memo}))));
           else if(a.id==='appointment-reminder')controls.append(button('Appointment details',()=>appointmentEdit.open=true));
           else{
-            if(!['Layout','Respond'].includes(a.kind))controls.append(button('Complete',()=>promptReason('Record the outcome',a.kind!=='Manual',memo=>mutate({operation:'complete',actionId:a.id,reason:memo}))));
+            if(!['Layout','Respond','Invoice'].includes(a.kind))controls.append(button('Complete',()=>promptReason('Record the outcome',a.kind!=='Manual',memo=>mutate({operation:'complete',actionId:a.id,reason:memo}))));
             controls.append(button('Dismiss',()=>promptReason('Why dismiss this commitment?',true,memo=>mutate({operation:'dismiss',actionId:a.id,reason:memo}))));
           }item.append(controls);
         }

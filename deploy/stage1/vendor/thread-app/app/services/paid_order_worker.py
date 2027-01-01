@@ -46,9 +46,9 @@ def is_test_order(data):
             and email.endswith('@example.invalid'))
 
 
-def verified_paid_date(data, timezone):
-    if not data or data.get('test') is not True or data.get('cancelledAt') or data.get('displayFinancialStatus') != 'PAID':
-        raise ValueError('Shopify has not verified a completed fictional test payment.')
+def verified_paid_date(data, timezone, *, expected_test=True):
+    if not data or data.get('test') is not expected_test or data.get('cancelledAt') or data.get('displayFinancialStatus') != 'PAID':
+        raise ValueError('Shopify has not verified the completed payment.')
     completed = [datetime.fromisoformat(t['processedAt'].replace('Z','+00:00'))
                  for t in data.get('transactions', []) if t.get('kind') in ('SALE','CAPTURE')
                  and t.get('status') == 'SUCCESS' and t.get('processedAt')]
@@ -115,19 +115,25 @@ def process_one(queue, order_id, sandbox, images):
     def writer(plan):
         _, records = stock_snapshot(sandbox)
         result = sandbox.apply(plan, records, material_catalog=images)
-        table = sandbox.tables['Active Fabric Inventory']['id']
-        tu_by_key = {key:sandbox.request('GET', f'/{sandbox.base_id}/{table}/{record_id}')['fields']['TU Autonumber']
-                     for key,record_id in result['purchase_ids'].items()}
-        # Group pending purchase records now. Actual dates and dispatch status are set only when a real email is sent.
-        groups = group_vendor_requests(plan['sale_id'], plan['purchases'], tu_by_key, date.fromisoformat(plan['rows'][0]['fields']['Paid Date']))
-        for group in groups:
-            del group['sent_on'], group['needed_by']
-            group['status'] = 'Pending'
-            for item in group['items']:
-                item['contacts'] = list(item['contacts'])
-        return {**result, 'pending_vendor_requests':groups}
+        return {**result, 'pending_vendor_requests':vendor_groups(plan, result, sandbox)}
 
     return queue.process(order_id, planner=planner, writer=writer)
+
+
+def vendor_groups(plan, result, sandbox):
+    table = sandbox.tables['Active Fabric Inventory']['id']
+    tu_by_key = {key:sandbox.request('GET', f'/{sandbox.base_id}/{table}/{record_id}')['fields']['TU Autonumber']
+                 for key,record_id in result['purchase_ids'].items()}
+    # Group pending purchase records now. Actual dates and dispatch status are set only when a real email is sent.
+    groups = group_vendor_requests(plan['sale_id'], plan['purchases'], tu_by_key, date.fromisoformat(plan['rows'][0]['fields']['Paid Date']))
+    for group in groups:
+        del group['sent_on'], group['needed_by']
+        group['status'] = 'Pending'
+        row_keys={key for item in group['items'] for key in item['line_keys']}
+        group['salesperson_emails']=sorted({email for row in plan['rows'] if row['key'] in row_keys for email in row['fields'].get('POC Email',[])})
+        for item in group['items']:
+            item['contacts'] = list(item['contacts'])
+    return groups
 
 
 def run_pending():

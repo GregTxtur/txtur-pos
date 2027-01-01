@@ -7,15 +7,15 @@ PENDING = 'Pending'
 SENT = 'PO Sent (Auto)'
 CONFIRMED = 'PO Accepted (Auto)'
 ISSUE = 'Review'
-OVERDUE = {SENT, CONFIRMED, 'Reserved', 'In Transit'}
+OVERDUE = {SENT, CONFIRMED, 'In Transit'}
 
 
-def transition(current, event, *, occurred_on=None, reason=None):
+def transition(current, event, *, occurred_on=None, reason=None, delivery_days=21):
     if event == 'request_sent' and current == PENDING:
         if not isinstance(occurred_on, date):
             raise ValueError('Actual dispatch date is required.')
         return {'Status Physical Location': SENT, 'Date Ordered': occurred_on.isoformat(),
-                'NEED By/ ETA/Received Date': (occurred_on + timedelta(days=21)).isoformat()}
+                'NEED By/ ETA/Received Date': (occurred_on + timedelta(days=delivery_days)).isoformat()}
     transitions = {
         (SENT, 'vendor_accepted'): CONFIRMED,
         (SENT, 'vendor_issue'): ISSUE,
@@ -65,13 +65,17 @@ def vendor_confirmation_updates(results, states):
         if states[tu] != SENT:
             continue  # A repeated notification cannot undo receipt or human mediation.
         status = result['status']
-        if status == 'yes':
+        if status == 'yes' and not result.get('review'):
             changes[tu] = transition(SENT, 'vendor_accepted')
+            if result.get('fulfillment')=='pickup':
+                changes[tu].update(transition(CONFIRMED,'reserved'))
+                changes[tu]['NEED By/ ETA/Received Date']=result['ship_date']
             continue
         reason = {
-            'later': 'Vendor reports a delay; estimated ship date: ' + str(result.get('ship_date') or 'unconfirmed') + '.',
+            'later': 'Vendor reports a delay; estimated '+('pickup readiness' if result.get('fulfillment')=='pickup' else 'ship')+' date: ' + str(result.get('ship_date') or 'unconfirmed') + '.',
             'unavailable': 'Vendor reports that the requested material is unavailable.',
             'other': 'Vendor reports an issue requiring review.',
+            'yes': 'Vendor confirmed availability but provided additional details requiring review.',
         }[status]
         if result.get('note'):
             reason += ' ' + result['note']

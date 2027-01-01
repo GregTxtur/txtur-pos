@@ -89,7 +89,8 @@
   const panel = $('workspace');
   const main = document.querySelector('main');
   const initialView=new URLSearchParams(location.search).get('view');
-  let tab = initialView==='calendar'?'Calendar':initialView==='purchasing'?'Purchasing':initialView==='admin'?'Admin':window.threadDraftingPreview||initialView==='performance'?'Sales':'Comms', query = '', scope = 'Mine', queue = 'All active', history = false, disposition = 'All', recentDraftsOnly=false, detail, profile;
+  let pendingSeniorLead=initialView==='senior-living'?new URLSearchParams(location.search).get('lead'):null;
+  let tab = ['senior-living','campaigns'].includes(initialView)||window.threadCampaignPreview?'Campaigns':initialView==='calendar'?'Calendar':initialView==='purchasing'?'Purchasing':initialView==='admin'?'Admin':window.threadDraftingPreview||initialView==='performance'?'Sales':'Comms', query = '', scope = 'Mine', queue = 'All active', history = false, disposition = 'All', recentDraftsOnly=false, detail, profile;
   let feedback = '';
   let directoryState='loading',directoryError='';
   let deliverySandboxOpen=false;
@@ -1178,6 +1179,7 @@
       }
       for(const opportunity of opportunities)if(opportunity.leadIntake||!opportunity.id.startsWith('SALE-HOME-')||opportunity.projectId||opportunity.archivedStatus||records.some(row=>row.id===opportunity.id))addOpportunity(opportunity);
       directoryState='ready';directoryError='';
+      if(pendingSeniorLead){const target=records.find(row=>saleId(row)===pendingSeniorLead);if(target&&seniorLiving?.canOpen()){pendingSeniorLead=null;tab='Sales';salesSection='Pipeline';detail=profile=undefined;open(target);return;}}
       if(tab==='Sales'&&(!detail||detail.salesNumber&&!detail.drafting))render();
       if(tab==='Comms')activeClients();
     }catch(error){
@@ -1656,13 +1658,15 @@
     orders:paidGrowthOrders.map(row=>row.transaction),qualify:qualifyGrowthLead,
   });
   const postcardCampaigns=window.TXTURPostcardCampaigns?.create({element,button});
+  const seniorLiving=window.TXTURSeniorLivingCampaign?.create({element,button,openLead:async id=>{await loadSalesDirectory();const row=records.find(record=>saleId(record)===id);if(row){tab='Sales';salesSection='Pipeline';detail=profile=undefined;open(row);}}});
+  const campaignWorkspace=window.TXTURCampaignWorkspace?.create({element,button,postcards:postcardCampaigns,digital:seniorLiving,initialDigital:initialView==='senior-living'});
   const deliverySandbox=window.TXTURDeliverySandbox?.create({element,button});
   const purchasing=window.TXTURPurchasing?.create({element,button});
   const calendar=window.TXTURCalendar?.create({element,button,openProject:async id=>{await loadSalesDirectory();const row=records.find(r=>saleId(r)===id);if(row){tab='Sales';salesSection='Pipeline';detail=profile=undefined;open(row);}}});
   function updateTabs(){
     for(const control of nav.children){
       control.setAttribute('aria-current',control.textContent===tab?'page':'false');
-      if(control.textContent==='Campaigns')control.hidden=!postcardCampaigns?.canOpen();
+      if(control.textContent==='Campaigns')control.hidden=!campaignWorkspace?.canOpen();
       if(control.textContent==='Purchasing')control.hidden=!purchasing?.canOpen();
       if(control.textContent==='Admin'&&window.txturCentralStaffEnabled)control.hidden=!window.TXTUROutlookMail?.centralAdmin;
     }
@@ -1673,14 +1677,14 @@
   window.addEventListener('txtur-microsoft-account',()=>{
     directoryState='loading';directoryError='';
     syncHomeowners({requests:[],staff:[],market:''});homeownerLoadError='';
-    if(tab==='Campaigns'&&!postcardCampaigns?.canOpen())tab='Comms';
+    if(tab==='Campaigns'&&!campaignWorkspace?.canOpen())tab='Comms';
     if(tab==='Purchasing'&&!purchasing?.canOpen())tab='Comms';
     render();
     loadHomeowners();
     loadSalesDirectory();
   });
   function adminWorkspace(result){
-    const panes=['Team and access','Workflow rules','Integrations'];
+    const panes=['Team and access','Workflow rules','Live automation','Integrations'];
     result.classList.add('admin-workspace');
     result.append(viewSwitcher('Administration',panes,adminPane,value=>{adminPane=value;render();}));
     const review=Boolean(window.threadDraftingPreview);
@@ -1700,6 +1704,7 @@
       else section('Staff administration','Central staff administration is not enabled in this environment.');
       return;
     }
+    if(adminPane==='Live automation'){window.TXTURAutomationControls?.mount(result,{element,button});return;}
     if(adminPane==='Workflow rules'){
       const deadlines=section('Workflow timings','Edit the number beside each rule, then save your changes. New commitments use the saved calendar-day timing at 8 a.m. Eastern.');
       const editor=element('form',null,'admin-policy-form');deadlines.append(editor);
@@ -1763,7 +1768,7 @@
     }
     if(tab==='Orders')ordersView(result);
     if(tab==='Calendar')calendar?.mount(result);
-    if(tab==='Campaigns')postcardCampaigns?.mount(result);
+    if(tab==='Campaigns')campaignWorkspace?.mount(result);
     if(tab==='Purchasing'){
       if(purchasing?.canOpen())purchasing.mount(result);
       else result.append(element('p','Verified administrator access required.'));

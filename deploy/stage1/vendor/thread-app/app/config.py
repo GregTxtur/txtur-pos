@@ -55,6 +55,13 @@ class Settings(BaseSettings):
     paid_order_inbox_path: str = ""
     paid_order_spec_catalog: str = ""
     paid_order_registry_path: str = ""
+    paid_order_live_ledger_path: str = ""
+    airtable_live_orders_token: str = ""
+    paid_order_confirmation_enabled: bool = False
+    paid_order_confirmation_live_enabled: bool = False
+    paid_order_confirmation_origin: str = ""
+    paid_order_confirmation_quote_dir: str = ""
+    paid_order_confirmation_test_recipient: str = ""
     airtable_token: str = ""
     airtable_base: str = ""
     airtable_table: str = ""
@@ -94,9 +101,15 @@ class Settings(BaseSettings):
     crm_mail_private_key_path: str = ""
     purchase_card_secret: str = ""
     purchase_card_audience: str = ""
+    purchase_card_global_audience: str = ""
     purchase_card_ledger: str = ""
     purchase_card_originator: str = ""
     purchase_card_endpoint: str = ""
+    purchase_browser_endpoint: str = ""
+    purchase_document_rehearsal_enabled: bool = False
+    purchase_document_test_recipient: str = ""
+    purchase_review_emails_enabled: bool = False
+    purchase_review_test_recipient: str = ""
 
     # Email auto-logging (Graph, delegated per user)
     autolog_enabled: bool = True

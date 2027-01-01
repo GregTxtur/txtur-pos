@@ -2,6 +2,7 @@
 
 import os
 import project_registry
+import senior_living
 import staff_registry
 import hmac
 import hashlib
@@ -133,8 +134,42 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self.send_json(200 if self.headers.get("Origin") in ORIGINS else 403, {})
 
+    def senior_living(self):
+        origins = {x.strip() for x in os.environ.get('TXTUR_SENIOR_LIVING_ORIGINS','https://www.txtur.com').split(',') if x.strip()}
+        if self.quote_only or os.environ.get('TXTUR_SENIOR_LIVING_ENABLED')!='1' or self.headers.get('Origin') not in origins:
+            self.send_json(403, {'error':'The request service is unavailable.'}); return
+        try:
+            length = int(self.headers.get('Content-Length','0'))
+            if not 0 < length <= 8192 or self.headers.get_content_type()!='application/json':
+                raise ValueError('Invalid request.')
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data,dict) or data.get('action') not in {'event','submit'}:
+                raise ValueError('Invalid request.')
+            action=data['action']
+            # The Website reverse proxy overwrites X-Real-IP; limit via a salted digest, not a stored address.
+            ip=self.headers.get('X-Real-IP',self.client_address[0]) if self.client_address[0] in {'127.0.0.1','::1'} else self.client_address[0]
+            key=hmac.new(PROJECT_TOKEN.encode(),ip[:100].encode(),hashlib.sha256).hexdigest()
+            with connect() as db:
+                db.execute('BEGIN IMMEDIATE'); senior_living.garbage_collect(db)
+                allowed=senior_living.rate_limit(db,key,action)
+            if not allowed:
+                self.send_json(429,{'error':'Too many requests. Please try again later.'}); return
+            purpose=' '.join(self.headers.get(k,'') for k in ('Purpose','Sec-Purpose','X-Purpose')).lower()
+            agent=self.headers.get('User-Agent','').lower()
+            scanner=any(x in purpose for x in ('prefetch','prerender','preview')) or any(x in agent for x in ('bot','scanner','spider','linkpreview','headlesschrome'))
+            with connect() as db:
+                db.execute('BEGIN IMMEDIATE')
+                result=senior_living.record_event(db,data,scanner) if action=='event' else senior_living.submit(db,data)
+            self.send_json(200,result)
+        except (ValueError,TypeError,KeyError) as error:
+            self.send_json(400,{'error':str(error)})
+        except sqlite3.Error:
+            self.send_json(503,{'error':'Your request could not be saved. Please try again.'})
+
     def do_POST(self):
         origin = self.headers.get("Origin")
+        if self.path == '/senior-living':
+            self.senior_living(); return
         if self.path == "/staff":
             if self.quote_only or not staff_registry.enabled() or not hmac.compare_digest(self.headers.get("X-TXTUR-Project-Service", ""), PROJECT_TOKEN):
                 self.send_json(403, {"error":"Open an authorized staff application."});return

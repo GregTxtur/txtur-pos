@@ -5,8 +5,11 @@ Sales ID is assigned once, when any record enters the pipeline.
 """
 import json
 import re
+import automation_controls
+import do_not_contact
 import drafting_work
 import lead_work
+import senior_living
 import sales_analytics
 import staff_registry
 import workflow_settings
@@ -18,7 +21,7 @@ from uuid import uuid4
 
 PROJECT_ACTIONS = {
     "directory", "search", "list", "get", "create", "ensure", "promote", "rename",
-    *lead_work.ACTIONS, *sales_analytics.ACTIONS, *staff_registry.ACTIONS, *workflow_settings.ACTIONS, *purchasing_settings.ACTIONS, *calendar_workspace.ACTIONS,
+    *lead_work.ACTIONS, *senior_living.ACTIONS, *do_not_contact.ACTIONS, *automation_controls.ACTIONS, *sales_analytics.ACTIONS, *staff_registry.ACTIONS, *workflow_settings.ACTIONS, *purchasing_settings.ACTIONS, *calendar_workspace.ACTIONS,
     "updateCustomer", "customerHistory", "assign", "stage", "link", "linkCompare", "activity", "attachOrder", "attachDraft", "archive", "reopen", "draftingAction", "draftingConfirm",
 }
 
@@ -110,6 +113,10 @@ def initialize(db):
     calendar_workspace.initialize(db)
     drafting_work.initialize(db)
     lead_work.initialize(db)
+    do_not_contact.initialize(db)
+    automation_controls.initialize(db)
+    db.execute('CREATE TABLE IF NOT EXISTS spec_payment (order_id TEXT PRIMARY KEY, state TEXT NOT NULL)')
+    senior_living.initialize(db)
     staff_registry.initialize(db)
     sales_analytics.initialize(db)
     # Keep every existing opportunity link intact. Rows with saved work already
@@ -284,8 +291,74 @@ def promote(db, opportunity, actor, app, title=None):
     return get(db,opportunity)
 
 
+def linked_orders(db, orders, identity=None):
+    """Spec's checkout is the only thing that links a Shopify order, so these are all Spec sales."""
+    result = {}
+    for link in db.execute("SELECT opportunity,record FROM artifact WHERE app='Shopify'"):
+        if identity in (None, link['opportunity']):
+            result.setdefault(link['opportunity'], []).append(orders.get(link['record']))
+    return result
+
+
+def paid_in_full(linked):
+    # Missing, test, or outstanding orders cannot establish completion.
+    if any(order is None or order.get('test') is not False for order in linked):
+        return []
+    payable = [order for order in linked if not order.get('cancelledAt')]
+    return payable if all(order.get('displayFinancialStatus')=='PAID' for order in payable) else []
+
+
+def new_payment(db, order, started):
+    """True when this order was paid after this feature began. Earlier Shopify payments stay historical."""
+    row = db.execute('SELECT state FROM spec_payment WHERE order_id=?',(order['id'],)).fetchone()
+    state = row['state'] if row else ''
+    if state not in {'New','Historical'}:
+        if order.get('displayFinancialStatus')!='PAID':
+            state = 'Open'
+        elif state=='Open' or drafting_work.instant(order.get('processedAt') or started)>drafting_work.instant(started):
+            state = 'New'
+        else:
+            state = 'Historical'
+        db.execute('INSERT INTO spec_payment VALUES(?,?) ON CONFLICT(order_id) DO UPDATE SET state=excluded.state',(order['id'],state))
+    return state=='New'
+
+
+def reconcile_paid_projects(db):
+    """Resolve invoices, and close the sale if that is switched on, from new verified Spec payments only."""
+    snapshot, error = sales_analytics.snapshot()
+    if error:
+        return
+    db.execute("INSERT OR IGNORE INTO spec_payment VALUES('started',?)",(now(),))
+    started = db.execute("SELECT state FROM spec_payment WHERE order_id='started'").fetchone()['state']
+    closing = automation_controls.enabled(db,'paidSaleClosing')
+    actor = {'email':'shopify@txtur.invalid','name':'Shopify'}
+    for identity, linked in linked_orders(db,{order.get('id'): order for order in snapshot['orders']}).items():
+        fresh = {order['id'] for order in linked if order and order.get('test') is False
+                 and not order.get('cancelledAt') and new_payment(db,order,started)}
+        payable = paid_in_full(linked)
+        if not fresh or not payable:
+            continue
+        current = project_row(db,identity)
+        if not current['projectId'] or current['archivedStatus']:
+            continue
+        received = [drafting_work.signal(db,current,actor,'paymentReceived',order['id']) for order in payable if order['id'] in fresh]
+        if not any(received):
+            continue
+        reason = 'Shopify verified payment for '+', '.join(order.get('name') or order['id'] for order in payable)
+        if closing:
+            db.execute('INSERT INTO sales_archive VALUES(?,?,?,?)',(identity,'Converted',reason,now()))
+        db.execute('UPDATE sales_customer SET version=version+1 WHERE opportunity=?',(identity,))
+        event(db,identity,actor,'Shopify','Payment verified; sale completed' if closing else 'Payment verified',detail=reason)
+
+
 def dispatch(db, data, actor, app):
     action = data.get("action")
+    if action in senior_living.ACTIONS:
+        return senior_living.dispatch(db,data,actor,app)
+    if action in do_not_contact.ACTIONS:
+        return do_not_contact.dispatch(db,data,actor,app)
+    if action in automation_controls.ACTIONS:
+        return automation_controls.dispatch(db,data,actor,app)
     if action in calendar_workspace.ACTIONS:
         return calendar_workspace.dispatch(db,data,actor,app)
     if action in purchasing_settings.ACTIONS:
@@ -294,7 +367,8 @@ def dispatch(db, data, actor, app):
         settings=purchasing_settings.get(db)
         if action in ('purchasingMailCheck','purchasingMailTest'):
             return {'mailboxTest':purchasing_settings.mailbox_test(settings,actor,send=action=='purchasingMailTest')}
-        return {'settings':settings,'liveEnabled':False,'requests':purchasing_settings.pending_requests()}
+        return {'settings':settings,'liveEnabled':False,'requests':purchasing_settings.pending_requests(),
+                'reviewNotifications':purchasing_settings.review_notifications(), **purchasing_settings.purchase_followups()}
     if action in workflow_settings.ACTIONS:
         lead_work.require_admin(actor, app, db)
         if action=='workflowSettingsSave':workflow_settings.save(db,data.get('settings'),actor)
@@ -338,6 +412,7 @@ def dispatch(db, data, actor, app):
         if action == "get":
             return get(db,identity)
         if action == "directory":
+            reconcile_paid_projects(db)
             return {"opportunities":[project_row(db,row["opportunity"]) for row in db.execute(
                 "SELECT opportunity FROM sales_customer WHERE opportunity NOT IN (SELECT opportunity FROM lead_intake WHERE state<>'Assigned') ORDER BY created DESC")]}
         term = value(data,"query").casefold() or value(data,"email").casefold()
@@ -421,7 +496,10 @@ def dispatch(db, data, actor, app):
     if action in {'draftingAction','draftingConfirm'}:
         if app!='Thread' or not current['projectId'] or current['archivedStatus']:
             raise ValueError('Select an active project in Thread.')
-        if action=='draftingAction':drafting_work.mutate(db,current,actor,data)
+        if action=='draftingAction':
+            snapshot,error=sales_analytics.snapshot()
+            linked=[] if error else linked_orders(db,{order.get('id'):order for order in snapshot['orders']},identity).get(identity,[])
+            drafting_work.mutate(db,current,actor,data,paid=bool(paid_in_full(linked)))
         else:
             if data.get('version')!=current['drafting']['version']:
                 raise ValueError('Project commitments changed. Reopen it before editing.')

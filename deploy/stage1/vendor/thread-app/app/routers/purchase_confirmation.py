@@ -17,7 +17,7 @@ async def confirmation(request: Request):
                 settings.purchase_card_ledger, settings.airtable_delivery_sandbox_token)):
         return JSONResponse({}, status_code=404)
     try:
-        actor = authorize_outlook(request.headers.get('Authorization',''), settings.crm_mail_tenant_id, settings.purchase_card_audience)
+        actor = authorize_outlook(request.headers.get('Authorization',''), settings.crm_mail_tenant_id, settings.purchase_card_audience, settings.purchase_card_global_audience)
         payload = await request.json()
         sandbox = OrderSandbox(settings.airtable_delivery_sandbox_token)
         sandbox.schema()

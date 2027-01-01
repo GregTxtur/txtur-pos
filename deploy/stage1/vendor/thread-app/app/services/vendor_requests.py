@@ -9,7 +9,20 @@ from secrets import token_urlsafe
 from .order_materials import normalized, quantity
 
 
-def group_vendor_requests(sale_id, purchases, tu_by_key, sent_on):
+VENDOR_PROFILES = {
+    'crypton': ('pickup', 'Account terms'), 'crypton home': ('pickup', 'Account terms'),
+    'burch': ('ship', 'Account terms'), 'carroll leather': ('ship', 'ACH'),
+    'moore & giles': ('pickup', 'Account terms'), 'moore and giles': ('pickup', 'Account terms'),
+    'crypton mills': ('ship', 'Account terms'), 'culp': ('manual', 'Card on file'),
+    'momtex': ('ship', 'ACH before release'),
+}
+
+
+def pickup_request(request):
+    return request.get('fulfillment') == 'pickup'
+
+
+def group_vendor_requests(sale_id, purchases, tu_by_key, sent_on, *, delivery_days=21):
     """A single purchase request per vendor and paid sale; every line has a TU."""
     if not sale_id or not isinstance(sent_on, date):
         raise ValueError('A sale and actual dispatch date are required.')
@@ -41,7 +54,9 @@ def group_vendor_requests(sale_id, purchases, tu_by_key, sent_on):
         key=sha256(json.dumps([sale_id,vendor],separators=(',',':')).encode()).hexdigest()[:24]
         requests.append({'id':key,'sale_id':sale_id,'vendor':items[0]['vendor'],
             'contacts':list(items[0]['contacts']),'sent_on':sent_on.isoformat(),
-            'needed_by':(sent_on+timedelta(days=21)).isoformat(),
+            'fulfillment':VENDOR_PROFILES.get(items[0]['vendor'].casefold(), ('manual','Review'))[0],
+            'payment_terms':VENDOR_PROFILES.get(items[0]['vendor'].casefold(), ('manual','Review'))[1],
+            'needed_by':(sent_on+timedelta(days=delivery_days)).isoformat(),
             'items':sorted(items,key=lambda i:i['tu'])})
     return requests
 
@@ -58,16 +73,18 @@ def valid_response_token(token, stored_digest):
 def request_email(request, response_url, receiving_address, billing_instructions, extra_instructions=''):
     """Plain-text email can be read and answered without opening a form."""
     deadline=date.fromisoformat(request['needed_by']).strftime('%B %d, %Y')
+    pickup=pickup_request(request)
+    deadline_label='Requested reservation ready for pickup' if pickup else 'Requested arrival at plant'
     lines=[f"Hi {request['vendor']} team,",'',
-           f'Txtur Uph Order Request for {request["vendor"]}. Requested arrival at plant: {deadline}.','']
+           f'Txtur Uph Order Request for {request["vendor"]}. {deadline_label}: {deadline}.','']
     for item in request['items']:
         amount=item['quantity'].rstrip('0').rstrip('.') if '.' in item['quantity'] else item['quantity']
         unit='yards' if item['unit']=='Yds Fabric' else 'square feet'
         lines.append(f"{item['tu']} — {item['pattern']} / {item['color']} — {amount} {unit}")
     lines+=['','Confirm each item here:',response_url,'',
-            'If you prefer, reply to this email with each TU’s availability and the estimated ship date for any delayed material. Please hold any item that cannot meet the requested date so we can review it.', '',
+            ('Reserve the material and provide the earliest pickup date. Please hold any item that cannot meet the requested date so we can review it.' if pickup else 'Please hold any item that cannot meet the requested date so we can review it. Enter the estimated ship date for delayed material.'), '',
             'Please include the TU numbers on the invoice and shipment.', billing_instructions, '',
-            'Ship to:',receiving_address]
+            ('TXTUR will arrange pickup.' if pickup else 'Ship to:\n'+receiving_address)]
     if extra_instructions:lines+=['',extra_instructions]
     lines+=['','Thank you,','TXTUR Purchasing']
     return {'subject':f"TXTUR material request | {', '.join(i['tu'] for i in request['items'])}", 'body':'\n'.join(lines)}
@@ -76,6 +93,8 @@ def request_email(request, response_url, receiving_address, billing_instructions
 def validate_vendor_response(request, responses):
     """A positive reply confirms timely plant arrival. Delays require a ship date."""
     sent = date.fromisoformat(request['sent_on'])
+    pickup = pickup_request(request)
+    deadline = date.fromisoformat(request['needed_by'])
     expected = {item['tu'] for item in request['items']}
     if set(responses) != expected:
         raise ValueError('Respond to every material on this request.')
@@ -87,11 +106,13 @@ def validate_vendor_response(request, responses):
         note = str(answer.get('note') or '').strip()[:1000]
         if status not in ('yes', 'later', 'unavailable', 'other'):
             raise ValueError('Choose a response for every material.')
+        if pickup and status in ('yes','later') and not raw:
+            raise ValueError('Enter the earliest pickup readiness date.')
         if status == 'later' and not raw:
             raise ValueError('Enter the estimated ship date for delayed material.')
         if status == 'other' and not note:
             raise ValueError('Describe the issue so the purchasing team can review it.')
-        if status != 'later' and raw:
+        if status != 'later' and raw and not (pickup and status=='yes'):
             raise ValueError('An estimated ship date is only required for delayed material.')
         try:
             ship_date = date.fromisoformat(raw) if raw else None
@@ -99,10 +120,12 @@ def validate_vendor_response(request, responses):
             raise ValueError('Enter a valid estimated ship date.') from None
         if ship_date and ship_date < sent:
             raise ValueError('An estimated ship date cannot predate the request.')
-        results.append({
-            'tu': item['tu'], 'status': status, 'ship_date': raw,
-            'note': note, 'review': status != 'yes',
-        })
+        if pickup and status=='yes' and ship_date > deadline:
+            status='later'
+        result={'tu': item['tu'], 'status': status, 'ship_date': raw, 'note': note, 'review': status != 'yes' or bool(note)}
+        if pickup:
+            result['fulfillment']='pickup'
+        results.append(result)
     return results
 
 

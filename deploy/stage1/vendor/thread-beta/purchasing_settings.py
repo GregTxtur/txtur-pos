@@ -14,7 +14,9 @@ EMAIL = re.compile(r'^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$')
 
 def defaults():
     return {'deliveryDays':21, 'subjectTag':'[TXTUR PO]', 'folder':'Material Purchasing',
-            'sender':'', 'reviewRecipient':'', 'billingRecipient':'', 'receivingAddress':'',
+            'sender':'', 'reviewRecipient':'paola@txtur.com', 'billingRecipient':'ap@txtur.com', 'receivingAddress':'',
+            'pickupRecipient':'chris@txtur.com', 'purchaseCc':['nick@txtur.com','ap@txtur.com','paola@txtur.com'],
+            'paymentRecipients':['adam@txtur.com','ap@txtur.com'], 'paymentCc':['nick@txtur.com'], 'reviewCc':[],
             'vendors':{name:{'primary':'','alternates':[]} for name in VENDORS}}
 
 
@@ -24,8 +26,9 @@ def initialize(db):
 
 
 def validate(settings):
-    if not isinstance(settings,dict) or set(settings)!=set(defaults()):
+    if not isinstance(settings,dict) or not set(settings)<=set(defaults()):
         raise ValueError('Enter all purchasing settings.')
+    settings={**defaults(),**settings}
     days=settings['deliveryDays']
     if type(days) is not int or not 1<=days<=90:
         raise ValueError('Delivery deadline must be a whole number from 1 to 90 days.')
@@ -36,8 +39,13 @@ def validate(settings):
     def address(value, optional=False):
         if not isinstance(value,str) or len(value)>254 or (value or not optional) and not EMAIL.fullmatch(value):
             raise ValueError('Enter a valid email address.')
-    for field in ('sender','reviewRecipient','billingRecipient'):
+    for field in ('sender','reviewRecipient','billingRecipient','pickupRecipient'):
         address(settings[field],optional=True)
+    for key in ('purchaseCc','paymentRecipients','paymentCc','reviewCc'):
+        entries=settings[key]
+        if not isinstance(entries,list) or len(entries)>12 or len({str(x).casefold() for x in entries})!=len(entries):
+            raise ValueError('Enter up to 12 unique routing addresses.')
+        for entry in entries:address(entry)
     if not isinstance(settings['vendors'],dict) or set(settings['vendors'])!=set(VENDORS):
         raise ValueError('Configure the four supported material vendors.')
     for entry in settings['vendors'].values():
@@ -56,20 +64,42 @@ def validate(settings):
 def get(db):
     row=db.execute('SELECT settings FROM purchasing_policy WHERE id=1').fetchone()
     if row:
-        return validate(json.loads(row['settings']))
+        policy=validate(json.loads(row['settings']))
+        return {**policy,'reviewRecipient':policy['reviewRecipient'] or defaults()['reviewRecipient']}
     seed=os.environ.get('TXTUR_PURCHASING_CONFIG_FILE')
     if seed:
-        return validate(json.loads(Path(seed).read_text()))
+        policy=validate(json.loads(Path(seed).read_text()))
+        return {**policy,'reviewRecipient':policy['reviewRecipient'] or defaults()['reviewRecipient']}
     return defaults()
 
 
 def save(db, settings, actor):
     settings=validate(settings)
+    settings={**settings,'reviewRecipient':settings['reviewRecipient'] or defaults()['reviewRecipient']}
     before=get(db)
     db.execute('INSERT INTO purchasing_policy VALUES(1,?) ON CONFLICT(id) DO UPDATE SET settings=excluded.settings',(json.dumps(settings),))
     db.execute('INSERT INTO purchasing_policy_history(actor,at,before,after) VALUES(?,?,?,?)',
                (actor['email'],datetime.now(timezone.utc).isoformat(),json.dumps(before),json.dumps(settings)))
     return settings
+
+
+def purchase_followups():
+    path=os.environ.get('PURCHASE_CARD_LEDGER')
+    pickups,documents=[],[]
+    if path and Path(path).is_file():
+        with closing(sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='purchase_pickups'").fetchone():
+                pickups=[{'vendor':vendor,'tu':tu,'ready':ready} for vendor,tu,ready in db.execute('SELECT vendor,tu,ready FROM purchase_pickups ORDER BY ready')]
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='purchase_documents'").fetchone():
+                documents=[{'filename':name,'tus':json.loads(tus),'status':status,'reason':reason} for name,tus,status,reason in db.execute('SELECT filename,tus,status,reason FROM purchase_documents ORDER BY rowid DESC LIMIT 100')]
+    return {'pickups':pickups,'documents':documents}
+
+
+def review_notifications():
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    from app.services.purchase_review import notification_status
+    return notification_status(os.environ.get('PURCHASE_CARD_LEDGER'))
 
 def mailbox_test(settings, actor, *, send=False, client_factory=None, configured_mailbox=None):
     """Check the server's certificate-backed mailbox, optionally mail the admin.

@@ -217,6 +217,11 @@ def signal(db,record,actor,kind,source,*,revision='',conversation='',occurred=No
             new('Invoice','Follow up on payable invoice',f'invoice:{source}',source)
             db.execute("UPDATE sales_customer SET stage='Quoted',version=version+1 WHERE opportunity=? AND stage<>'Quoted'",(record['id'],))
         else:new('Follow up','Awaiting customer input',f'follow:{source}:{revision}',source)
+    elif kind=='quoteShared':
+        for item in pending(state,'Follow up'):
+            if item['key'].startswith(f'quote:{source}:'):
+                finish(state,item,actor,at,'Completed','Revised quote sent')
+        new('Follow up','Follow up on customer quote',f'quote:{source}:{revision}',source)
     elif kind=='reviewSaved':
         old=state['evidence'].get('Review',{})
         state['evidence']['Review']={**old,'status':'Shared' if old.get('sharedRevision') else 'Internal','record':source,'revision':revision}
@@ -236,8 +241,10 @@ def signal(db,record,actor,kind,source,*,revision='',conversation='',occurred=No
                 if not item['conversation'] and instant(item['createdAt'])<=at:finish(state,item,actor,at,'Completed','Customer responded on the linked sales record')
             for item in pending(state,'Samples'):
                 if item['conversation']==conversation and instant(item['createdAt'])<=at:finish(state,item,actor,at,'Completed','Customer responded about samples')
-            for item in pending(state,'Invoice'):
-                if instant(item['createdAt'])<=at:finish(state,item,actor,at,'Completed','Verified customer response')
+        # A conversation moves the next invoice reminder. Only payment or closing the project resolves it.
+        for item in pending(state,'Invoice'):
+            later=day+timedelta(days=workflow_settings.get(db)['Invoice'])
+            if instant(item['createdAt'])<=at and later>date.fromisoformat(item['due']):item['due']=later.isoformat()
         if not mail.get(other) or instant(mail[other])<at:
             if direction=='received':new('Respond','Respond to customer email','respond:'+conversation,source)
             else:
@@ -251,7 +258,7 @@ def signal(db,record,actor,kind,source,*,revision='',conversation='',occurred=No
     save(db,record['id'],version,state);return True
 
 
-def mutate(db,record,actor,fields,now=None):
+def mutate(db,record,actor,fields,now=None,*,paid=False):
     now=now or clock();identity=record['id'];version,state=load(db,identity)
     if fields.get('version')!=version:raise ValueError('Project commitments changed. Reopen it before editing.')
     operation=text(fields,'operation',80,True);day=localdate(now)
@@ -265,6 +272,7 @@ def mutate(db,record,actor,fields,now=None):
     elif operation in {'complete','dismiss'}:
         item=next((a for a in pending(state) if a['id']==fields.get('actionId')),None)
         if not item:raise ValueError('This commitment has already been resolved.')
+        if item['kind']=='Invoice' and not paid:raise ValueError('An invoice stays open until Shopify confirms payment or the project is archived.')
         reason=text(fields,'reason',500,operation=='dismiss' or item['kind'] in WINDOW)
         if operation=='complete' and item['kind'] in {'Layout','Respond'}:raise ValueError('Use verified sharing or reply evidence, or dismiss with a reason.')
         finish(state,item,actor,now,'Completed' if operation=='complete' else 'Dismissed',reason)
