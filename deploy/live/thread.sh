@@ -198,6 +198,9 @@ UNIT
 Environment=TXTUR_EMAIL_QUOTE_URL=http://127.0.0.1:8014
 Environment=TXTUR_EMAIL_QUOTE_TOKEN_FILE=$DATA/registry/token
 DROP
+    # The email sender was installed on its own (see "mail"), so give it the feature settings here.
+    install -d /etc/systemd/system/txtur-thread-mail.service.d
+    printf '[Service]\nEnvironmentFile=-%s\n' "$FEATURES" > /etc/systemd/system/txtur-thread-mail.service.d/features.conf
     ln -sfn "$new" "$APP/next"
     mv -T "$APP/next" "$APP/current"
     systemctl daemon-reload
